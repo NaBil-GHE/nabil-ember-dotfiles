@@ -16,6 +16,7 @@ cmd_help() {
   echo -e "  ${ORNG}nabil-os mode ember${RST}       تفعيل وضع Nabil Ember"
   echo -e "  ${ORNG}nabil-os mode nordic${RST}      تفعيل وضع Nordic Focus"
   echo -e "  ${ORNG}nabil-os splash${RST}           معاينة شاشة الدخول المتحركة"
+  echo -e "  ${ORNG}nabil-os wallpaper [next|N]${RST} عرض أو تبديل الخلفية (سطح المكتب والقفل)"
   echo -e "  ${ORNG}nabil-os reload${RST}           إعادة تحميل Plasma و KWin بأمان"
   echo -e "  ${ORNG}nabil-os backup [name]${RST}    حفظ نسخة احتياطية كاملة في KDE-Backup"
   echo -e "  ${ORNG}nabil-os list${RST}             عرض كل النسخ الاحتياطية المحفوظة"
@@ -96,13 +97,71 @@ cmd_list() {
   done
 }
 
+cmd_wallpaper() {
+  local wp_dir="$HOME/Pictures/Wallpapers"
+  local arg="${1:-list}"
+  mkdir -p "$wp_dir"
+
+  mapfile -t wps < <(find "$wp_dir" -maxdepth 1 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \) | sort)
+  if [ "${#wps[@]}" -eq 0 ]; then
+    echo "No wallpapers found in $wp_dir"
+    exit 1
+  fi
+
+  local current
+  current=$(grep -m1 "^Image=file://" "$HOME/.config/kscreenlockerrc" 2>/dev/null | sed 's|^Image=file://||' || true)
+
+  if [ "$arg" = "list" ]; then
+    echo -e "${CRIM}Wallpapers in $wp_dir:${RST}"
+    local i=1
+    for w in "${wps[@]}"; do
+      if [ "$w" = "$current" ]; then
+        echo -e "  ${ORNG}$i.${RST} $(basename "$w") ${CRIM}★ active${RST}"
+      else
+        echo -e "  ${DIM}$i.${RST} $(basename "$w")"
+      fi
+      i=$((i + 1))
+    done
+    echo -e "${DIM}Use: nabil-os wallpaper next  |  nabil-os wallpaper <number|name>${RST}"
+    return 0
+  fi
+
+  local chosen=""
+  if [ "$arg" = "next" ]; then
+    local idx=-1
+    for i in "${!wps[@]}"; do
+      if [ "${wps[$i]}" = "$current" ]; then
+        idx=$i
+        break
+      fi
+    done
+    local next_idx=$(( (idx + 1) % ${#wps[@]} ))
+    chosen="${wps[$next_idx]}"
+  elif [[ "$arg" =~ ^[0-9]+$ ]] && [ "$arg" -ge 1 ] && [ "$arg" -le "${#wps[@]}" ]; then
+    chosen="${wps[$((arg - 1))]}"
+  elif [ -f "$wp_dir/$arg" ]; then
+    chosen="$wp_dir/$arg"
+  elif [ -f "$arg" ]; then
+    chosen="$(realpath "$arg")"
+  else
+    echo "Wallpaper not found: $arg"
+    exit 1
+  fi
+
+  plasma-apply-wallpaperimage "$chosen" >/dev/null 2>&1 || true
+  kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$chosen"
+  kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key PreviewImage "file://$chosen"
+  echo -e "${CRIM}✔${RST} Wallpaper switched to ${ORNG}$(basename "$chosen")${RST} (Desktop + Lock Screen)"
+}
+
 case "${1:-help}" in
-  fetch)  cmd_fetch ;;
-  mode)   cmd_mode "${2:-ember}" ;;
-  reload) cmd_reload ;;
-  splash) cmd_splash ;;
-  backup) cmd_backup "${2:-}" ;;
-  list)   cmd_list ;;
+  fetch)     cmd_fetch ;;
+  mode)      cmd_mode "${2:-ember}" ;;
+  reload)    cmd_reload ;;
+  splash)    cmd_splash ;;
+  wallpaper) cmd_wallpaper "${2:-list}" ;;
+  backup)    cmd_backup "${2:-}" ;;
+  list)      cmd_list ;;
   help|-h|--help) cmd_help ;;
   *)
     echo "Unknown command: $1"
