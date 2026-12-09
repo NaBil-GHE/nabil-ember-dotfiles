@@ -9,7 +9,7 @@ Parent=FALLBACK/
 
 [Scrolling]
 HistorySize=10000
-ScrollBarPosition=2
+ScrollBarPosition=1
 
 [Terminal Features]
 BlinkingCursorEnabled=true
