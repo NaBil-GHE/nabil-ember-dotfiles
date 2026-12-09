@@ -1,0 +1,25 @@
+/* Nabil Ember Palette for GTK3 */
+@define-color theme_bg_color #151419;
+@define-color theme_fg_color #F0EBEE;
+@define-color theme_base_color #151419;
+@define-color theme_text_color #F0EBEE;
+@define-color theme_selected_bg_color #EF2929;
+@define-color theme_selected_fg_color #FFFFFF;
+@define-color insensitive_bg_color #1C1A22;
+@define-color insensitive_fg_color #7E7882;
+@define-color borders rgba(239, 41, 41, 0.30);
+
+headerbar, .titlebar {
+    background-color: #1C1A22;
+    color: #F0EBEE;
+    border-bottom: 1px solid rgba(239, 41, 41, 0.35);
+}
+
+selection, *:selected {
+    background-color: #EF2929;
+    color: #FFFFFF;
+}
+
+button:hover, entry:focus {
+    border-color: #FF651C;
+}
