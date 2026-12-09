@@ -228,9 +228,10 @@ Item {
         Item {
             id: clock
             property Item shadow: clockShadow
-            visible: y > 0 && config.alwaysShowClock
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: Math.max(44, (mainBlock.userList.y + mainStack.y)/2 - height/2)
+            visible: config.alwaysShowClock
+            anchors.left: parent.left
+            anchors.leftMargin: 56
+            y: 56
             width: emberClockCard.width
             height: emberClockCard.height
 

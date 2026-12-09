@@ -54,22 +54,29 @@ SessionManagementScreen {
     }
 
     RowLayout {
-        Layout.fillWidth: true
+        Layout.alignment: Qt.AlignHCenter
+        Layout.minimumWidth: 360
+        Layout.preferredWidth: 380
+        spacing: 10
 
         PlasmaExtras.PasswordField {
             id: passwordBox
             font.family: "Ubuntu Sans"
-            font.pointSize: Kirigami.Theme.defaultFont.pointSize + 1
+            font.pointSize: Kirigami.Theme.defaultFont.pointSize + 2
             Layout.fillWidth: true
+            Layout.preferredHeight: 46
+            implicitHeight: 46
+            leftPadding: 16
+            rightPadding: 16
             text: PasswordSync.password
             color: "#FFFFFF"
             placeholderTextColor: "#9C959E"
 
             background: Rectangle {
-                radius: 12
-                color: "#CC151419"
-                border.color: passwordBox.activeFocus ? "#FF651C" : "#88EF2929"
-                border.width: passwordBox.activeFocus ? 1.5 : 1
+                radius: 14
+                color: "#D9151419"
+                border.color: passwordBox.activeFocus ? "#FF651C" : "#99EF2929"
+                border.width: passwordBox.activeFocus ? 2 : 1.5
                 Behavior on border.color { ColorAnimation { duration: 180 } }
             }
 
@@ -123,11 +130,11 @@ SessionManagementScreen {
         PlasmaComponents3.Button {
             id: loginButton
             Accessible.name: i18ndc("plasma_shell_org.kde.plasma.desktop", "@action:button accessible only", "Unlock")
-            Layout.preferredHeight: passwordBox.implicitHeight
-            Layout.preferredWidth: loginButton.Layout.preferredHeight
+            Layout.preferredHeight: 46
+            Layout.preferredWidth: 46
 
             background: Rectangle {
-                radius: 12
+                radius: 14
                 color: loginButton.down ? "#8D080D" : (loginButton.hovered ? "#FF651C" : "#EF2929")
                 Behavior on color { ColorAnimation { duration: 150 } }
             }
