@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Nabil"
+            }
+        ],
+        "Category": "Multimedia",
+        "Description": "Crimson Ember MPRIS media pill for Plasma 6 Top Bar",
+        "Icon": "media-playback-start",
+        "Id": "nabil.crimson.media",
+        "License": "GPL-3.0",
+        "Name": "Crimson Media Pill",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

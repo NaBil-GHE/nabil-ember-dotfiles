@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Nabil"
+            }
+        ],
+        "Category": "Look and Feel",
+        "Description": "Animated Crimson Ember splash screen for KDE Plasma 6",
+        "Id": "CrimsonEmberSplash",
+        "License": "GPL-3.0",
+        "Name": "Crimson Ember Splash",
+        "Version": "1.0"
+    }
+}

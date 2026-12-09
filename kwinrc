@@ -1,0 +1,14 @@
+[Desktops]
+Id_1=bb1d58dd-0ed0-4050-9233-b0ae3de71759
+Number=1
+Rows=1
+
+[Tiling][bb1d58dd-0ed0-4050-9233-b0ae3de71759][cec5e5d1-b5a0-4f81-a9c2-e0454d442860]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Xwayland]
+Scale=1
+
+[org.kde.kdecoration2]
+library=org.kde.kwin.aurorae.v2

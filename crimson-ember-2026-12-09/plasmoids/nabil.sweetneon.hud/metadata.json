@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Nabil"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Sweet Neon CPU/RAM HUD and Quick Theme Mode Switcher",
+        "Icon": "utilities-system-monitor",
+        "Id": "nabil.sweetneon.hud",
+        "License": "GPL-3.0",
+        "Name": "Sweet Neon HUD",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

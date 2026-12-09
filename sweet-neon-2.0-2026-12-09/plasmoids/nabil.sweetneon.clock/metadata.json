@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Nabil"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "Minimalist transparent Sweet Neon clock for desktop",
+        "Icon": "preferences-system-time",
+        "Id": "nabil.sweetneon.clock",
+        "License": "GPL-3.0",
+        "Name": "Sweet Neon Clock",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

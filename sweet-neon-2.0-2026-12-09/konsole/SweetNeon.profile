@@ -1,0 +1,15 @@
+[Appearance]
+ColorScheme=SweetNeon
+Font=Hack,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+LineSpacing=2
+
+[General]
+Name=SweetNeon
+Parent=FALLBACK/
+
+[Scrolling]
+HistorySize=10000
+ScrollBarPosition=2
+
+[Terminal Features]
+BlinkingCursorEnabled=true

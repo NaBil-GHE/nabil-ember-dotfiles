@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+BACKUP_ROOT="/home/nabil-lunix/KDE-Backup"
+CRIM='\e[1;38;2;239;41;41m'
+DEEP='\e[38;2;141;8;13m'
+ORNG='\e[1;38;2;255;101;28m'
+DIM='\e[38;2;156;149;158m'
+RST='\e[0m'
+
+cmd_help() {
+  echo -e ""
+  echo -e "  ${CRIM}NABIL EMBER${RST} ${DIM}— KDE Plasma 6 Control CLI${RST}"
+  echo -e "  ${DEEP}────────────────────────────────────────${RST}"
+  echo -e "  ${ORNG}nabil-os fetch${RST}            عرض بطاقة معلومات النظام"
+  echo -e "  ${ORNG}nabil-os mode ember${RST}       تفعيل وضع Nabil Ember"
+  echo -e "  ${ORNG}nabil-os mode nordic${RST}      تفعيل وضع Nordic Focus"
+  echo -e "  ${ORNG}nabil-os splash${RST}           معاينة شاشة الدخول المتحركة"
+  echo -e "  ${ORNG}nabil-os reload${RST}           إعادة تحميل Plasma و KWin بأمان"
+  echo -e "  ${ORNG}nabil-os backup [name]${RST}    حفظ نسخة احتياطية كاملة في KDE-Backup"
+  echo -e "  ${ORNG}nabil-os list${RST}             عرض كل النسخ الاحتياطية المحفوظة"
+  echo -e ""
+}
+
+cmd_fetch() {
+  if [ -f "$HOME/.config/sweet-neon-prompt.sh" ]; then
+    # shellcheck source=/dev/null
+    source "$HOME/.config/sweet-neon-prompt.sh"
+    neonfetch
+  else
+    echo "Prompt config not found."
+  fi
+}
+
+cmd_mode() {
+  local target="${1:-ember}"
+  case "$target" in
+    ember|crimson)
+      "$HOME/.local/bin/sweet-mode-switch.sh" crimson
+      echo -e "${CRIM}✔${RST} Activated ${ORNG}Nabil Ember${RST} mode."
+      ;;
+    nordic)
+      "$HOME/.local/bin/sweet-mode-switch.sh" nordic
+      echo -e "${ORNG}✔${RST} Activated ${DIM}Nordic Focus${RST} mode."
+      ;;
+    *)
+      echo "Usage: nabil-os mode [ember|nordic]"
+      exit 1
+      ;;
+  esac
+}
+
+cmd_reload() {
+  echo -e "${ORNG}Reloading KWin, shortcuts, and Plasma...${RST}"
+  qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
+  systemctl --user restart plasma-kglobalaccel.service 2>/dev/null || true
+  systemctl --user restart plasma-plasmashell.service
+  echo -e "${CRIM}✔${RST} Plasma reloaded cleanly."
+}
+
+cmd_splash() {
+  echo -e "${ORNG}Previewing Nabil Ember Splash Screen...${RST}"
+  ksplashqml CrimsonEmberSplash --test
+}
+
+cmd_backup() {
+  local label="${1:-nabil-ember-$(date +%Y-%m-%d_%H-%M-%S)}"
+  local dir="$BACKUP_ROOT/$label"
+  mkdir -p "$dir/config" "$dir/gtk-3.0" "$dir/gtk-4.0" "$dir/color-schemes" "$dir/icons" "$dir/konsole" "$dir/plasmoids" "$dir/look-and-feel" "$dir/bin" "$dir/wallpapers"
+
+  for f in kdeglobals kglobalshortcutsrc konsolerc kwinrc kscreenlockerrc ksplashrc krunnerrc dolphinrc plasmanotifyrc plasma-org.kde.plasma.desktop-appletsrc plasmashellrc plasmarc kcminputrc sweet-neon-prompt.sh; do
+    [ -f "$HOME/.config/$f" ] && cp -a "$HOME/.config/$f" "$dir/config/"
+  done
+  [ -f "$HOME/.config/gtk-3.0/settings.ini" ] && cp -a "$HOME/.config/gtk-3.0/settings.ini" "$dir/gtk-3.0/"
+  cp -a "$HOME/.config/gtk-4.0/"* "$dir/gtk-4.0/" 2>/dev/null || true
+  [ -f "$HOME/.local/share/color-schemes/CrimsonEmber.colors" ] && cp -a "$HOME/.local/share/color-schemes/CrimsonEmber.colors" "$dir/color-schemes/"
+  [ -d "$HOME/.local/share/icons/CrimsonEmber-Icons" ] && cp -a "$HOME/.local/share/icons/CrimsonEmber-Icons" "$dir/icons/"
+  cp -a "$HOME/.local/share/konsole/CrimsonEmber."* "$dir/konsole/" 2>/dev/null || true
+  for p in nabil.sweetneon.hud nabil.sweetneon.clock nabil.crimson.media; do
+    [ -d "$HOME/.local/share/plasma/plasmoids/$p" ] && cp -a "$HOME/.local/share/plasma/plasmoids/$p" "$dir/plasmoids/"
+  done
+  [ -d "$HOME/.local/share/plasma/look-and-feel/CrimsonEmberSplash" ] && cp -a "$HOME/.local/share/plasma/look-and-feel/CrimsonEmberSplash" "$dir/look-and-feel/"
+  for b in nabil-os sweet-mode-switch.sh crimson-media.sh; do
+    [ -f "$HOME/.local/bin/$b" ] && cp -a "$HOME/.local/bin/$b" "$dir/bin/"
+  done
+  [ -f "$HOME/Pictures/Wallpapers/P3.png" ] && cp -a "$HOME/Pictures/Wallpapers/P3.png" "$dir/wallpapers/"
+
+  cp -a "$BACKUP_ROOT/crimson-ember-2026-12-09/restore.sh" "$dir/restore.sh" 2>/dev/null || true
+  echo -e "${CRIM}✔${RST} Backup saved to ${ORNG}$dir${RST}"
+}
+
+cmd_list() {
+  echo -e "${CRIM}Saved snapshots in $BACKUP_ROOT:${RST}"
+  for d in "$BACKUP_ROOT"/*/; do
+    [ -d "$d" ] && echo -e "  ${ORNG}•${RST} $(basename "$d")"
+  done
+}
+
+case "${1:-help}" in
+  fetch)  cmd_fetch ;;
+  mode)   cmd_mode "${2:-ember}" ;;
+  reload) cmd_reload ;;
+  splash) cmd_splash ;;
+  backup) cmd_backup "${2:-}" ;;
+  list)   cmd_list ;;
+  help|-h|--help) cmd_help ;;
+  *)
+    echo "Unknown command: $1"
+    cmd_help
+    exit 1
+    ;;
+esac

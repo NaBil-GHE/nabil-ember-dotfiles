@@ -1,0 +1,5 @@
+*.tmp
+*.swp
+*.kcache
+.DS_Store
+__pycache__/

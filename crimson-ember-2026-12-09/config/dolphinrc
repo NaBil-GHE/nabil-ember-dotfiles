@@ -1,0 +1,23 @@
+[DetailsMode]
+PreviewSize=22
+
+[General]
+RememberOpenedTabs=true
+ShowFullPath=false
+ShowFullPathInTitlebar=false
+ShowToolTips=true
+Version=202
+ViewPropsTimestamp=2026,9,22,19,54,5.254
+
+[IconsMode]
+PreviewSize=64
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=22
+
+[MainWindow]
+MenuBar=Disabled
+
+[PreviewSettings]
+Plugins=appimagethumbnail,audiothumbnail,glycin-heif,blenderthumbnail,papers,comicbookthumbnail,cursorthumbnail,djvuthumbnail,ebookthumbnail,exrthumbnail,directorythumbnail,fontthumbnail,heif,imagethumbnail,glycin-image-rs,jpegthumbnail,glycin-jxl,jxl,kraorathumbnail,windowsexethumbnail,windowsimagethumbnail,mobithumbnail,gst-video-thumbnailer,opendocumentthumbnail,gsthumbnail,rawthumbnail,gst-audio-thumbnailer,glycin-svg,librsvg,svgthumbnail,gnome-font-viewer,ffmpegthumbs,webp-pixbuf

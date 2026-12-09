@@ -1,0 +1,10 @@
+[Daemon]
+LockGrace=60
+
+[Greeter]
+WallpaperPlugin=org.kde.image
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=file:///home/nabil-lunix/Pictures/Wallpapers/P3.png
+PreviewImage=file:///home/nabil-lunix/Pictures/Wallpapers/P3.png
+SlidePaths=/home/nabil-lunix/.local/share/wallpapers/,/usr/share/plasma/wallpapers/,/usr/share/wallpapers/
