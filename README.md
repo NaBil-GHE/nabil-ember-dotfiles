@@ -24,7 +24,7 @@ A cohesive dark-ember **KDE Plasma 6.6** desktop setup on Ubuntu, featuring cust
 
 ## Quick Install
 ```bash
-git clone <your-repo-url> ~/KDE-Backup
+git clone https://github.com/NaBil-GHE/nabil-ember-dotfiles.git ~/KDE-Backup
 cd ~/KDE-Backup
 ./install.sh
 ```
