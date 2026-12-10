@@ -4,10 +4,25 @@ DefaultProfile=CrimsonEmber.profile
 [General]
 ConfigVersion=1
 
+[KonsoleWindow]
+ShowMenuBarByDefault=false
+
+[MainWindow]
+MenuBar=Disabled
+
+[MainWindow][Toolbar mainToolBar]
+Hidden=true
+
+[MainWindow][Toolbar sessionToolbar]
+Hidden=true
+
 [Notification Messages]
 CloseAllEmptyTabs=true
 CloseAllTabs=true
 ShowPasteHugeTextWarning=false
+
+[TabBar]
+TabBarVisibility=ShowTabBarWhenNeeded
 
 [UiSettings]
 ColorScheme=
