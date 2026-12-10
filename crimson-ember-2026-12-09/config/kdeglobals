@@ -119,8 +119,7 @@ ForegroundPositive=113,247,159
 ForegroundVisited=141,8,13
 
 [General]
-ColorScheme=CrimsonEmber
-ColorSchemeHash=a054744e5da530142f039caa182148b170643d2e
+ColorSchemeHash=b3b7060fb138ad1d7d5f80695fcf19bbda1ff765
 fixed=Hack,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 font=Ubuntu Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 menuFont=Ubuntu Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
@@ -131,6 +130,7 @@ toolBarFont=Ubuntu Sans,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 Theme=CrimsonEmber-Icons
 
 [KDE]
+AnimationDurationFactor=0.75
 LookAndFeelPackage=Nabil-GHE
 ShowDeleteCommand=true
 contrast=4
