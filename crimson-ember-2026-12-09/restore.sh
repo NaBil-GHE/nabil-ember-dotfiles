@@ -20,9 +20,9 @@ cp -a "$SCRIPT_DIR/config/"* "$HOME/.config/"
 [ -d "$SCRIPT_DIR/plasmoids" ] && cp -a "$SCRIPT_DIR/plasmoids/"* "$HOME/.local/share/plasma/plasmoids/" 2>/dev/null || true
 [ -d "$SCRIPT_DIR/look-and-feel" ] && cp -a "$SCRIPT_DIR/look-and-feel/"* "$HOME/.local/share/plasma/look-and-feel/" 2>/dev/null || true
 if [ -d "$SCRIPT_DIR/lockscreen" ]; then
-  mkdir -p "$HOME/.local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen"
-  [ -f "/usr/share/plasma/shells/org.kde.plasma.desktop/metadata.json" ] && cp -a "/usr/share/plasma/shells/org.kde.plasma.desktop/metadata.json" "$HOME/.local/share/plasma/shells/org.kde.plasma.desktop/"
-  cp -a "$SCRIPT_DIR/lockscreen/"* "$HOME/.local/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/"
+  rm -rf "$HOME/.local/share/plasma/shells/org.kde.plasma.desktop"
+  mkdir -p "$HOME/.local/share/plasma/look-and-feel/Nabil-GHE/contents/lockscreen"
+  cp -a "$SCRIPT_DIR/lockscreen/"* "$HOME/.local/share/plasma/look-and-feel/Nabil-GHE/contents/lockscreen/"
 fi
 [ -f "$SCRIPT_DIR/vscode/settings.json" ] && mkdir -p "$HOME/.config/Code/User" && cp -a "$SCRIPT_DIR/vscode/settings.json" "$HOME/.config/Code/User/settings.json"
 [ -d "$SCRIPT_DIR/bin" ] && cp -a "$SCRIPT_DIR/bin/"* "$HOME/.local/bin/" 2>/dev/null || true
