@@ -7,21 +7,21 @@ wmclassmatch=2
 
 [2]
 Description=VS Code -> Desktop 2 (Code)
-desktops=b55ca482-2123-46ce-a064-2d2b71ad97a9
+desktops=a87a799c-b7b2-45b8-96a8-bd498e60fe37
 desktopsrule=3
 wmclass=code
 wmclassmatch=2
 
 [3]
 Description=Telegram -> Desktop 4 (Chat)
-desktops=8ea34c3d-5e7c-4641-9c83-fb35e2cfdf74
+desktops=9e5e108f-cc5f-4d24-9f05-41db901a4b54
 desktopsrule=3
 wmclass=telegram
 wmclassmatch=2
 
 [4]
 Description=Discord -> Desktop 4 (Chat)
-desktops=8ea34c3d-5e7c-4641-9c83-fb35e2cfdf74
+desktops=9e5e108f-cc5f-4d24-9f05-41db901a4b54
 desktopsrule=3
 wmclass=discord
 wmclassmatch=2
