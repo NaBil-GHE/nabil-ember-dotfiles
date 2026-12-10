@@ -4,7 +4,7 @@
   "files.autoSave": "afterDelay",
   "editor.inlayHints.fontSize": -2,
   "workbench.startupEditor": "none",
-  "redhat.telemetry.enabled": true,
+  "redhat.telemetry.enabled": false,
   "[dart]": {
     "editor.formatOnSave": true,
     "editor.formatOnType": true,
@@ -166,5 +166,22 @@
     "terminal.ansiYellow": "#FF651C",
     "terminal.ansiMagenta": "#8D080D"
   },
-  "terminal.integrated.fontFamily": "Hack"
+  "terminal.integrated.fontFamily": "Hack",
+  "telemetry.telemetryLevel": "off",
+  "extensions.autoCheckUpdates": false,
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/node_modules/**": true,
+    "**/build/**": true,
+    "**/dist/**": true,
+    "**/.dart_tool/**": true,
+    "**/__pycache__/**": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/build": true,
+    "**/dist": true,
+    "**/.dart_tool": true
+  }
 }
