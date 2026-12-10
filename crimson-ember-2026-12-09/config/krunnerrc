@@ -1,2 +1,17 @@
 [General]
 FreeFloating=true
+
+[Plugins]
+baloosearchEnabled=false
+bookmarksEnabled=false
+browserhistoryEnabled=false
+browsertabsEnabled=false
+characterEnabled=false
+dictionaryEnabled=false
+helprunnerEnabled=false
+katesessionsEnabled=false
+konsoleprofilesEnabled=false
+placesEnabled=false
+recentdocumentsEnabled=false
+spellcheckerEnabled=false
+webshortcutsEnabled=false
