@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BACKUP_ROOT="/home/nabil-lunix/KDE-Backup"
+BACKUP_ROOT="${NABIL_BACKUP_DIR:-$HOME/KDE-Backup}"
 CRIM='\e[1;38;2;239;41;41m'
 DEEP='\e[38;2;141;8;13m'
 ORNG='\e[1;38;2;255;101;28m'
@@ -92,7 +92,7 @@ cmd_backup() {
   done
   [ -f "$HOME/Pictures/Wallpapers/P3.png" ] && cp -a "$HOME/Pictures/Wallpapers/P3.png" "$dir/wallpapers/"
 
-  cp -a "$BACKUP_ROOT/crimson-ember-2026-12-09/restore.sh" "$dir/restore.sh" 2>/dev/null || true
+  cp -a "$BACKUP_ROOT/theme/restore.sh" "$dir/restore.sh" 2>/dev/null || true
   echo -e "${CRIM}✔${RST} Backup saved to ${ORNG}$dir${RST}"
 }
 
