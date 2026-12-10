@@ -31,18 +31,20 @@ case "$MODE" in
     echo "nordic" > "$HOME/.cache/nabil-hud-mode"
     ;;
   stats)
-    # 1. CPU %
-    read -r _ u1 n1 s1 i1 io1 irq1 sirq1 _ < /proc/stat
-    sleep 0.2
+    # 1. CPU % (zero-sleep delta using /tmp cache)
     read -r _ u2 n2 s2 i2 io2 irq2 sirq2 _ < /proc/stat
-    t1=$((u1+n1+s1+i1+io1+irq1+sirq1))
     t2=$((u2+n2+s2+i2+io2+irq2+sirq2))
-    dt=$((t2-t1))
-    di=$((i2-i1))
+    cpu_cache="/tmp/nabil-hud-cpu-${USER}"
     cpu=0
-    if [ "$dt" -gt 0 ]; then
-      cpu=$(( (100 * (dt - di)) / dt ))
+    if [ -f "$cpu_cache" ]; then
+      read -r t1 i1 < "$cpu_cache" || true
+      dt=$((t2 - ${t1:-0}))
+      di=$((i2 - ${i1:-0}))
+      if [ "$dt" -gt 0 ]; then
+        cpu=$(( (100 * (dt - di)) / dt ))
+      fi
     fi
+    echo "$t2 $i2" > "$cpu_cache"
 
     # 2. RAM %
     mem_total=$(awk '/MemTotal:/ {print $2}' /proc/meminfo)

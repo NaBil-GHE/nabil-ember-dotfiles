@@ -52,7 +52,7 @@ PlasmoidItem {
         id: batterySource
         engine: "executable"
         connectedSources: ["cat /sys/class/power_supply/BAT0/capacity /sys/class/power_supply/BAT0/status 2>/dev/null | paste -sd '|' -"]
-        interval: 15000
+        interval: 60000
 
         onNewData: (sourceName, data) => {
             if (data["exit code"] === 0 && data["stdout"]) {

@@ -26,7 +26,7 @@ PlasmoidItem {
         id: statsSource
         engine: "executable"
         connectedSources: [root.helperCmd + " stats"]
-        interval: 2500
+        interval: 5000
 
         onNewData: (sourceName, data) => {
             if (data["exit code"] === 0 && data["stdout"]) {

@@ -1,14 +1,11 @@
 [Desktops]
 Id_1=bb1d58dd-0ed0-4050-9233-b0ae3de71759
-Id_2=b55ca482-2123-46ce-a064-2d2b71ad97a9
-Id_3=af8ed0a0-5053-4d2e-a722-66090bb31f9e
-Id_4=8ea34c3d-5e7c-4641-9c83-fb35e2cfdf74
-Number=4
+Number=1
 Rows=1
 
 [Effect-blur]
-BlurStrength=10
-NoiseStrength=2
+BlurStrength=6
+NoiseStrength=0
 
 [Effect-overview]
 BorderActivate=7
@@ -22,7 +19,7 @@ blurEnabled=true
 magiclampEnabled=true
 scaleEnabled=true
 slideEnabled=true
-translucencyEnabled=true
+translucencyEnabled=false
 
 [TabBox]
 HighlightWindows=true
@@ -34,6 +31,18 @@ padding=4
 tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
 
 [Tiling][705c1062-3d86-4de2-98e2-fdffebe8c051][cec5e5d1-b5a0-4f81-a9c2-e0454d442860]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Tiling][8ea34c3d-5e7c-4641-9c83-fb35e2cfdf74][cec5e5d1-b5a0-4f81-a9c2-e0454d442860]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Tiling][af8ed0a0-5053-4d2e-a722-66090bb31f9e][cec5e5d1-b5a0-4f81-a9c2-e0454d442860]
+padding=4
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Tiling][b55ca482-2123-46ce-a064-2d2b71ad97a9][cec5e5d1-b5a0-4f81-a9c2-e0454d442860]
 padding=4
 tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
 

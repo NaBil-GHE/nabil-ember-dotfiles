@@ -21,7 +21,7 @@ PlasmoidItem {
         id: mediaSource
         engine: "executable"
         connectedSources: [root.helperCmd + " status"]
-        interval: 2000
+        interval: 5000
 
         onNewData: (sourceName, data) => {
             if (data["exit code"] === 0 && data["stdout"]) {
