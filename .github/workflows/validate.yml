@@ -1,0 +1,39 @@
+name: Validate Dotfiles
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Bash script syntax
+        run: |
+          bash -n install.sh uninstall.sh theme/restore.sh theme/bin/nabil-os theme/bin/sweet-mode-switch.sh theme/bin/crimson-media.sh theme/bin/enable-zram.sh theme/config/sweet-neon-prompt.sh
+
+      - name: Validate JSON files
+        run: |
+          python3 -c '
+          import json, pathlib, sys
+          failed = False
+          for p in sorted(pathlib.Path("theme").rglob("*.json")):
+              try:
+                  json.loads(p.read_text(encoding="utf-8"))
+                  print(f"OK: {p}")
+              except Exception as e:
+                  print(f"FAIL: {p}: {e}", file=sys.stderr)
+                  failed = True
+          if failed:
+              sys.exit(1)
+          '
+
+      - name: Verify installer help output
+        run: |
+          chmod +x install.sh uninstall.sh
+          ./install.sh --help
