@@ -1,27 +1,223 @@
 #!/usr/bin/env bash
+# Nabil Ember — Unified KDE Plasma 6 Theme Engine, Performance Modes & Control CLI
 set -euo pipefail
 
 BACKUP_ROOT="${NABIL_BACKUP_DIR:-$HOME/KDE-Backup}"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/nabil-ember"
+STATE_FILE="$STATE_DIR/state.env"
+mkdir -p "$STATE_DIR"
+
 CRIM='\e[1;38;2;239;41;41m'
 DEEP='\e[38;2;141;8;13m'
 ORNG='\e[1;38;2;255;101;28m'
 DIM='\e[38;2;156;149;158m'
 RST='\e[0m'
 
+load_state() {
+  CURRENT_THEME="ember"
+  CURRENT_PERF="balanced"
+  # shellcheck source=/dev/null
+  [ -f "$STATE_FILE" ] && source "$STATE_FILE" || true
+}
+
+save_state() {
+  cat << EOF > "$STATE_FILE"
+CURRENT_THEME="${CURRENT_THEME}"
+CURRENT_PERF="${CURRENT_PERF}"
+EOF
+}
+
+write_gtk_css() {
+  local mode="$1"
+  mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
+  case "$mode" in
+    ember)
+      cat << 'EOF' > "$HOME/.config/gtk-3.0/gtk.css"
+/* Nabil Ember — Liquid Glass (GTK3) */
+@define-color theme_bg_color #151419;
+@define-color theme_fg_color #F0EBEE;
+@define-color theme_selected_bg_color #EF2929;
+@define-color theme_selected_fg_color #FFFFFF;
+headerbar, .titlebar {
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(21,20,25,0.92) 100%);
+    border-bottom: 1px solid rgba(239,41,41,0.40);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+}
+EOF
+      cat << 'EOF' > "$HOME/.config/gtk-4.0/gtk.css"
+/* Nabil Ember — Liquid Glass (GTK4) */
+@define-color accent_color #EF2929;
+@define-color accent_bg_color #EF2929;
+@define-color window_bg_color #151419;
+@define-color window_fg_color #F0EBEE;
+headerbar {
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(21,20,25,0.88) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+}
+EOF
+      ;;
+    nordic)
+      cat << 'EOF' > "$HOME/.config/gtk-3.0/gtk.css"
+/* Nordic (GTK3) */
+@define-color theme_bg_color #2E3440;
+@define-color theme_fg_color #ECEFF4;
+@define-color theme_selected_bg_color #88C0D0;
+@define-color theme_selected_fg_color #2E3440;
+EOF
+      cat << 'EOF' > "$HOME/.config/gtk-4.0/gtk.css"
+/* Nordic (GTK4) */
+@define-color accent_color #88C0D0;
+@define-color accent_bg_color #88C0D0;
+@define-color window_bg_color #2E3440;
+@define-color window_fg_color #ECEFF4;
+EOF
+      ;;
+    minimal)
+      rm -f "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css"
+      ;;
+    ice)
+      cat << 'EOF' > "$HOME/.config/gtk-3.0/gtk.css"
+/* Obsidian Ice — Liquid Glass (GTK3) */
+@define-color theme_bg_color #0D1117;
+@define-color theme_fg_color #E2F1FF;
+@define-color theme_selected_bg_color #38BDF8;
+@define-color theme_selected_fg_color #0D1117;
+headerbar, .titlebar {
+    background-image: linear-gradient(180deg, rgba(226,241,255,0.10) 0%, rgba(13,17,23,0.92) 100%);
+    border-bottom: 1px solid rgba(56,189,248,0.35);
+    box-shadow: inset 0 1px 0 rgba(226,241,255,0.20);
+}
+EOF
+      cat << 'EOF' > "$HOME/.config/gtk-4.0/gtk.css"
+/* Obsidian Ice — Liquid Glass (GTK4) */
+@define-color accent_color #38BDF8;
+@define-color accent_bg_color #38BDF8;
+@define-color window_bg_color #0D1117;
+@define-color window_fg_color #E2F1FF;
+headerbar {
+    background-image: linear-gradient(180deg, rgba(226,241,255,0.10) 0%, rgba(13,17,23,0.86) 100%);
+    box-shadow: inset 0 1px 0 rgba(226,241,255,0.20);
+}
+EOF
+      ;;
+  esac
+}
+
+set_icon_theme() {
+  local icon="$1"
+  kwriteconfig6 --file kdeglobals --group Icons --key Theme "$icon"
+  for gtkf in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
+    [ -f "$gtkf" ] && sed -i "s|^gtk-icon-theme-name=.*|gtk-icon-theme-name=$icon|" "$gtkf"
+  done
+}
+
+cmd_theme() {
+  load_state
+  local target="${1:-ember}"
+  case "$target" in
+    ember|crimson)
+      plasma-apply-colorscheme CrimsonEmber >/dev/null 2>&1 || plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
+      plasma-apply-desktoptheme Sweet-mars >/dev/null 2>&1 || plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true
+      set_icon_theme "CrimsonEmber-Icons"
+      kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile CrimsonEmber.profile
+      write_gtk_css ember
+      CURRENT_THEME="ember"
+      ;;
+    nordic)
+      plasma-apply-colorscheme NordicDarker >/dev/null 2>&1 || plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
+      plasma-apply-desktoptheme Nordic-darker >/dev/null 2>&1 || plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true
+      set_icon_theme "breeze-dark"
+      write_gtk_css nordic
+      CURRENT_THEME="nordic"
+      ;;
+    minimal)
+      plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
+      plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true
+      set_icon_theme "breeze-dark"
+      write_gtk_css minimal
+      CURRENT_THEME="minimal"
+      ;;
+    ice)
+      plasma-apply-colorscheme ObsidianIce >/dev/null 2>&1 || plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
+      plasma-apply-desktoptheme Sweet-mars >/dev/null 2>&1 || plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true
+      set_icon_theme "ObsidianIce-Icons"
+      kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile ObsidianIce.profile
+      write_gtk_css ice
+      CURRENT_THEME="ice"
+      ;;
+    *)
+      echo "Usage: nabil-os theme [ember|nordic|minimal|ice]"
+      exit 1
+      ;;
+  esac
+  save_state
+  qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+  echo -e "${CRIM}✔${RST} Theme switched to ${ORNG}${CURRENT_THEME}${RST} (no session restart required)."
+}
+
+cmd_perf() {
+  load_state
+  local mode="${1:-balanced}"
+  case "$mode" in
+    balanced)
+      kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 0.75
+      kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
+      kwriteconfig6 --file kwinrc --group Effect-blur --key BlurStrength 6
+      kwriteconfig6 --file kwinrc --group Effect-blur --key NoiseStrength 0
+      kwriteconfig6 --file kwinrc --group Plugins --key scaleEnabled true
+      kwriteconfig6 --file kwinrc --group Plugins --key slideEnabled true
+      kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled true
+      kwriteconfig6 --file kwinrc --group Plugins --key translucencyEnabled false
+      CURRENT_PERF="balanced"
+      ;;
+    low|low-resource)
+      kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 0
+      kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled false
+      kwriteconfig6 --file kwinrc --group Plugins --key scaleEnabled false
+      kwriteconfig6 --file kwinrc --group Plugins --key slideEnabled false
+      kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled false
+      kwriteconfig6 --file kwinrc --group Plugins --key translucencyEnabled false
+      CURRENT_PERF="low"
+      ;;
+    *)
+      echo "Usage: nabil-os perf [balanced|low]"
+      exit 1
+      ;;
+  esac
+  save_state
+  qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+  echo -e "${CRIM}✔${RST} Performance mode set to ${ORNG}${CURRENT_PERF}${RST} (applied live via KWin reconfigure)."
+}
+
+cmd_status() {
+  load_state
+  local anim blur
+  anim=$(kreadconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 2>/dev/null || echo "default")
+  blur=$(kreadconfig6 --file kwinrc --group Plugins --key blurEnabled 2>/dev/null || echo "default")
+  echo -e ""
+  echo -e "  ${CRIM}NABIL EMBER STATUS${RST}"
+  echo -e "  ${DEEP}────────────────────────────────────────${RST}"
+  echo -e "  ${ORNG}Theme            :${RST} ${CURRENT_THEME}"
+  echo -e "  ${ORNG}Performance Mode :${RST} ${CURRENT_PERF} (anim=${anim}, blur=${blur})"
+  echo -e "  ${ORNG}RAM Available    :${RST} $(awk '/^MemAvailable:/ {printf "%.0f MiB", $2/1024}' /proc/meminfo)"
+  echo -e "  ${ORNG}Swap / ZRAM      :${RST} $(swapon --noheadings --show=NAME,USED,SIZE 2>/dev/null | tr '\n' ' ' || echo none)"
+  echo -e ""
+}
+
 cmd_help() {
   echo -e ""
   echo -e "  ${CRIM}NABIL EMBER${RST} ${DIM}— KDE Plasma 6 Control CLI${RST}"
   echo -e "  ${DEEP}────────────────────────────────────────${RST}"
-  echo -e "  ${ORNG}nabil-os fetch${RST}            عرض بطاقة معلومات النظام"
-  echo -e "  ${ORNG}nabil-os mode ice${RST}         تفعيل وضع Obsidian Ice (Liquid Glass)"
-  echo -e "  ${ORNG}nabil-os mode ember${RST}       تفعيل وضع Nabil Ember"
-  echo -e "  ${ORNG}nabil-os mode nordic${RST}      تفعيل وضع Nordic Focus"
-  echo -e "  ${ORNG}nabil-os splash${RST}           معاينة شاشة الدخول المتحركة"
-  echo -e "  ${ORNG}nabil-os lock-preview${RST}     معاينة شاشة القفل الجديدة بأمان"
-  echo -e "  ${ORNG}nabil-os wallpaper [next|N]${RST} عرض أو تبديل الخلفية (سطح المكتب والقفل)"
-  echo -e "  ${ORNG}nabil-os reload${RST}           إعادة تحميل Plasma و KWin بأمان"
-  echo -e "  ${ORNG}nabil-os backup [name]${RST}    حفظ نسخة احتياطية كاملة في KDE-Backup"
-  echo -e "  ${ORNG}nabil-os list${RST}             عرض كل النسخ الاحتياطية المحفوظة"
+  echo -e "  ${ORNG}nabil-os status${RST}                   Show active theme, perf mode & RAM"
+  echo -e "  ${ORNG}nabil-os theme [ember|nordic|minimal|ice]${RST}  Switch theme live"
+  echo -e "  ${ORNG}nabil-os perf [balanced|low]${RST}      Switch Balanced / Low Resource mode"
+  echo -e "  ${ORNG}nabil-os wallpaper [list|next|N]${RST}  List or switch wallpaper live"
+  echo -e "  ${ORNG}nabil-os fetch${RST}                    Print system info card"
+  echo -e "  ${ORNG}nabil-os splash${RST}                   Preview animated splash screen"
+  echo -e "  ${ORNG}nabil-os lock-preview${RST}             Safely preview lock screen"
+  echo -e "  ${ORNG}nabil-os reload${RST}                   Safely reload Plasma & KWin"
+  echo -e "  ${ORNG}nabil-os backup [name]${RST}            Create snapshot in KDE-Backup"
+  echo -e "  ${ORNG}nabil-os list${RST}                     List saved snapshots"
   echo -e ""
 }
 
@@ -35,28 +231,6 @@ cmd_fetch() {
   fi
 }
 
-cmd_mode() {
-  local target="${1:-ice}"
-  case "$target" in
-    ice)
-      "$HOME/.local/bin/sweet-mode-switch.sh" ice
-      echo -e "${CRIM}✔${RST} Activated ${ORNG}Obsidian Ice (Liquid Glass)${RST} mode."
-      ;;
-    ember|crimson)
-      "$HOME/.local/bin/sweet-mode-switch.sh" crimson
-      echo -e "${CRIM}✔${RST} Activated ${ORNG}Nabil Ember${RST} mode."
-      ;;
-    nordic)
-      "$HOME/.local/bin/sweet-mode-switch.sh" nordic
-      echo -e "${ORNG}✔${RST} Activated ${DIM}Nordic Focus${RST} mode."
-      ;;
-    *)
-      echo "Usage: nabil-os mode [ice|ember|nordic]"
-      exit 1
-      ;;
-  esac
-}
-
 cmd_reload() {
   echo -e "${ORNG}Reloading KWin, shortcuts, and Plasma...${RST}"
   qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
@@ -66,46 +240,22 @@ cmd_reload() {
 }
 
 cmd_splash() {
-  echo -e "${ORNG}Previewing Nabil Ember Splash Screen...${RST}"
   ksplashqml CrimsonEmberSplash --test
 }
 
 cmd_lock_preview() {
-  echo -e "${ORNG}Previewing Nabil Ember Lock Screen (close window or click Unlock to exit)...${RST}"
-  /usr/lib/x86_64-linux-gnu/libexec/kscreenlocker_greet --testing
-}
-
-cmd_backup() {
-  local label="${1:-nabil-ember-$(date +%Y-%m-%d_%H-%M-%S)}"
-  local dir="$BACKUP_ROOT/$label"
-  mkdir -p "$dir/config" "$dir/gtk-3.0" "$dir/gtk-4.0" "$dir/color-schemes" "$dir/icons" "$dir/konsole" "$dir/plasmoids" "$dir/look-and-feel" "$dir/bin" "$dir/wallpapers"
-
-  for f in kdeglobals kglobalshortcutsrc konsolerc kwinrc kscreenlockerrc ksplashrc krunnerrc dolphinrc plasmanotifyrc plasma-org.kde.plasma.desktop-appletsrc plasmashellrc plasmarc kcminputrc sweet-neon-prompt.sh; do
-    [ -f "$HOME/.config/$f" ] && cp -a "$HOME/.config/$f" "$dir/config/"
+  local greeter=""
+  for candidate in /usr/lib/x86_64-linux-gnu/libexec/kscreenlocker_greet /usr/lib/kscreenlocker_greet /usr/libexec/kscreenlocker_greet; do
+    if [ -x "$candidate" ]; then
+      greeter="$candidate"
+      break
+    fi
   done
-  [ -f "$HOME/.config/gtk-3.0/settings.ini" ] && cp -a "$HOME/.config/gtk-3.0/settings.ini" "$dir/gtk-3.0/"
-  cp -a "$HOME/.config/gtk-4.0/"* "$dir/gtk-4.0/" 2>/dev/null || true
-  [ -f "$HOME/.local/share/color-schemes/CrimsonEmber.colors" ] && cp -a "$HOME/.local/share/color-schemes/CrimsonEmber.colors" "$dir/color-schemes/"
-  [ -d "$HOME/.local/share/icons/CrimsonEmber-Icons" ] && cp -a "$HOME/.local/share/icons/CrimsonEmber-Icons" "$dir/icons/"
-  cp -a "$HOME/.local/share/konsole/CrimsonEmber."* "$dir/konsole/" 2>/dev/null || true
-  for p in nabil.sweetneon.hud nabil.sweetneon.clock nabil.crimson.media; do
-    [ -d "$HOME/.local/share/plasma/plasmoids/$p" ] && cp -a "$HOME/.local/share/plasma/plasmoids/$p" "$dir/plasmoids/"
-  done
-  [ -d "$HOME/.local/share/plasma/look-and-feel/CrimsonEmberSplash" ] && cp -a "$HOME/.local/share/plasma/look-and-feel/CrimsonEmberSplash" "$dir/look-and-feel/"
-  for b in nabil-os sweet-mode-switch.sh crimson-media.sh; do
-    [ -f "$HOME/.local/bin/$b" ] && cp -a "$HOME/.local/bin/$b" "$dir/bin/"
-  done
-  [ -f "$HOME/Pictures/Wallpapers/P3.png" ] && cp -a "$HOME/Pictures/Wallpapers/P3.png" "$dir/wallpapers/"
-
-  cp -a "$BACKUP_ROOT/theme/restore.sh" "$dir/restore.sh" 2>/dev/null || true
-  echo -e "${CRIM}✔${RST} Backup saved to ${ORNG}$dir${RST}"
-}
-
-cmd_list() {
-  echo -e "${CRIM}Saved snapshots in $BACKUP_ROOT:${RST}"
-  for d in "$BACKUP_ROOT"/*/; do
-    [ -d "$d" ] && echo -e "  ${ORNG}•${RST} $(basename "$d")"
-  done
+  if [ -z "$greeter" ]; then
+    echo "kscreenlocker_greet not found on this distribution." >&2
+    exit 1
+  fi
+  "$greeter" --testing
 }
 
 cmd_wallpaper() {
@@ -133,7 +283,6 @@ cmd_wallpaper() {
       fi
       i=$((i + 1))
     done
-    echo -e "${DIM}Use: nabil-os wallpaper next  |  nabil-os wallpaper <number|name>${RST}"
     return 0
   fi
 
@@ -141,13 +290,9 @@ cmd_wallpaper() {
   if [ "$arg" = "next" ]; then
     local idx=-1
     for i in "${!wps[@]}"; do
-      if [ "${wps[$i]}" = "$current" ]; then
-        idx=$i
-        break
-      fi
+      [ "${wps[$i]}" = "$current" ] && idx=$i && break
     done
-    local next_idx=$(( (idx + 1) % ${#wps[@]} ))
-    chosen="${wps[$next_idx]}"
+    chosen="${wps[$(((idx + 1) % ${#wps[@]}))]}"
   elif [[ "$arg" =~ ^[0-9]+$ ]] && [ "$arg" -ge 1 ] && [ "$arg" -le "${#wps[@]}" ]; then
     chosen="${wps[$((arg - 1))]}"
   elif [ -f "$wp_dir/$arg" ]; then
@@ -165,15 +310,34 @@ cmd_wallpaper() {
   echo -e "${CRIM}✔${RST} Wallpaper switched to ${ORNG}$(basename "$chosen")${RST} (Desktop + Lock Screen)"
 }
 
+cmd_backup() {
+  local label="${1:-nabil-ember-$(date +%Y-%m-%d_%H-%M-%S)}"
+  local dir="$BACKUP_ROOT/$label"
+  mkdir -p "$dir/config" "$dir/gtk-3.0" "$dir/gtk-4.0" "$dir/color-schemes" "$dir/icons" "$dir/konsole" "$dir/plasmoids" "$dir/look-and-feel" "$dir/bin" "$dir/wallpapers"
+  for f in kdeglobals kglobalshortcutsrc konsolerc kwinrc kwinrulesrc kscreenlockerrc ksplashrc krunnerrc dolphinrc plasmanotifyrc baloofilerc klipperrc plasma-org.kde.plasma.desktop-appletsrc plasmashellrc plasmarc kcminputrc sweet-neon-prompt.sh; do
+    [ -f "$HOME/.config/$f" ] && cp -a "$HOME/.config/$f" "$dir/config/"
+  done
+  echo -e "${CRIM}✔${RST} Backup saved to ${ORNG}$dir${RST}"
+}
+
+cmd_list() {
+  echo -e "${CRIM}Saved snapshots in $BACKUP_ROOT:${RST}"
+  for d in "$BACKUP_ROOT"/*/; do
+    [ -d "$d" ] && echo -e "  ${ORNG}•${RST} $(basename "$d")"
+  done
+}
+
 case "${1:-help}" in
-  fetch)     cmd_fetch ;;
-  mode)      cmd_mode "${2:-ember}" ;;
-  reload)    cmd_reload ;;
+  status)       cmd_status ;;
+  theme|mode)   cmd_theme "${2:-ember}" ;;
+  perf)         cmd_perf "${2:-balanced}" ;;
+  fetch)        cmd_fetch ;;
+  reload)       cmd_reload ;;
   splash)       cmd_splash ;;
   lock-preview) cmd_lock_preview ;;
-  wallpaper) cmd_wallpaper "${2:-list}" ;;
-  backup)    cmd_backup "${2:-}" ;;
-  list)      cmd_list ;;
+  wallpaper)    cmd_wallpaper "${2:-list}" ;;
+  backup)       cmd_backup "${2:-}" ;;
+  list)         cmd_list ;;
   help|-h|--help) cmd_help ;;
   *)
     echo "Unknown command: $1"
