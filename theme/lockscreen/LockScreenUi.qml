@@ -258,8 +258,8 @@ Item {
                 width: emberClockCol.implicitWidth + 60
                 height: emberClockCol.implicitHeight + 40
                 radius: 26
-                color: "#55151419"
-                border.color: "#77EF2929"
+                color: "#550D1117"
+                border.color: "#8838BDF8"
                 border.width: 1
                 clip: true
 
@@ -268,13 +268,13 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 1
                     radius: 25
-                    border.color: "#2AFFFFFF"
+                    border.color: "#38E2F1FF"
                     border.width: 1
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: "#28FFFFFF" }
-                        GradientStop { position: 0.35; color: "#0AFFFFFF" }
+                        GradientStop { position: 0.0; color: "#32E2F1FF" }
+                        GradientStop { position: 0.35; color: "#0CE2F1FF" }
                         GradientStop { position: 0.7; color: "#00FFFFFF" }
-                        GradientStop { position: 1.0; color: "#14EF2929" }
+                        GradientStop { position: 1.0; color: "#1838BDF8" }
                     }
                 }
 
@@ -285,8 +285,8 @@ Item {
 
                     Text {
                         Layout.alignment: Qt.AlignHCenter
-                        text: "NABIL EMBER"
-                        color: "#FF651C"
+                        text: "NABIL ICE"
+                        color: "#60A5FA"
                         font.family: "Ubuntu Sans"
                         font.pixelSize: 12
                         font.bold: true
@@ -307,7 +307,7 @@ Item {
 
                         Text {
                             text: ":"
-                            color: "#EF2929"
+                            color: "#38BDF8"
                             opacity: clock.pulseColon ? 1.0 : 0.3
                             font.family: "Ubuntu Sans"
                             font.pixelSize: 68
@@ -317,7 +317,7 @@ Item {
 
                         Text {
                             text: clock.minsStr
-                            color: "#FF651C"
+                            color: "#60A5FA"
                             font.family: "Ubuntu Sans"
                             font.pixelSize: 74
                             font.weight: Font.Light
@@ -331,11 +331,11 @@ Item {
                         radius: 1
                         gradient: Gradient {
                             orientation: Gradient.Horizontal
-                            GradientStop { position: 0.0; color: "#008D080D" }
-                            GradientStop { position: 0.25; color: "#8D080D" }
-                            GradientStop { position: 0.55; color: "#EF2929" }
-                            GradientStop { position: 0.85; color: "#FF651C" }
-                            GradientStop { position: 1.0; color: "#00FF651C" }
+                            GradientStop { position: 0.0; color: "#000A192F" }
+                            GradientStop { position: 0.25; color: "#0A192F" }
+                            GradientStop { position: 0.55; color: "#38BDF8" }
+                            GradientStop { position: 0.85; color: "#60A5FA" }
+                            GradientStop { position: 1.0; color: "#0060A5FA" }
                         }
                     }
 

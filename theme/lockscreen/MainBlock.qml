@@ -74,8 +74,8 @@ SessionManagementScreen {
 
             background: Rectangle {
                 radius: 23
-                color: "#66151419"
-                border.color: passwordBox.activeFocus ? "#FF651C" : "#88EF2929"
+                color: "#660D1117"
+                border.color: passwordBox.activeFocus ? "#60A5FA" : "#8838BDF8"
                 border.width: passwordBox.activeFocus ? 2 : 1.2
                 clip: true
                 Behavior on border.color { ColorAnimation { duration: 180 } }
@@ -84,11 +84,11 @@ SessionManagementScreen {
                     anchors.fill: parent
                     anchors.margins: 1
                     radius: 22
-                    border.color: "#26FFFFFF"
+                    border.color: "#32E2F1FF"
                     border.width: 1
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: "#22FFFFFF" }
-                        GradientStop { position: 0.45; color: "#05FFFFFF" }
+                        GradientStop { position: 0.0; color: "#28E2F1FF" }
+                        GradientStop { position: 0.45; color: "#06E2F1FF" }
                         GradientStop { position: 1.0; color: "#00FFFFFF" }
                     }
                 }
@@ -149,8 +149,8 @@ SessionManagementScreen {
 
             background: Rectangle {
                 radius: 23
-                color: loginButton.down ? "#8D080D" : (loginButton.hovered ? "#FF651C" : "#D9EF2929")
-                border.color: "#44FFFFFF"
+                color: loginButton.down ? "#0284C7" : (loginButton.hovered ? "#60A5FA" : "#D938BDF8")
+                border.color: "#55E2F1FF"
                 border.width: 1
                 clip: true
                 Behavior on color { ColorAnimation { duration: 150 } }

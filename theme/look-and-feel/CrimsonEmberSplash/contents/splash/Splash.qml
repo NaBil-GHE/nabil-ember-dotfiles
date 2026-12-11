@@ -2,7 +2,7 @@ import QtQuick
 
 Rectangle {
     id: root
-    color: "#151419"
+    color: "#0D1117"
 
     property int stage: 0
 
@@ -12,7 +12,7 @@ Rectangle {
         height: 420
         radius: 210
         anchors.centerIn: parent
-        color: "#18EF2929"
+        color: "#1A38BDF8"
         opacity: 0.55
 
         SequentialAnimation on scale {
@@ -52,7 +52,7 @@ Rectangle {
                 ctx.reset()
                 ctx.lineWidth = 3.5
                 ctx.lineCap = "round"
-                ctx.strokeStyle = "#EF2929"
+                ctx.strokeStyle = "#38BDF8"
                 ctx.beginPath()
                 ctx.arc(width / 2, height / 2, 66, 0, Math.PI * 1.35)
                 ctx.stroke()
@@ -77,7 +77,7 @@ Rectangle {
                 ctx.reset()
                 ctx.lineWidth = 2.5
                 ctx.lineCap = "round"
-                ctx.strokeStyle = "#FF651C"
+                ctx.strokeStyle = "#60A5FA"
                 ctx.beginPath()
                 ctx.arc(width / 2, height / 2, 50, 0, Math.PI * 1.1)
                 ctx.stroke()
@@ -97,8 +97,8 @@ Rectangle {
             width: 82
             height: 82
             radius: 41
-            color: "#66151419"
-            border.color: "#88EF2929"
+            color: "#660D1117"
+            border.color: "#8838BDF8"
             border.width: 1.2
             clip: true
 
@@ -106,13 +106,13 @@ Rectangle {
                 anchors.fill: parent
                 anchors.margins: 1
                 radius: 40
-                border.color: "#38FFFFFF"
+                border.color: "#42E2F1FF"
                 border.width: 1
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: "#36FFFFFF" }
-                    GradientStop { position: 0.42; color: "#08FFFFFF" }
+                    GradientStop { position: 0.0; color: "#3CE2F1FF" }
+                    GradientStop { position: 0.42; color: "#0AE2F1FF" }
                     GradientStop { position: 0.78; color: "#00FFFFFF" }
-                    GradientStop { position: 1.0; color: "#22EF2929" }
+                    GradientStop { position: 1.0; color: "#2438BDF8" }
                 }
             }
 
@@ -136,7 +136,7 @@ Rectangle {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "NABIL EMBER"
+            text: "NABIL ICE"
             color: "#F0EBEE"
             font.family: "Ubuntu Sans"
             font.pixelSize: 16
@@ -157,9 +157,9 @@ Rectangle {
                 width: parent.width * Math.min(Math.max(root.stage, 1), 6) / 6
                 gradient: Gradient {
                     orientation: Gradient.Horizontal
-                    GradientStop { position: 0.0; color: "#8D080D" }
-                    GradientStop { position: 0.55; color: "#EF2929" }
-                    GradientStop { position: 1.0; color: "#FF651C" }
+                    GradientStop { position: 0.0; color: "#0A192F" }
+                    GradientStop { position: 0.55; color: "#38BDF8" }
+                    GradientStop { position: 1.0; color: "#E2F1FF" }
                 }
                 Behavior on width {
                     NumberAnimation { duration: 350; easing.type: Easing.OutCubic }

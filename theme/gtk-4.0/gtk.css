@@ -1,35 +1,36 @@
-/* Nabil Ember — Liquid Glass Edition for GTK4 / Libadwaita */
-@define-color accent_color #EF2929;
-@define-color accent_bg_color #EF2929;
-@define-color accent_fg_color #FFFFFF;
+/* Obsidian Ice — Liquid Glass Edition for GTK4 / Libadwaita */
+@define-color accent_color #38BDF8;
+@define-color accent_bg_color #38BDF8;
+@define-color accent_fg_color #0D1117;
 
-@define-color window_bg_color #151419;
-@define-color window_fg_color #F0EBEE;
+@define-color window_bg_color #0D1117;
+@define-color window_fg_color #E2F1FF;
 
-@define-color view_bg_color #151419;
-@define-color view_fg_color #F0EBEE;
+@define-color view_bg_color #0D1117;
+@define-color view_fg_color #E2F1FF;
 
-@define-color headerbar_bg_color rgba(28, 26, 34, 0.88);
-@define-color headerbar_fg_color #F0EBEE;
-@define-color headerbar_border_color rgba(239, 41, 41, 0.38);
+@define-color headerbar_bg_color rgba(17, 23, 32, 0.86);
+@define-color headerbar_fg_color #E2F1FF;
+@define-color headerbar_border_color rgba(56, 189, 248, 0.35);
 
-@define-color card_bg_color rgba(30, 28, 37, 0.82);
-@define-color card_fg_color #F0EBEE;
+@define-color card_bg_color rgba(19, 25, 35, 0.80);
+@define-color card_fg_color #E2F1FF;
 
-@define-color popover_bg_color rgba(21, 20, 25, 0.90);
-@define-color popover_fg_color #F0EBEE;
+@define-color popover_bg_color rgba(13, 17, 23, 0.88);
+@define-color popover_fg_color #E2F1FF;
 
-@define-color warning_color #FF651C;
-@define-color error_color #EF2929;
-@define-color destructive_bg_color #8D080D;
+@define-color warning_color #FBBF24;
+@define-color error_color #F87171;
+@define-color destructive_bg_color #DC2626;
 
 headerbar {
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(21, 20, 25, 0.85) 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    background-image: linear-gradient(180deg, rgba(226, 241, 255, 0.10) 0%, rgba(13, 17, 23, 0.84) 100%);
+    box-shadow: inset 0 1px 0 rgba(226, 241, 255, 0.20);
 }
 
 popover > contents {
-    border: 1px solid rgba(239, 41, 41, 0.42);
+    border: 1px solid rgba(56, 189, 248, 0.40);
     border-radius: 16px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(226, 241, 255, 0.22);
 }
+@import 'colors.css';
