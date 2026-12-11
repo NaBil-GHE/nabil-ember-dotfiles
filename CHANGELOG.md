@@ -2,6 +2,15 @@
 
 All notable changes to **Nabil Ember** are documented in this file.
 
+## [v1.1.0] - 2026-12-11
+
+### Added
+- **Liquid Glass Edition** across the desktop:
+  - **Top Bar & Bottom Dock (`Panel Colorizer`):** deeper translucent glass (`52–54%`), softer capsule radii (`20–22px`), and dual specular rim (white glass highlight + Crimson Red `#EF2929` rim).
+  - **Lock Screen (`LockScreenUi.qml` & `MainBlock.qml`):** translucent Liquid Glass hero clock card, capsule password input (`radius: 23`) with top specular sheen, and glossy crimson unlock button.
+  - **Splash Screen (`CrimsonEmberSplash`):** Liquid Glass specular lens medallion around the center `N` monogram.
+  - **GTK3 & GTK4 (`gtk.css`):** subtle Liquid Glass top specular highlight (`inset 0 1px 0`) on headerbars and popovers.
+
 ## [v1.0.0] - 2026-12-10
 
 ### Added
