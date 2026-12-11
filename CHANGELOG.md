@@ -2,7 +2,7 @@
 
 All notable changes to **Nabil Ember** are documented in this file.
 
-## [v2.0.0-rc] - 2026-12-11 (Branch: `perf/liquid-glass-optimization`)
+## [v2.0.0] - 2026-12-11
 
 ### Added
 - **Reusable Liquid Glass QML Design System** (`theme/qml/NabilEmber/`): `EmberTokens`, `GlassSurface`, `GlassPill`, `GlassButton`, `GlassProgressBar`, `GlassDivider` (zero `ShaderEffect` / `DropShadow`, visibility-gated animations, `lowResource` mode).

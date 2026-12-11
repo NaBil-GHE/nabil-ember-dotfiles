@@ -4,7 +4,7 @@
 ![KDE Plasma 6](https://img.shields.io/badge/KDE_Plasma-6.6-EF2929?style=flat-square&logo=kde&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-Wayland-FF651C?style=flat-square&logo=ubuntu&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-8D080D?style=flat-square)
-![Release](https://img.shields.io/badge/Release-v1.1.0_Liquid_Glass-151419?style=flat-square)
+![Release](https://img.shields.io/badge/Release-v2.0.0-151419?style=flat-square)
 
 A lightweight, dark-ember **KDE Plasma 6** rice for Ubuntu/Linux with unified **Charcoal Black + Crimson Red + Orange Glow** theming, custom QML widgets, animated splash screen, performance optimizations, and a personal CLI (`nabil-os`).
 
