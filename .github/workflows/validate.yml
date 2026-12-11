@@ -15,7 +15,11 @@ jobs:
 
       - name: Check Bash script syntax
         run: |
-          bash -n install.sh uninstall.sh theme/restore.sh theme/bin/nabil-os theme/bin/sweet-mode-switch.sh theme/bin/crimson-media.sh theme/bin/enable-zram.sh theme/config/sweet-neon-prompt.sh
+          bash -n install.sh uninstall.sh theme/restore.sh \
+            scripts/benchmark.sh scripts/install-deps-ubuntu.sh scripts/install-deps-arch.sh \
+            theme/bin/nabil-os theme/bin/sweet-mode-switch.sh theme/bin/crimson-media.sh \
+            theme/bin/enable-zram.sh theme/bin/install-lockscreen.sh theme/bin/sync-kwin-rules.sh \
+            theme/config/sweet-neon-prompt.sh
 
       - name: Validate JSON files
         run: |
