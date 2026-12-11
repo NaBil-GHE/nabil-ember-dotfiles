@@ -108,6 +108,9 @@ nabil-ember-dotfiles/
 
 ---
 
+## 🔒 Lock Screen Note
+In Plasma 6 the lock screen belongs to the *shell* package, so `install.sh` builds a small **user-level overlay** in `~/.local/share/plasma/shells/org.kde.plasma.desktop/` (symlinks to the system shell + our `lockscreen/` folder). It never replaces the shell itself. After a major Plasma upgrade, re-run `./install.sh` to refresh it. Preview safely with `nabil-os lock-preview`.
+
 ## 📋 Requirements
 - **KDE Plasma 6** (tested on Ubuntu + Plasma 6.6.7 Wayland)
 - Fonts: `Ubuntu Sans` & `Hack` (standard on Ubuntu; falls back gracefully on other distros)

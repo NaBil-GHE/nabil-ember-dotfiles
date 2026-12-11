@@ -68,13 +68,11 @@ cp -a "$THEME_DIR/config/"* "$HOME/.config/"
 [ -d "$THEME_DIR/look-and-feel" ] && cp -a "$THEME_DIR/look-and-feel/"* "$HOME/.local/share/plasma/look-and-feel/"
 [ -d "$THEME_DIR/wallpapers" ] && cp -a "$THEME_DIR/wallpapers/"* "$HOME/Pictures/Wallpapers/"
 [ -d "$THEME_DIR/bin" ] && cp -a "$THEME_DIR/bin/"* "$HOME/.local/bin/"
-chmod +x "$HOME/.local/bin/nabil-os" "$HOME/.local/bin/sweet-mode-switch.sh" "$HOME/.local/bin/crimson-media.sh" "$HOME/.local/bin/enable-zram.sh" 2>/dev/null || true
+chmod +x "$HOME/.local/bin/nabil-os" "$HOME/.local/bin/sweet-mode-switch.sh" "$HOME/.local/bin/crimson-media.sh" "$HOME/.local/bin/enable-zram.sh" "$HOME/.local/bin/install-lockscreen.sh" 2>/dev/null || true
 
-# Install Lock Screen safely under look-and-feel (never shadow desktop shell!)
+# Install Lock Screen (symlink overlay of the shell package - never replaces the whole shell)
 if [ -d "$THEME_DIR/lockscreen" ]; then
-  rm -rf "$HOME/.local/share/plasma/shells/org.kde.plasma.desktop"
-  mkdir -p "$HOME/.local/share/plasma/look-and-feel/Nabil-GHE/contents/lockscreen"
-  cp -a "$THEME_DIR/lockscreen/"* "$HOME/.local/share/plasma/look-and-feel/Nabil-GHE/contents/lockscreen/"
+  "$HOME/.local/bin/install-lockscreen.sh" "$THEME_DIR/lockscreen"
 fi
 
 # 5. Rewrite any hardcoded /home/nabil-lunix paths to current user's $HOME (100% portable!)

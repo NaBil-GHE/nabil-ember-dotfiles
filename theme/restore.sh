@@ -20,9 +20,7 @@ cp -a "$SCRIPT_DIR/config/"* "$HOME/.config/"
 [ -d "$SCRIPT_DIR/plasmoids" ] && cp -a "$SCRIPT_DIR/plasmoids/"* "$HOME/.local/share/plasma/plasmoids/" 2>/dev/null || true
 [ -d "$SCRIPT_DIR/look-and-feel" ] && cp -a "$SCRIPT_DIR/look-and-feel/"* "$HOME/.local/share/plasma/look-and-feel/" 2>/dev/null || true
 if [ -d "$SCRIPT_DIR/lockscreen" ]; then
-  rm -rf "$HOME/.local/share/plasma/shells/org.kde.plasma.desktop"
-  mkdir -p "$HOME/.local/share/plasma/look-and-feel/Nabil-GHE/contents/lockscreen"
-  cp -a "$SCRIPT_DIR/lockscreen/"* "$HOME/.local/share/plasma/look-and-feel/Nabil-GHE/contents/lockscreen/"
+  bash "$SCRIPT_DIR/bin/install-lockscreen.sh" "$SCRIPT_DIR/lockscreen"
 fi
 [ -f "$SCRIPT_DIR/vscode/settings.json" ] && mkdir -p "$HOME/.config/Code/User" && cp -a "$SCRIPT_DIR/vscode/settings.json" "$HOME/.config/Code/User/settings.json"
 [ -d "$SCRIPT_DIR/bin" ] && cp -a "$SCRIPT_DIR/bin/"* "$HOME/.local/bin/" 2>/dev/null || true

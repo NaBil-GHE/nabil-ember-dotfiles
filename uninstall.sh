@@ -18,6 +18,7 @@ rm -f "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css"
 rm -f "$HOME/.config/autostart/geoclue-demo-agent.desktop" \
       "$HOME/.config/autostart/org.gnome.Evolution-alarm-notify.desktop" \
       "$HOME/.config/autostart/org.kde.discover.notifier.desktop"
+rm -rf "$HOME/.local/share/plasma/shells/org.kde.plasma.desktop"
 rm -f "$HOME/.cache/icon-cache.kcache"
 
 qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
