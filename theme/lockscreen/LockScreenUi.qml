@@ -206,23 +206,10 @@ Item {
             alwaysShowClock: config.alwaysShowClock && !config.hideClockWhenIdle
         }
 
-        DropShadow {
+        // Lightweight stub replacing Qt5Compat DropShadow offscreen render pass
+        Item {
             id: clockShadow
-            anchors.fill: clock
-            source: clock
-            visible: !lockScreenUi.softwareRendering && config.alwaysShowClock
-            radius: 7
-            verticalOffset: 0.8
-            samples: 15
-            spread: 0.2
-            color : Qt.rgba(0, 0, 0, 0.7)
-            opacity: lockScreenRoot.uiVisible ? 0 : 1
-            Behavior on opacity {
-                OpacityAnimator {
-                    duration: Kirigami.Units.veryLongDuration * 2
-                    easing.type: Easing.InOutQuad
-                }
-            }
+            visible: false
         }
 
         Item {
@@ -235,22 +222,27 @@ Item {
             width: emberClockCard.width
             height: emberClockCard.height
 
-            property string hoursStr: Qt.formatTime(new Date(), "hh")
-            property string minsStr: Qt.formatTime(new Date(), "mm")
-            property string dateStr: Qt.formatDate(new Date(), "dddd  •  dd MMM yyyy").toUpperCase()
-            property bool pulseColon: true
+            property string hoursStr: ""
+            property string minsStr: ""
+            property string dateStr: ""
+
+            function refreshClock() {
+                const now = new Date()
+                clock.hoursStr = Qt.formatTime(now, "hh")
+                clock.minsStr = Qt.formatTime(now, "mm")
+                clock.dateStr = Qt.formatDate(now, "dddd  •  dd MMM yyyy").toUpperCase()
+                clockMinuteTimer.interval = Math.max(1000, (60 - now.getSeconds()) * 1000 + 50)
+            }
+
+            Component.onCompleted: refreshClock()
+            onVisibleChanged: if (visible) refreshClock()
 
             Timer {
-                interval: 1000
-                running: true
+                id: clockMinuteTimer
+                interval: 60000
+                running: clock.visible && lockScreenUi.visible
                 repeat: true
-                onTriggered: {
-                    const now = new Date()
-                    clock.hoursStr = Qt.formatTime(now, "hh")
-                    clock.minsStr = Qt.formatTime(now, "mm")
-                    clock.dateStr = Qt.formatDate(now, "dddd  •  dd MMM yyyy").toUpperCase()
-                    clock.pulseColon = !clock.pulseColon
-                }
+                onTriggered: clock.refreshClock()
             }
 
             Rectangle {
@@ -308,11 +300,9 @@ Item {
                         Text {
                             text: ":"
                             color: "#38BDF8"
-                            opacity: clock.pulseColon ? 1.0 : 0.3
                             font.family: "Ubuntu Sans"
                             font.pixelSize: 68
                             font.weight: Font.Bold
-                            Behavior on opacity { NumberAnimation { duration: 250 } }
                         }
 
                         Text {

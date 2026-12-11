@@ -16,6 +16,7 @@ Rectangle {
         opacity: 0.55
 
         SequentialAnimation on scale {
+            running: root.visible && root.stage < 5
             loops: Animation.Infinite
             NumberAnimation { from: 0.92; to: 1.08; duration: 1600; easing.type: Easing.InOutSine }
             NumberAnimation { from: 1.08; to: 0.92; duration: 1600; easing.type: Easing.InOutSine }
@@ -62,7 +63,7 @@ Rectangle {
                 to: 360
                 duration: 1800
                 loops: Animation.Infinite
-                running: true
+                running: root.visible && root.stage < 5
             }
         }
 
@@ -87,7 +88,7 @@ Rectangle {
                 to: 0
                 duration: 1300
                 loops: Animation.Infinite
-                running: true
+                running: root.visible && root.stage < 5
             }
         }
 
