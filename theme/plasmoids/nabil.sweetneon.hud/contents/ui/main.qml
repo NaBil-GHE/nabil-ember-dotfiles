@@ -2,135 +2,141 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
-import org.kde.plasma.components as PlasmaComponents
+import org.kde.ksysguard.sensors as Sensors
 import org.kde.plasma.plasma5support as Plasma5Support
+import "NabilEmber"
 
 PlasmoidItem {
     id: root
 
-    property int cpuPercent: 0
-    property int ramPercent: 0
-    property string ramDetail: "--"
-    property string activeMode: "crimson"
-    property int cpuTemp: 0
-    property string netDown: "0B/s"
-    property string netUp: "0B/s"
-    property string netIface: "--"
-
-    readonly property string helperCmd: "/home/nabil-lunix/.local/bin/sweet-mode-switch.sh"
+    property string activeMode: "ember"
+    readonly property int sensorRateLimit: EmberTokens.lowResource ? 5000 : 2500
 
     Plasmoid.backgroundHints: PlasmaCore.Types.DefaultBackground | PlasmaCore.Types.ConfigurableBackground
     preferredRepresentation: compactRepresentation
 
-    Plasma5Support.DataSource {
-        id: statsSource
-        engine: "executable"
-        connectedSources: [root.helperCmd + " stats"]
-        interval: 5000
-
-        onNewData: (sourceName, data) => {
-            if (data["exit code"] === 0 && data["stdout"]) {
-                const parts = data["stdout"].trim().split("|")
-                if (parts.length >= 8) {
-                    root.cpuPercent = parseInt(parts[0]) || 0
-                    root.ramPercent = parseInt(parts[1]) || 0
-                    root.ramDetail = parts[2]
-                    root.activeMode = parts[3]
-                    root.cpuTemp = parseInt(parts[4]) || 0
-                    root.netDown = parts[5]
-                    root.netUp = parts[6]
-                    root.netIface = parts[7]
-                }
-            }
-        }
+    // Native KSysGuard sensors (zero shell subprocess polling; paused when hidden)
+    Sensors.Sensor {
+        id: cpuSensor
+        sensorId: "cpu/all/usage"
+        enabled: root.visible
+        updateRateLimit: root.sensorRateLimit
     }
 
+    Sensors.Sensor {
+        id: ramPctSensor
+        sensorId: "memory/physical/usedPercent"
+        enabled: root.visible
+        updateRateLimit: root.sensorRateLimit
+    }
+
+    Sensors.Sensor {
+        id: ramUsedSensor
+        sensorId: "memory/physical/used"
+        enabled: root.expanded && root.visible
+        updateRateLimit: root.sensorRateLimit
+    }
+
+    Sensors.Sensor {
+        id: ramTotalSensor
+        sensorId: "memory/physical/total"
+        enabled: root.expanded && root.visible
+        updateRateLimit: 30000
+    }
+
+    Sensors.Sensor {
+        id: tempSensor
+        sensorId: "cpu/all/averageTemperature"
+        enabled: root.visible
+        updateRateLimit: root.sensorRateLimit
+    }
+
+    Sensors.Sensor {
+        id: netDownSensor
+        sensorId: "network/all/download"
+        enabled: root.expanded && root.visible
+        updateRateLimit: root.sensorRateLimit
+    }
+
+    Sensors.Sensor {
+        id: netUpSensor
+        sensorId: "network/all/upload"
+        enabled: root.expanded && root.visible
+        updateRateLimit: root.sensorRateLimit
+    }
+
+    // One-shot action runner only invoked on explicit button click (zero polling)
     Plasma5Support.DataSource {
         id: actionSource
         engine: "executable"
-        onNewData: (sourceName, data) => {
-            disconnectSource(sourceName)
-        }
-        function run(cmd) {
-            connectSource(cmd)
-        }
+        onNewData: (sourceName, data) => disconnectSource(sourceName)
+        function run(cmd) { connectSource(cmd) }
     }
 
+    readonly property int cpuPct: Math.round(Number(cpuSensor.value) || 0)
+    readonly property int ramPct: Math.round(Number(ramPctSensor.value) || 0)
+    readonly property int cpuTemp: Math.round(Number(tempSensor.value) || 0)
+
     compactRepresentation: Item {
-        id: compactRoot
         Layout.minimumWidth: pillRow.implicitWidth + 20
         Layout.preferredWidth: pillRow.implicitWidth + 20
         Layout.fillHeight: true
 
-        Rectangle {
-            id: pillBg
+        GlassPill {
             anchors.centerIn: parent
             width: pillRow.implicitWidth + 18
             height: Math.min(parent.height - 6, 30)
-            radius: height / 2
-            color: mouseArea.containsMouse ? "#45EF2929" : "#CC151419"
-            border.color: mouseArea.containsMouse ? "#FF651C" : "#AAEF2929"
-            border.width: 1
-
-            Behavior on color { ColorAnimation { duration: 150 } }
-            Behavior on border.color { ColorAnimation { duration: 150 } }
+            hovered: mouseArea.containsMouse
+            active: root.expanded
 
             RowLayout {
                 id: pillRow
                 anchors.centerIn: parent
-                spacing: 8
+                spacing: EmberTokens.spaceSm
 
                 RowLayout {
-                    spacing: 4
+                    spacing: EmberTokens.spaceXs
                     Rectangle {
-                        width: 7
-                        height: 7
-                        radius: 4
-                        color: root.cpuPercent > 80 ? "#EF2929" : "#FF651C"
+                        width: 7; height: 7; radius: 4
+                        color: root.cpuPct > 80 ? EmberTokens.statusDanger : EmberTokens.orangeGlow
                     }
                     Text {
-                        text: root.cpuPercent + "%"
-                        color: "#F0EBEE"
-                        font.family: "Hack"
-                        font.pixelSize: 11
+                        text: root.cpuPct + "%"
+                        color: EmberTokens.textSecondary
+                        font.family: EmberTokens.fontMono
+                        font.pixelSize: EmberTokens.textSm
+                        font.bold: true
+                    }
+                }
+
+                Rectangle { width: 1; height: 12; color: EmberTokens.borderSubtle }
+
+                RowLayout {
+                    spacing: EmberTokens.spaceXs
+                    Rectangle {
+                        width: 7; height: 7; radius: 4
+                        color: EmberTokens.crimson
+                    }
+                    Text {
+                        text: root.ramPct + "%"
+                        color: EmberTokens.textSecondary
+                        font.family: EmberTokens.fontMono
+                        font.pixelSize: EmberTokens.textSm
                         font.bold: true
                     }
                 }
 
                 Rectangle {
-                    width: 1
-                    height: 12
-                    color: "#668D080D"
-                }
-
-                RowLayout {
-                    spacing: 4
-                    Rectangle {
-                        width: 7
-                        height: 7
-                        radius: 4
-                        color: "#EF2929"
-                    }
-                    Text {
-                        text: root.ramPercent + "%"
-                        color: "#F0EBEE"
-                        font.family: "Hack"
-                        font.pixelSize: 11
-                        font.bold: true
-                    }
-                }
-
-                Rectangle {
-                    width: 1
-                    height: 12
-                    color: "#668D080D"
+                    visible: root.cpuTemp > 0
+                    width: 1; height: 12; color: EmberTokens.borderSubtle
                 }
 
                 Text {
+                    visible: root.cpuTemp > 0
                     text: root.cpuTemp + "°C"
-                    color: root.cpuTemp >= 75 ? "#EF2929" : "#FF651C"
-                    font.family: "Hack"
-                    font.pixelSize: 11
+                    color: root.cpuTemp >= 75 ? EmberTokens.statusDanger : EmberTokens.orangeGlow
+                    font.family: EmberTokens.fontMono
+                    font.pixelSize: EmberTokens.textSm
                     font.bold: true
                 }
             }
@@ -145,227 +151,138 @@ PlasmoidItem {
         }
     }
 
-    fullRepresentation: Item {
-        Layout.minimumWidth: 285
-        Layout.minimumHeight: 270
-        Layout.preferredWidth: 285
-        Layout.preferredHeight: 275
+    fullRepresentation: GlassSurface {
+        Layout.minimumWidth: 290
+        Layout.minimumHeight: 265
+        Layout.preferredWidth: 295
+        Layout.preferredHeight: 270
+        radius: EmberTokens.radiusMd
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 14
-            spacing: 11
+            anchors.margins: EmberTokens.spaceMd + 2
+            spacing: EmberTokens.spaceMd - 1
 
             RowLayout {
                 Layout.fillWidth: true
                 Text {
                     text: "NABIL EMBER HUD"
-                    color: "#EF2929"
-                    font.family: "Ubuntu Sans"
-                    font.pixelSize: 12
+                    color: EmberTokens.crimson
+                    font.family: EmberTokens.fontUi
+                    font.pixelSize: EmberTokens.textMd
                     font.bold: true
                     font.letterSpacing: 1.2
                 }
                 Item { Layout.fillWidth: true }
                 Rectangle {
+                    visible: root.cpuTemp > 0
                     width: tempBadgeText.implicitWidth + 12
                     height: 20
                     radius: 10
-                    color: root.cpuTemp >= 75 ? "#45EF2929" : "#30FF651C"
-                    border.color: root.cpuTemp >= 75 ? "#EF2929" : "#FF651C"
+                    color: root.cpuTemp >= 75 ? EmberTokens.surfaceActive : "#30FF651C"
+                    border.color: root.cpuTemp >= 75 ? EmberTokens.crimson : EmberTokens.orangeGlow
                     border.width: 1
                     Text {
                         id: tempBadgeText
                         anchors.centerIn: parent
                         text: root.cpuTemp + "°C"
-                        color: "#FFFFFF"
-                        font.family: "Hack"
-                        font.pixelSize: 10
+                        color: EmberTokens.textPrimary
+                        font.family: EmberTokens.fontMono
+                        font.pixelSize: EmberTokens.textXs
                         font.bold: true
                     }
                 }
             }
 
-            // CPU Bar
+            // CPU
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: EmberTokens.spaceXs
                 RowLayout {
                     Layout.fillWidth: true
-                    Text {
-                        text: "CPU"
-                        color: "#F0EBEE"
-                        font.family: "Ubuntu Sans"
-                        font.pixelSize: 12
-                    }
+                    Text { text: "CPU"; color: EmberTokens.textSecondary; font.family: EmberTokens.fontUi; font.pixelSize: EmberTokens.textMd }
                     Item { Layout.fillWidth: true }
-                    Text {
-                        text: root.cpuPercent + "%"
-                        color: "#FF651C"
-                        font.family: "Hack"
-                        font.pixelSize: 12
-                        font.bold: true
-                    }
+                    Text { text: root.cpuPct + "%"; color: EmberTokens.orangeGlow; font.family: EmberTokens.fontMono; font.pixelSize: EmberTokens.textMd; font.bold: true }
                 }
-                Rectangle {
+                GlassProgressBar {
                     Layout.fillWidth: true
-                    height: 8
-                    radius: 4
-                    color: "#25232C"
-                    Rectangle {
-                        width: parent.width * Math.min(root.cpuPercent, 100) / 100
-                        height: parent.height
-                        radius: 4
-                        color: root.cpuPercent > 80 ? "#EF2929" : "#FF651C"
-                        Behavior on width { NumberAnimation { duration: 300 } }
-                    }
+                    value: root.cpuPct
+                    accentStart: EmberTokens.orangeGlow
+                    accentEnd: root.cpuPct > 80 ? EmberTokens.crimson : EmberTokens.orangeGlow
+                    useGradient: false
                 }
             }
 
-            // RAM Bar
+            // RAM
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: EmberTokens.spaceXs
                 RowLayout {
                     Layout.fillWidth: true
-                    Text {
-                        text: "RAM"
-                        color: "#F0EBEE"
-                        font.family: "Ubuntu Sans"
-                        font.pixelSize: 12
-                    }
+                    Text { text: "RAM"; color: EmberTokens.textSecondary; font.family: EmberTokens.fontUi; font.pixelSize: EmberTokens.textMd }
                     Item { Layout.fillWidth: true }
                     Text {
-                        text: root.ramDetail + " (" + root.ramPercent + "%)"
-                        color: "#EF2929"
-                        font.family: "Hack"
-                        font.pixelSize: 11
+                        text: (ramUsedSensor.formattedValue ? (ramUsedSensor.formattedValue + " / " + ramTotalSensor.formattedValue + " ") : "") + "(" + root.ramPct + "%)"
+                        color: EmberTokens.crimson
+                        font.family: EmberTokens.fontMono
+                        font.pixelSize: EmberTokens.textSm
                         font.bold: true
                     }
                 }
-                Rectangle {
+                GlassProgressBar {
                     Layout.fillWidth: true
-                    height: 8
-                    radius: 4
-                    color: "#25232C"
-                    Rectangle {
-                        width: parent.width * Math.min(root.ramPercent, 100) / 100
-                        height: parent.height
-                        radius: 4
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0.0; color: "#8D080D" }
-                            GradientStop { position: 1.0; color: "#EF2929" }
-                        }
-                        Behavior on width { NumberAnimation { duration: 300 } }
-                    }
+                    value: root.ramPct
+                    accentStart: EmberTokens.deepRed
+                    accentEnd: EmberTokens.crimson
                 }
             }
 
-            // Network Speed Card
+            // Network (active only when popup is expanded)
             Rectangle {
                 Layout.fillWidth: true
-                height: 44
-                radius: 10
-                color: "#1E1C25"
-                border.color: "#448D080D"
+                height: 40
+                radius: EmberTokens.radiusSm
+                color: EmberTokens.surfaceCard
+                border.color: EmberTokens.borderSubtle
                 border.width: 1
 
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 10
                     anchors.rightMargin: 10
-                    spacing: 8
-
-                    Text {
-                        text: root.netIface
-                        color: "#9C959E"
-                        font.family: "Hack"
-                        font.pixelSize: 10
-                    }
-
+                    Text { text: "NET"; color: EmberTokens.textMuted; font.family: EmberTokens.fontMono; font.pixelSize: EmberTokens.textXs }
                     Item { Layout.fillWidth: true }
-
-                    Text {
-                        text: "↓ " + root.netDown
-                        color: "#FF651C"
-                        font.family: "Hack"
-                        font.pixelSize: 11
-                        font.bold: true
-                    }
-
-                    Text {
-                        text: "↑ " + root.netUp
-                        color: "#EF2929"
-                        font.family: "Hack"
-                        font.pixelSize: 11
-                        font.bold: true
-                    }
+                    Text { text: "↓ " + (netDownSensor.formattedValue || "0 B/s"); color: EmberTokens.orangeGlow; font.family: EmberTokens.fontMono; font.pixelSize: EmberTokens.textSm; font.bold: true }
+                    Text { text: "↑ " + (netUpSensor.formattedValue || "0 B/s"); color: EmberTokens.crimson; font.family: EmberTokens.fontMono; font.pixelSize: EmberTokens.textSm; font.bold: true }
                 }
             }
 
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: "#558D080D"
-            }
+            GlassDivider { Layout.fillWidth: true }
 
-            // Quick Mode Switcher
+            // Quick Theme Switcher
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 8
+                spacing: EmberTokens.spaceSm
 
-                Rectangle {
+                GlassButton {
                     Layout.fillWidth: true
-                    height: 32
-                    radius: 8
-                    color: root.activeMode !== "nordic" ? "#45EF2929" : "#1E1C25"
-                    border.color: root.activeMode !== "nordic" ? "#EF2929" : "#44F0EBEE"
-                    border.width: 1
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Nabil Ember"
-                        color: "#FFFFFF"
-                        font.family: "Ubuntu Sans"
-                        font.pixelSize: 11
-                        font.bold: root.activeMode !== "nordic"
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.activeMode = "crimson"
-                            actionSource.run(root.helperCmd + " crimson")
-                        }
+                    text: "Nabil Ember"
+                    active: root.activeMode === "ember"
+                    compact: true
+                    onClicked: {
+                        root.activeMode = "ember"
+                        actionSource.run("nabil-os mode ember")
                     }
                 }
 
-                Rectangle {
+                GlassButton {
                     Layout.fillWidth: true
-                    height: 32
-                    radius: 8
-                    color: root.activeMode === "nordic" ? "#455E81AC" : "#1E1C25"
-                    border.color: root.activeMode === "nordic" ? "#88C0D0" : "#44F0EBEE"
-                    border.width: 1
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "Nordic Focus"
-                        color: "#FFFFFF"
-                        font.family: "Ubuntu Sans"
-                        font.pixelSize: 11
-                        font.bold: root.activeMode === "nordic"
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.activeMode = "nordic"
-                            actionSource.run(root.helperCmd + " nordic")
-                        }
+                    text: "Nordic"
+                    active: root.activeMode === "nordic"
+                    compact: true
+                    onClicked: {
+                        root.activeMode = "nordic"
+                        actionSource.run("nabil-os mode nordic")
                     }
                 }
             }

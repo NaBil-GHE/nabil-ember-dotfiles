@@ -20,13 +20,14 @@ if [ ! -d "$SRC" ]; then
 fi
 
 rm -rf "$DST"
-mkdir -p "$DST/contents/lockscreen"
-ln -s "$SYS/metadata.json" "$DST/metadata.json"
+mkdir -p "$DST/contents"
+cp -a "$SYS/metadata.json" "$DST/metadata.json"
 for item in "$SYS"/contents/*; do
   name="$(basename "$item")"
   [ "$name" = "lockscreen" ] && continue
-  ln -s "$item" "$DST/contents/$name"
+  cp -a "$item" "$DST/contents/$name"
 done
+mkdir -p "$DST/contents/lockscreen"
 
 cp -a "$SRC/"* "$DST/contents/lockscreen/"
 # Fill in any file a newer Plasma added that our copy does not have

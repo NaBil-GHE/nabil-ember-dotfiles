@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import "NabilEmber"
 
 PlasmoidItem {
     id: root
@@ -9,34 +10,44 @@ PlasmoidItem {
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
 
-    property string hoursText: "00"
-    property string minutesText: "00"
+    property string hoursText: ""
+    property string minutesText: ""
     property string dateText: ""
-    property string greetingText: "WELCOME, NABIL"
+    property string greetingText: ""
+    property int lastHour: -1
+    property int lastDay: -1
 
     function updateClock() {
         const now = new Date()
         const h = now.getHours()
+        const d = now.getDate()
+
         root.hoursText = Qt.formatTime(now, "hh")
         root.minutesText = Qt.formatTime(now, "mm")
-        root.dateText = Qt.formatDate(now, "dddd  •  dd MMM yyyy").toUpperCase()
 
-        if (h >= 5 && h < 12) {
-            root.greetingText = "GOOD MORNING, NABIL"
-        } else if (h >= 12 && h < 18) {
-            root.greetingText = "GOOD AFTERNOON, NABIL"
-        } else if (h >= 18 && h < 23) {
-            root.greetingText = "GOOD EVENING, NABIL"
-        } else {
-            root.greetingText = "LATE NIGHT, NABIL"
+        if (d !== root.lastDay) {
+            root.lastDay = d
+            root.dateText = Qt.formatDate(now, "dddd  •  dd MMM yyyy").toUpperCase()
         }
+        if (h !== root.lastHour) {
+            root.lastHour = h
+            if (h >= 5 && h < 12) root.greetingText = "GOOD MORNING, NABIL"
+            else if (h >= 12 && h < 18) root.greetingText = "GOOD AFTERNOON, NABIL"
+            else if (h >= 18 && h < 23) root.greetingText = "GOOD EVENING, NABIL"
+            else root.greetingText = "LATE NIGHT, NABIL"
+        }
+
+        // Minute-aligned timer: wakes once per minute instead of polling
+        minuteTimer.interval = Math.max(1000, (60 - now.getSeconds()) * 1000 + 50)
     }
 
     Component.onCompleted: updateClock()
+    onVisibleChanged: if (visible) updateClock()
 
     Timer {
-        interval: 15000
-        running: true
+        id: minuteTimer
+        interval: 60000
+        running: root.visible
         repeat: true
         onTriggered: root.updateClock()
     }
@@ -47,14 +58,11 @@ PlasmoidItem {
         Layout.preferredWidth: 380
         Layout.preferredHeight: 170
 
-        Rectangle {
+        GlassSurface {
             anchors.centerIn: parent
             width: contentCol.implicitWidth + 48
             height: contentCol.implicitHeight + 30
             radius: 20
-            color: "#85151419"
-            border.color: "#77EF2929"
-            border.width: 1
 
             ColumnLayout {
                 id: contentCol
@@ -64,37 +72,37 @@ PlasmoidItem {
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.greetingText
-                    color: "#FF651C"
-                    font.family: "Ubuntu Sans"
-                    font.pixelSize: 11
+                    color: EmberTokens.orangeGlow
+                    font.family: EmberTokens.fontUi
+                    font.pixelSize: EmberTokens.textSm
                     font.bold: true
                     font.letterSpacing: 3.0
                 }
 
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
-                    spacing: 4
+                    spacing: EmberTokens.spaceXs
 
                     Text {
                         text: root.hoursText
-                        color: "#FFFFFF"
-                        font.family: "Ubuntu Sans"
+                        color: EmberTokens.textPrimary
+                        font.family: EmberTokens.fontUi
                         font.pixelSize: 62
                         font.weight: Font.Bold
                     }
 
                     Text {
                         text: ":"
-                        color: "#EF2929"
-                        font.family: "Ubuntu Sans"
+                        color: EmberTokens.crimson
+                        font.family: EmberTokens.fontUi
                         font.pixelSize: 56
                         font.weight: Font.Bold
                     }
 
                     Text {
                         text: root.minutesText
-                        color: "#FF651C"
-                        font.family: "Ubuntu Sans"
+                        color: EmberTokens.orangeGlow
+                        font.family: EmberTokens.fontUi
                         font.pixelSize: 62
                         font.weight: Font.Light
                     }
@@ -107,20 +115,20 @@ PlasmoidItem {
                     radius: 1
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
-                        GradientStop { position: 0.0; color: "#008D080D" }
-                        GradientStop { position: 0.25; color: "#8D080D" }
-                        GradientStop { position: 0.55; color: "#EF2929" }
-                        GradientStop { position: 0.85; color: "#FF651C" }
-                        GradientStop { position: 1.0; color: "#00FF651C" }
+                        GradientStop { position: 0.0; color: "transparent" }
+                        GradientStop { position: 0.25; color: EmberTokens.deepRed }
+                        GradientStop { position: 0.55; color: EmberTokens.crimson }
+                        GradientStop { position: 0.85; color: EmberTokens.orangeGlow }
+                        GradientStop { position: 1.0; color: "transparent" }
                     }
                 }
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
                     text: root.dateText
-                    color: "#F0EBEE"
-                    font.family: "Ubuntu Sans"
-                    font.pixelSize: 12
+                    color: EmberTokens.textSecondary
+                    font.family: EmberTokens.fontUi
+                    font.pixelSize: EmberTokens.textMd
                     font.letterSpacing: 2.2
                 }
             }
