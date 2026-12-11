@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Nabil"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Lightweight Liquid Glass Control Center (Wi-Fi, Bluetooth, Audio, Brightness, Battery, Settings)",
+        "Icon": "configure-toolbars",
+        "Id": "nabil.ember.controlcenter",
+        "License": "GPL-3.0",
+        "Name": "Ember Control Center",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
