@@ -255,12 +255,28 @@ Item {
 
             Rectangle {
                 id: emberClockCard
-                width: emberClockCol.implicitWidth + 56
-                height: emberClockCol.implicitHeight + 36
-                radius: 22
-                color: "#88151419"
-                border.color: "#88EF2929"
+                width: emberClockCol.implicitWidth + 60
+                height: emberClockCol.implicitHeight + 40
+                radius: 26
+                color: "#55151419"
+                border.color: "#77EF2929"
                 border.width: 1
+                clip: true
+
+                // Liquid Glass specular sheen overlay
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    radius: 25
+                    border.color: "#2AFFFFFF"
+                    border.width: 1
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#28FFFFFF" }
+                        GradientStop { position: 0.35; color: "#0AFFFFFF" }
+                        GradientStop { position: 0.7; color: "#00FFFFFF" }
+                        GradientStop { position: 1.0; color: "#14EF2929" }
+                    }
+                }
 
                 ColumnLayout {
                     id: emberClockCol

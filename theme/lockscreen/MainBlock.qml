@@ -73,11 +73,25 @@ SessionManagementScreen {
             placeholderTextColor: "#9C959E"
 
             background: Rectangle {
-                radius: 14
-                color: "#D9151419"
-                border.color: passwordBox.activeFocus ? "#FF651C" : "#99EF2929"
-                border.width: passwordBox.activeFocus ? 2 : 1.5
+                radius: 23
+                color: "#66151419"
+                border.color: passwordBox.activeFocus ? "#FF651C" : "#88EF2929"
+                border.width: passwordBox.activeFocus ? 2 : 1.2
+                clip: true
                 Behavior on border.color { ColorAnimation { duration: 180 } }
+
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    radius: 22
+                    border.color: "#26FFFFFF"
+                    border.width: 1
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#22FFFFFF" }
+                        GradientStop { position: 0.45; color: "#05FFFFFF" }
+                        GradientStop { position: 1.0; color: "#00FFFFFF" }
+                    }
+                }
             }
 
             placeholderText: i18ndc("plasma_shell_org.kde.plasma.desktop", "@info:placeholder in text field", "Password")
@@ -134,9 +148,24 @@ SessionManagementScreen {
             Layout.preferredWidth: 46
 
             background: Rectangle {
-                radius: 14
-                color: loginButton.down ? "#8D080D" : (loginButton.hovered ? "#FF651C" : "#EF2929")
+                radius: 23
+                color: loginButton.down ? "#8D080D" : (loginButton.hovered ? "#FF651C" : "#D9EF2929")
+                border.color: "#44FFFFFF"
+                border.width: 1
+                clip: true
                 Behavior on color { ColorAnimation { duration: 150 } }
+
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    height: parent.height * 0.5
+                    radius: 23
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#38FFFFFF" }
+                        GradientStop { position: 1.0; color: "#00FFFFFF" }
+                    }
+                }
             }
 
             icon.name: LayoutMirroring.enabled ? "go-previous" : "go-next"
