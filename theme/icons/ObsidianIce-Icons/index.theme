@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=ObsidianIce-Icons
+Comment=Yaru-blue-dark with full KDE Plasma breeze-dark fallback
+Inherits=Yaru-blue-dark,breeze-dark,Adwaita,hicolor
+Example=folder
+Directories=scalable/apps
+
+[scalable/apps]
+Size=48
+Type=Scalable
+MinSize=16
+MaxSize=256

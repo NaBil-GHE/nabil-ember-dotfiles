@@ -128,7 +128,7 @@ smallestReadableFont=Ubuntu Sans,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 toolBarFont=Ubuntu Sans,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 
 [Icons]
-Theme=CrimsonEmber-Icons
+Theme=ObsidianIce-Icons
 
 [KDE]
 AnimationDurationFactor=0.75
