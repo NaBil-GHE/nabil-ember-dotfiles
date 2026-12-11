@@ -1,4 +1,4 @@
-/* Crimson Ember (Nabil Signature Palette) for GTK4 / Libadwaita */
+/* Nabil Ember — Liquid Glass Edition for GTK4 / Libadwaita */
 @define-color accent_color #EF2929;
 @define-color accent_bg_color #EF2929;
 @define-color accent_fg_color #FFFFFF;
@@ -9,17 +9,27 @@
 @define-color view_bg_color #151419;
 @define-color view_fg_color #F0EBEE;
 
-@define-color headerbar_bg_color #1C1A22;
+@define-color headerbar_bg_color rgba(28, 26, 34, 0.88);
 @define-color headerbar_fg_color #F0EBEE;
-@define-color headerbar_border_color rgba(239, 41, 41, 0.35);
+@define-color headerbar_border_color rgba(239, 41, 41, 0.38);
 
-@define-color card_bg_color #1E1C25;
+@define-color card_bg_color rgba(30, 28, 37, 0.82);
 @define-color card_fg_color #F0EBEE;
 
-@define-color popover_bg_color #1A1820;
+@define-color popover_bg_color rgba(21, 20, 25, 0.90);
 @define-color popover_fg_color #F0EBEE;
 
 @define-color warning_color #FF651C;
 @define-color error_color #EF2929;
 @define-color destructive_bg_color #8D080D;
-@import 'colors.css';
+
+headerbar {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(21, 20, 25, 0.85) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+popover > contents {
+    border: 1px solid rgba(239, 41, 41, 0.42);
+    border-radius: 16px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
