@@ -15,6 +15,14 @@ format_speed() {
 }
 
 case "$MODE" in
+  ice)
+    plasma-apply-colorscheme ObsidianIce >/dev/null 2>&1 || true
+    plasma-apply-desktoptheme Sweet-mars >/dev/null 2>&1 || true
+    kwriteconfig6 --file kdeglobals --group Icons --key Theme ObsidianIce-Icons
+    kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile ObsidianIce.profile
+    qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+    echo "ice" > "$HOME/.cache/nabil-hud-mode"
+    ;;
   crimson|neon)
     plasma-apply-colorscheme CrimsonEmber >/dev/null 2>&1 || true
     plasma-apply-desktoptheme Sweet-mars >/dev/null 2>&1 || true

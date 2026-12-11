@@ -13,6 +13,7 @@ cmd_help() {
   echo -e "  ${CRIM}NABIL EMBER${RST} ${DIM}— KDE Plasma 6 Control CLI${RST}"
   echo -e "  ${DEEP}────────────────────────────────────────${RST}"
   echo -e "  ${ORNG}nabil-os fetch${RST}            عرض بطاقة معلومات النظام"
+  echo -e "  ${ORNG}nabil-os mode ice${RST}         تفعيل وضع Obsidian Ice (Liquid Glass)"
   echo -e "  ${ORNG}nabil-os mode ember${RST}       تفعيل وضع Nabil Ember"
   echo -e "  ${ORNG}nabil-os mode nordic${RST}      تفعيل وضع Nordic Focus"
   echo -e "  ${ORNG}nabil-os splash${RST}           معاينة شاشة الدخول المتحركة"
@@ -35,8 +36,12 @@ cmd_fetch() {
 }
 
 cmd_mode() {
-  local target="${1:-ember}"
+  local target="${1:-ice}"
   case "$target" in
+    ice)
+      "$HOME/.local/bin/sweet-mode-switch.sh" ice
+      echo -e "${CRIM}✔${RST} Activated ${ORNG}Obsidian Ice (Liquid Glass)${RST} mode."
+      ;;
     ember|crimson)
       "$HOME/.local/bin/sweet-mode-switch.sh" crimson
       echo -e "${CRIM}✔${RST} Activated ${ORNG}Nabil Ember${RST} mode."
@@ -46,7 +51,7 @@ cmd_mode() {
       echo -e "${ORNG}✔${RST} Activated ${DIM}Nordic Focus${RST} mode."
       ;;
     *)
-      echo "Usage: nabil-os mode [ember|nordic]"
+      echo "Usage: nabil-os mode [ice|ember|nordic]"
       exit 1
       ;;
   esac
