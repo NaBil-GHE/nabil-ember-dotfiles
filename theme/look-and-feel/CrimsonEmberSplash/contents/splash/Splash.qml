@@ -91,15 +91,30 @@ Rectangle {
             }
         }
 
-        // Center Charcoal medallion
+        // Center Liquid Glass lens medallion
         Rectangle {
             anchors.centerIn: parent
-            width: 78
-            height: 78
-            radius: 39
-            color: "#1C1A22"
-            border.color: "#888D080D"
-            border.width: 1.5
+            width: 82
+            height: 82
+            radius: 41
+            color: "#66151419"
+            border.color: "#88EF2929"
+            border.width: 1.2
+            clip: true
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 1
+                radius: 40
+                border.color: "#38FFFFFF"
+                border.width: 1
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#36FFFFFF" }
+                    GradientStop { position: 0.42; color: "#08FFFFFF" }
+                    GradientStop { position: 0.78; color: "#00FFFFFF" }
+                    GradientStop { position: 1.0; color: "#22EF2929" }
+                }
+            }
 
             Text {
                 anchors.centerIn: parent
