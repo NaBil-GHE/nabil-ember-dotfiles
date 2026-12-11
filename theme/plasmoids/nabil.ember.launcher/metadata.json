@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Nabil"
+            }
+        ],
+        "Category": "Application Launchers",
+        "Description": "Lightweight Liquid Glass application launcher with KRunner search, recent apps, and keyboard navigation",
+        "Icon": "start-here-kde-symbolic",
+        "Id": "nabil.ember.launcher",
+        "License": "GPL-3.0",
+        "Name": "Ember Launcher",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
