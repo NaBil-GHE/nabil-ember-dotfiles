@@ -2,6 +2,25 @@
 
 All notable changes to **Nabil Ember** are documented in this file.
 
+## [v2.0.0-rc] - 2026-12-11 (Branch: `perf/liquid-glass-optimization`)
+
+### Added
+- **Reusable Liquid Glass QML Design System** (`theme/qml/NabilEmber/`): `EmberTokens`, `GlassSurface`, `GlassPill`, `GlassButton`, `GlassProgressBar`, `GlassDivider` (zero `ShaderEffect` / `DropShadow`, visibility-gated animations, `lowResource` mode).
+- **Ember Control Center (`nabil.ember.controlcenter`):** Unified lightweight Plasmoid for Wi-Fi (`PlasmaNM`), Bluetooth (`BluezQt`), Audio (`wpctl`), Brightness (`Solid.PowerManagement`), Battery, and System Settings (zero background polling).
+- **Ember Launcher (`nabil.ember.launcher`):** Fast Liquid Glass launcher using native `Kicker` (`RecentUsageModel` + `RunnerModel`) with full keyboard navigation and zero extra indexing daemon.
+- **Dynamic Theme Engine & Performance Modes (`nabil-os`):**
+  - `nabil-os theme <ember|nordic|minimal|ice>` — live theme switching without session restart.
+  - `nabil-os perf <balanced|low>` — live Balanced / Low Resource mode switching.
+  - `nabil-os status` — active theme, perf mode, RAM, and ZRAM status.
+- **Cross-Distro Installer & Rollback:** Ubuntu & Arch Linux detection, separated `scripts/install-deps-ubuntu.sh` & `scripts/install-deps-arch.sh`, `--dry-run`, `--yes`, `--theme=...`, structured install/uninstall logs, dynamic `sync-kwin-rules.sh`, and full cleanup in `uninstall.sh`.
+- **Reproducible Benchmarking & Docs:** `scripts/benchmark.sh`, `docs/AUDIT_PHASE1.md`, `docs/BENCHMARK_BASELINE.md`, `docs/DESIGN_SYSTEM.md`, and `docs/DISTRO_SUPPORT.md`.
+
+### Performance Improvements
+- Migrated `nabil.sweetneon.hud` from shell polling (`61 ms`/5s) to native `org.kde.ksysguard.sensors` paused when hidden.
+- Migrated `nabil.crimson.media` from `qdbus6` polling (`113 ms`/5s) to 100% event-driven `org.kde.plasma.private.mpris` (`Mpris2Model`).
+- Switched `nabil.sweetneon.clock` and `LockScreenUi.qml` to minute-aligned timers paused when hidden, and removed `Qt5Compat.GraphicalEffects` `DropShadow` from the lock screen.
+- Fixed KPackage `CompactApplet.qml` path traversal in `install-lockscreen.sh`.
+
 ## [v1.1.0] - 2026-12-11
 
 ### Added

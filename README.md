@@ -22,9 +22,13 @@ cd ~/nabil-ember-dotfiles
 
 ### Optional Extras
 ```bash
-./install.sh --with-vscode   # Also merge Nabil Ember colors & perf settings into VS Code
-./install.sh --with-zram     # Also enable zstd ZRAM + vm.swappiness=10 (asks for sudo)
+./install.sh --dry-run                 # Preview all actions without changing files
+./install.sh --with-deps               # Install Ubuntu or Arch optional packages (sudo)
+./install.sh --theme=ember             # Choose initial theme: ember, nordic, minimal, ice
+./install.sh --with-vscode             # Merge Nabil Ember colors & perf settings into VS Code
+./install.sh --with-zram               # Enable zstd ZRAM + vm.swappiness=10 (Ubuntu & Arch)
 ```
+See [docs/DISTRO_SUPPORT.md](docs/DISTRO_SUPPORT.md) for Ubuntu & Arch Linux details.
 
 ### ♻️ Easy Rollback
 Want your previous KDE desktop back? One command:
@@ -53,10 +57,12 @@ Want your previous KDE desktop back? One command:
 - **Performance & Low RAM/CPU:**
   - Snappy animations (`AnimationDurationFactor=0.75`), light Blur, 4 persistent Virtual Desktops, Thumbnail Grid `Alt+Tab`, Top-Left Overview Hot Corner.
   - Lean `KRunner` & `Klipper` cache, Baloo indexing disabled, unused Evolution/Discover/Geoclue autostarts disabled, and optional `zstd` ZRAM script (`enable-zram.sh`).
-- **Optional Custom QML Plasmoids** (included in `theme/plasmoids/` if you want to add them via *Edit Mode*):
-  - `nabil.sweetneon.hud` (CPU / RAM / Temp / Net HUD + Mode Switcher)
-  - `nabil.sweetneon.clock` (Minimalist desktop clock)
-  - `nabil.crimson.media` (MPRIS2 media pill)
+- **5 Custom Lightweight Plasma 6 QML Plasmoids** (built on shared `theme/qml/NabilEmber/` Liquid Glass tokens, zero background shell polling):
+  - `nabil.sweetneon.hud` — Native `KSysGuard` CPU / RAM / Temp / Net HUD (pauses when hidden)
+  - `nabil.sweetneon.clock` — Minimalist desktop clock (minute-aligned timer)
+  - `nabil.crimson.media` — Event-driven `Mpris2Model` media pill
+  - `nabil.ember.controlcenter` — Unified Wi-Fi, Bluetooth, Audio, Brightness, Battery & Settings control center
+  - `nabil.ember.launcher` — Fast Kicker/KRunner launcher with keyboard navigation & recent apps
 
 ---
 
@@ -64,17 +70,16 @@ Want your previous KDE desktop back? One command:
 
 Open a new terminal tab and run:
 ```bash
-nabil-os help               # Show all commands
-nabil-os fetch              # Print Nabil Ember system card
-nabil-os mode ember         # Activate Nabil Ember mode
-nabil-os mode nordic        # Activate Nordic Focus mode
-nabil-os wallpaper          # List wallpapers in ~/Pictures/Wallpapers
-nabil-os wallpaper next     # Switch desktop + lock screen wallpaper live
-nabil-os splash             # Preview animated splash screen
-nabil-os lock-preview       # Safely preview lock screen
-nabil-os reload             # Safely reload Plasma & KWin via systemd
-nabil-os backup [name]      # Save a fresh snapshot backup
-nabil-os list               # List saved snapshots
+nabil-os status                        # Active theme, performance mode, RAM & ZRAM
+nabil-os theme [ember|nordic|minimal|ice]  # Switch theme live (no session restart)
+nabil-os perf [balanced|low]           # Switch Balanced / Low Resource mode live
+nabil-os wallpaper [list|next|N]       # Switch desktop + lock screen wallpaper live
+nabil-os fetch                         # Print system card
+nabil-os splash                        # Preview animated splash screen
+nabil-os lock-preview                  # Safely preview lock screen (Ubuntu & Arch)
+nabil-os reload                        # Safely reload Plasma & KWin via systemd
+nabil-os backup [name]                 # Save a fresh snapshot backup
+nabil-os list                          # List saved snapshots
 ```
 
 ---
