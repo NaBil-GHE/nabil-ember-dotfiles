@@ -32,29 +32,10 @@ write_gtk_css() {
   mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
   case "$mode" in
     ember)
-      cat << 'EOF' > "$HOME/.config/gtk-3.0/gtk.css"
-/* Nabil Ember — Liquid Glass (GTK3) */
-@define-color theme_bg_color #151419;
-@define-color theme_fg_color #F0EBEE;
-@define-color theme_selected_bg_color #EF2929;
-@define-color theme_selected_fg_color #FFFFFF;
-headerbar, .titlebar {
-    background-image: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(21,20,25,0.92) 100%);
-    border-bottom: 1px solid rgba(239,41,41,0.40);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
-}
-EOF
-      cat << 'EOF' > "$HOME/.config/gtk-4.0/gtk.css"
-/* Nabil Ember — Liquid Glass (GTK4) */
-@define-color accent_color #EF2929;
-@define-color accent_bg_color #EF2929;
-@define-color window_bg_color #151419;
-@define-color window_fg_color #F0EBEE;
-headerbar {
-    background-image: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(21,20,25,0.88) 100%);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
-}
-EOF
+      local version
+      for version in gtk-3.0 gtk-4.0; do
+        cp "$HOME/.local/share/nabil-ember/$version.css" "$HOME/.config/$version/gtk.css"
+      done
       ;;
     nordic)
       cat << 'EOF' > "$HOME/.config/gtk-3.0/gtk.css"

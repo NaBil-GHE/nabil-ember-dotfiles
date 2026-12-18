@@ -66,6 +66,8 @@ def deploy(vscode):
     files = {str(Path(dest) / src.name): src
              for folder, dest in targets.items()
              for src in (theme / folder).glob("*") if not src.name.startswith(".")}
+    for version in ("gtk-3.0", "gtk-4.0"):
+        files[f".local/share/nabil-ember/{version}.css"] = theme / version / "gtk.css"
     files[".config/kwinrulesrc"] = None  # generated from live desktop IDs
     if Path("/usr/share/plasma/shells/org.kde.plasma.desktop/contents").is_dir():
         files[".local/share/plasma/shells/org.kde.plasma.desktop"] = None
