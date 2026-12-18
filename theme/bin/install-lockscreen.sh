@@ -19,20 +19,38 @@ if [ ! -d "$SRC" ]; then
   exit 1
 fi
 
-rm -rf "$DST"
-mkdir -p "$DST/contents"
-cp -a "$SYS/metadata.json" "$DST/metadata.json"
+mkdir -p "$(dirname "$DST")"
+stage=$(mktemp -d "$DST.stage.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+mkdir -p "$stage/contents/lockscreen"
+ln -s "$SYS/metadata.json" "$stage/metadata.json"
 for item in "$SYS"/contents/*; do
-  name="$(basename "$item")"
-  [ "$name" = "lockscreen" ] && continue
-  cp -a "$item" "$DST/contents/$name"
+  name=$(basename "$item")
+  if [[ "$name" != lockscreen ]]; then
+    ln -s "$item" "$stage/contents/$name"
+  fi
 done
-mkdir -p "$DST/contents/lockscreen"
-
-cp -a "$SRC/"* "$DST/contents/lockscreen/"
-# Fill in any file a newer Plasma added that our copy does not have
-for f in "$SYS"/contents/lockscreen/*; do
-  b="$(basename "$f")"
-  [ -e "$DST/contents/lockscreen/$b" ] || cp -a "$f" "$DST/contents/lockscreen/$b"
+cp -a "$SRC/." "$stage/contents/lockscreen/"
+for item in "$SYS"/contents/lockscreen/*; do
+  name=$(basename "$item")
+  if [[ -e "$item" && ! -e "$stage/contents/lockscreen/$name" ]]; then
+    ln -s "$item" "$stage/contents/lockscreen/$name"
+  fi
 done
+touch "$stage/.nabil-ember"
+if [[ -e "$DST" || -L "$DST" ]]; then
+  if [[ ! -f "$DST/.nabil-ember" && ! -e "$HOME/.nabil-ember-backup/originals/.local/share/plasma/shells/org.kde.plasma.desktop" ]]; then
+    echo "Existing shell requires a backup. Run install.sh first." >&2
+    exit 1
+  fi
+  previous=$(mktemp -d "$DST.previous.XXXXXX")
+  mv -T "$DST" "$previous/shell"
+  if ! mv -T "$stage" "$DST"; then
+    mv -T "$previous/shell" "$DST"
+    exit 1
+  fi
+  rm -rf "$previous"
+else
+  mv -T "$stage" "$DST"
+fi
 echo "Lock screen installed at $DST/contents/lockscreen"
