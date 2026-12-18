@@ -16,14 +16,11 @@ detect_distro() {
   fi
 }
 
+helper="$(dirname "${BASH_SOURCE[0]}")/../../scripts/zram-config.sh"
+if [[ ! -f "$helper" ]]; then helper="$HOME/.local/share/nabil-ember/zram-config.sh"; fi
+[[ -f "$helper" ]] || exit 1
 DISTRO=$(detect_distro)
 echo "Configuring low swappiness + ZRAM (zstd) on distro: $DISTRO"
-
-sudo tee /etc/sysctl.d/99-nabil-ember.conf >/dev/null << 'EOF'
-vm.swappiness=10
-vm.vfs_cache_pressure=50
-EOF
-sudo sysctl --system >/dev/null
 
 case "$DISTRO" in
   ubuntu)
@@ -39,16 +36,7 @@ case "$DISTRO" in
     ;;
 esac
 
-sudo tee /etc/systemd/zram-generator.conf >/dev/null << 'EOF'
-[zram0]
-zram-size = ram / 2
-compression-algorithm = zstd
-swap-priority = 100
-EOF
-
-sudo systemctl daemon-reload
-sudo systemctl start systemd-zram-setup@zram0.service
-
+bash "$helper" apply
 echo ""
 echo "✔ ZRAM + low swappiness active!"
 swapon --show

@@ -38,6 +38,8 @@ if [ "$AUTO_YES" = false ]; then
   fi
 fi
 
+bash "$(dirname "${BASH_SOURCE[0]}")/scripts/zram-config.sh" restore
+
 log "Stopping plasmashell cleanly..."
 source "$(dirname "${BASH_SOURCE[0]}")/scripts/plasma-session.sh"
 pause_plasma
