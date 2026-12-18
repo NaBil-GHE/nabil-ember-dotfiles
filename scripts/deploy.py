@@ -10,6 +10,7 @@ import sys
 home = Path.home()
 theme = Path(__file__).resolve().parents[1] / "theme"
 backup = home / ".nabil-ember-backup"
+state = Path(os.environ.get("XDG_STATE_HOME") or home / ".local/state") / "nabil-ember/state.env"
 manifest = backup / "manifest.json"
 targets = {
     "config": ".config",
@@ -85,9 +86,17 @@ def deploy(vscode):
         if records[name]:
             remove(saved)  # retry an interrupted backup
             copy(path, saved)
+    if not manifest.exists():
+        saved_state = backup / "state.env"
+        remove(saved_state)
+        if os.path.lexists(state):
+            copy(state, saved_state)
+        (backup / "state-path").write_text(str(state))
     tmp = manifest.with_suffix(".tmp")
     tmp.write_text(json.dumps(records, indent=2))
     tmp.replace(manifest)
+    if state.is_symlink():
+        state.unlink()
     for name, src in files.items():
         path = home / name
         if src is not None:
@@ -98,6 +107,7 @@ def deploy(vscode):
             path.unlink()
 
     configure_panel()
+
 
 def restore():
     if not manifest.exists():
@@ -122,6 +132,12 @@ def restore():
         remove(home / name)
         if existed:
             copy(backup / "originals" / name, home / name)
+    state_path = backup / "state-path"
+    if state_path.exists() and state_path.read_text() == str(state):
+        if state.is_file() or state.is_symlink():
+            state.unlink()
+        if os.path.lexists(backup / "state.env"):
+            copy(backup / "state.env", state)
     manifest.replace(backup / "restored.json")
 
 

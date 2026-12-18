@@ -48,10 +48,11 @@ log "Restoring original KDE configs..."
 python3 "$(dirname "${BASH_SOURCE[0]}")/scripts/deploy.py" restore
 
 # Remove marked ~/.bashrc block if present
-if [ -f "$HOME/.bashrc" ] && grep -q "# >>> NABIL EMBER >>>" "$HOME/.bashrc"; then
-  sed -i '/# >>> NABIL EMBER >>>/,/# <<< NABIL EMBER <<</d' "$HOME/.bashrc"
+if [ -f "$BACKUP_DIR/bash-hook" ] && [ -f "$HOME/.bashrc" ] && grep -q "# >>> NABIL EMBER >>>" "$HOME/.bashrc"; then
+  sed -i --follow-symlinks '/# >>> NABIL EMBER >>>/,/# <<< NABIL EMBER <<</d' "$HOME/.bashrc"
 fi
 
+rm -f "$BACKUP_DIR/bash-hook"
 rm -f "$HOME/.cache/icon-cache.kcache"
 qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
 systemctl --user restart plasma-kglobalaccel.service 2>/dev/null || true

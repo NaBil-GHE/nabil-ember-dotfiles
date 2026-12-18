@@ -160,8 +160,9 @@ fi
 
 # 6. Idempotent ~/.bashrc hook (marked cleanly for uninstall.sh)
 if [ -f "$HOME/.bashrc" ] && ! grep -q "# >>> NABIL EMBER >>>" "$HOME/.bashrc" && ! grep -q "sweet-neon-prompt.sh" "$HOME/.bashrc"; then
+  touch "$BACKUP_DIR/bash-hook"
+  if [[ -n $(tail -c 1 "$HOME/.bashrc") ]]; then printf "\n" >> "$HOME/.bashrc"; fi
   cat << 'EOF' >> "$HOME/.bashrc"
-
 # >>> NABIL EMBER >>>
 export PATH="$HOME/.local/bin:$PATH"
 [ -f "$HOME/.config/sweet-neon-prompt.sh" ] && source "$HOME/.config/sweet-neon-prompt.sh"
