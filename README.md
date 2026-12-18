@@ -79,10 +79,33 @@ nabil-os splash                        # Preview animated splash screen
 nabil-os lock-preview                  # Safely preview lock screen (Ubuntu & Arch)
 nabil-os reload                        # Safely reload Plasma & KWin via systemd
 nabil-os backup [name]                 # Save a fresh snapshot backup
-nabil-os list                          # List saved snapshots
+nabil-os list                          # List complete snapshots
+nabil-os restore NAME                  # Back up current files, then overlay a snapshot
 ```
 
 ---
+
+## Backups and recovery
+
+The installer tracks individual files and asset directories in
+`~/.nabil-ember-backup/manifest.json`. Reinstalling keeps the originals from
+the first deployment. Uninstall restores those originals and removes newly
+installed paths. Save later edits to managed files separately before uninstalling,
+including VS Code settings if you used `--with-vscode`. Legacy backups can
+restore only the files they actually saved. An upgrade records the files present
+at upgrade time.
+
+`nabil-os backup NAME` saves selected KDE and GTK settings, autostart entries,
+icons, Plasma assets, Konsole profiles, helper scripts and wallpapers under
+`${XDG_STATE_HOME:-~/.local/state}/nabil-ember/snapshots`. Set `NABIL_BACKUP_DIR`
+to change the location. Use a unique name and allow space for the asset folders.
+Only restore trusted local snapshots. Restore merges saved files into your home
+directory, keeps unrelated files, and saves a fresh snapshot first. Log out and
+back in afterward. Older snapshots without a completion marker are excluded
+from the list. VS Code and system settings are outside these CLI snapshots.
+
+With `--with-zram`, uninstall uses sudo to remove unchanged Nabil Ember
+drop-ins. Reboot to reload system defaults. Installed packages remain installed.
 
 ## ⌨️ Keyboard Shortcuts
 
@@ -119,4 +142,4 @@ In Plasma 6 the lock screen belongs to the *shell* package, so `install.sh` buil
 ## 📋 Requirements
 - **KDE Plasma 6** (tested on Ubuntu + Plasma 6.6.7 Wayland)
 - Fonts: `Ubuntu Sans` & `Hack` (standard on Ubuntu; falls back gracefully on other distros)
-- Optional Plasmoids for glass floating panels: `Panel Colorizer`, `AndromedaLauncher`, `KdeControlStation`
+- The installer selects the bundled launcher and control center. Panel Colorizer is optional.
