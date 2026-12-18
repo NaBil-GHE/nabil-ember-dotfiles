@@ -1,6 +1,7 @@
 """Track each installer destination before writing to it, including on upgrades."""
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -38,6 +39,29 @@ def remove(path):
         shutil.rmtree(path)
 
 
+def configure_panel():
+    layout = home / ".config/plasma-org.kde.plasma.desktop-appletsrc"
+    text = layout.read_text()
+    for previous, bundled in (("AndromedaLauncher", "nabil.ember.launcher"),
+                              ("KdeControlStation", "nabil.ember.controlcenter")):
+        text = text.replace(f"plugin={previous}\n", f"plugin={bundled}\n")
+        text = text.replace(f'"name":"{previous}"', f'"name":"{bundled}"')
+    colorizer = "plasma/plasmoids/luisbocanegra.panel.colorizer"
+    roots = [home / ".local/share", Path("/usr/share"), Path("/usr/local/share")]
+    if not any((root / colorizer).is_dir() for root in roots):
+        sections = re.split(r"(?m)(?=^\[Containments\]|^\[ScreenMapping\])", text)
+        removed = {section.splitlines()[0] for section in sections
+                   if "\nplugin=luisbocanegra.panel.colorizer\n" in section}
+        text = "".join(section for section in sections
+                       if not section.startswith(tuple(removed)))
+        for header in removed:
+            applet = header.rsplit("[", 1)[1].rstrip("]")
+            text = re.sub(r"(?m)^AppletOrder=(.*)$",
+                          lambda m: "AppletOrder=" + ";".join(
+                              item for item in m[1].split(";") if item != applet), text)
+    layout.write_text(text)
+
+
 def deploy(vscode):
     files = {str(Path(dest) / src.name): src
              for folder, dest in targets.items()
@@ -70,6 +94,7 @@ def deploy(vscode):
         elif path.is_symlink() and name == ".config/kwinrulesrc":
             path.unlink()
 
+    configure_panel()
 
 def restore():
     if not manifest.exists():
