@@ -2,7 +2,7 @@
 # Nabil Ember — Unified KDE Plasma 6 Theme Engine, Performance Modes & Control CLI
 set -euo pipefail
 
-BACKUP_ROOT="${NABIL_BACKUP_DIR:-$HOME/KDE-Backup}"
+BACKUP_ROOT="${NABIL_BACKUP_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/nabil-ember/snapshots}"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/nabil-ember"
 STATE_FILE="$STATE_DIR/state.env"
 mkdir -p "$STATE_DIR"
@@ -216,7 +216,8 @@ cmd_help() {
   echo -e "  ${ORNG}nabil-os splash${RST}                   Preview animated splash screen"
   echo -e "  ${ORNG}nabil-os lock-preview${RST}             Safely preview lock screen"
   echo -e "  ${ORNG}nabil-os reload${RST}                   Safely reload Plasma & KWin"
-  echo -e "  ${ORNG}nabil-os backup [name]${RST}            Create snapshot in KDE-Backup"
+  echo -e "  ${ORNG}nabil-os backup [name]${RST}            Create local snapshot"
+  echo "  nabil-os restore NAME                Restore a local snapshot"
   echo -e "  ${ORNG}nabil-os list${RST}                     List saved snapshots"
   echo -e ""
 }
@@ -310,20 +311,56 @@ cmd_wallpaper() {
   echo -e "${CRIM}✔${RST} Wallpaper switched to ${ORNG}$(basename "$chosen")${RST} (Desktop + Lock Screen)"
 }
 
+snapshot_path() {
+  if [[ ! $1 =~ ^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$ ]]; then
+    echo "Use a simple snapshot name without slashes." >&2
+    return 1
+  fi
+  snapshot="$BACKUP_ROOT/$1"
+}
+
 cmd_backup() {
-  local label="${1:-nabil-ember-$(date +%Y-%m-%d_%H-%M-%S)}"
-  local dir="$BACKUP_ROOT/$label"
-  mkdir -p "$dir/config" "$dir/gtk-3.0" "$dir/gtk-4.0" "$dir/color-schemes" "$dir/icons" "$dir/konsole" "$dir/plasmoids" "$dir/look-and-feel" "$dir/bin" "$dir/wallpapers"
-  for f in kdeglobals kglobalshortcutsrc konsolerc kwinrc kwinrulesrc kscreenlockerrc ksplashrc krunnerrc dolphinrc plasmanotifyrc baloofilerc klipperrc plasma-org.kde.plasma.desktop-appletsrc plasmashellrc plasmarc kcminputrc sweet-neon-prompt.sh; do
-    [ -f "$HOME/.config/$f" ] && cp -a "$HOME/.config/$f" "$dir/config/"
-  done
-  echo -e "${CRIM}✔${RST} Backup saved to ${ORNG}$dir${RST}"
+  local snapshot path
+  snapshot_path "${1:-nabil-ember-$(date +%Y-%m-%d_%H-%M-%S-%N)}"
+  mkdir -p "$BACKUP_ROOT"
+  mkdir -m 700 "$snapshot"
+  mkdir "$snapshot/home"
+  (
+    cd "$HOME"
+    for path in .config/{kdeglobals,kglobalshortcutsrc,konsolerc,kwinrc,kwinrulesrc,kscreenlockerrc,ksplashrc,krunnerrc,dolphinrc,plasmanotifyrc,baloofilerc,klipperrc,plasma-org.kde.plasma.desktop-appletsrc,plasmashellrc,plasmarc,kcminputrc,sweet-neon-prompt.sh} \
+      .config/gtk-{3,4}.0/{settings.ini,gtk.css} .config/autostart/*.desktop \
+      .local/share/{color-schemes,icons,konsole,nabil-ember} \
+      .local/share/plasma/{plasmoids,look-and-feel,shells/org.kde.plasma.desktop} \
+      .local/bin/{nabil-os,sweet-mode-switch.sh,crimson-media.sh,enable-zram.sh,install-lockscreen.sh,sync-kwin-rules.sh} \
+      Pictures/Wallpapers; do
+      if [[ -e "$path" || -L "$path" ]]; then
+        cp -a --parents "$path" "$snapshot/home/"
+      fi
+    done
+  )
+  if [[ -f "$STATE_FILE" ]]; then cp "$STATE_FILE" "$snapshot/state.env"; fi
+  touch "$snapshot/.complete"
+  echo "Backup saved to $snapshot"
+}
+
+cmd_restore() {
+  local snapshot selected
+  snapshot_path "${1:-}"
+  selected="$snapshot"
+  if [[ ! -f "$selected/.complete" || ! -d "$selected/home" ]]; then
+    echo "Missing or incomplete snapshot: $selected" >&2
+    return 1
+  fi
+  cmd_backup "before-restore-$(date +%s-%N)"
+  cp -a "$selected/home/." "$HOME/"
+  if [[ -f "$selected/state.env" ]]; then cp "$selected/state.env" "$STATE_FILE"; fi
+  echo "Snapshot restored. Log out and back in to reload desktop settings."
 }
 
 cmd_list() {
-  echo -e "${CRIM}Saved snapshots in $BACKUP_ROOT:${RST}"
-  for d in "$BACKUP_ROOT"/*/; do
-    [ -d "$d" ] && echo -e "  ${ORNG}•${RST} $(basename "$d")"
+  local marker
+  for marker in "$BACKUP_ROOT"/*/.complete; do
+    if [[ -f "$marker" ]]; then basename "$(dirname "$marker")"; fi
   done
 }
 
@@ -337,6 +374,7 @@ case "${1:-help}" in
   lock-preview) cmd_lock_preview ;;
   wallpaper)    cmd_wallpaper "${2:-list}" ;;
   backup)       cmd_backup "${2:-}" ;;
+  restore)      cmd_restore "${2:-}" ;;
   list)         cmd_list ;;
   help|-h|--help) cmd_help ;;
   *)
