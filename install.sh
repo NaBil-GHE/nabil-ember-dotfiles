@@ -116,6 +116,10 @@ if [ "$AUTO_YES" = false ]; then
   fi
 fi
 
+if [ "$WITH_VSCODE" = true ]; then
+  python3 "$REPO_DIR/scripts/merge-vscode.py" "$THEME_DIR/vscode/settings.json" "$HOME/.config/Code/User/settings.json" --check
+fi
+
 # 1. Optional distro-specific package installation
 if [ "$WITH_DEPS" = true ]; then
   if [ -x "$REPO_DIR/scripts/install-deps-${DISTRO}.sh" ]; then
@@ -168,24 +172,7 @@ fi
 # 7. Optional VS Code theme & perf merge
 if [ "$WITH_VSCODE" = true ] && [ -f "$THEME_DIR/vscode/settings.json" ]; then
   log "Merging Nabil Ember settings into VS Code..."
-  mkdir -p "$HOME/.config/Code/User"
-  python3 - "$THEME_DIR/vscode/settings.json" "$HOME/.config/Code/User/settings.json" << 'PYEOF'
-import json, pathlib, sys
-src = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
-dst_p = pathlib.Path(sys.argv[2])
-dst = json.loads(dst_p.read_text(encoding="utf-8")) if dst_p.exists() else {}
-for key in ("workbench.colorCustomizations", "files.watcherExclude", "search.exclude"):
-    if key in src:
-        cur = dst.get(key, {})
-        if not isinstance(cur, dict):
-            cur = {}
-        cur.update(src[key])
-        dst[key] = cur
-for key in ("terminal.integrated.fontFamily", "telemetry.telemetryLevel"):
-    if key in src:
-        dst[key] = src[key]
-dst_p.write_text(json.dumps(dst, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-PYEOF
+  python3 "$REPO_DIR/scripts/merge-vscode.py" "$THEME_DIR/vscode/settings.json" "$HOME/.config/Code/User/settings.json"
 fi
 
 # 8. Optional ZRAM setup
