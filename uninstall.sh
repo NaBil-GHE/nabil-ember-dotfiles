@@ -39,7 +39,8 @@ if [ "$AUTO_YES" = false ]; then
 fi
 
 log "Stopping plasmashell cleanly..."
-systemctl --user stop plasma-plasmashell.service 2>/dev/null || true
+source "$(dirname "${BASH_SOURCE[0]}")/scripts/plasma-session.sh"
+pause_plasma
 
 log "Restoring original KDE configs..."
 cp -a "$BACKUP_DIR/config/"* "$HOME/.config/"
@@ -82,6 +83,6 @@ fi
 rm -f "$HOME/.cache/icon-cache.kcache"
 qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
 systemctl --user restart plasma-kglobalaccel.service 2>/dev/null || true
-systemctl --user start plasma-plasmashell.service 2>/dev/null || true
+resume_plasma
 
 log "✅ Rollback complete! Log saved to $LOG_FILE"

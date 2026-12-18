@@ -51,7 +51,11 @@ EOF
   esac
 done
 
-mkdir -p "$LOG_DIR"
+case "$THEME_CHOICE" in
+  ember|crimson|ice|nordic|minimal) ;;
+  *) echo "Invalid theme: $THEME_CHOICE" >&2; exit 1 ;;
+esac
+if [ "$DRY_RUN" = false ]; then mkdir -p "$LOG_DIR"; fi
 log() {
   local msg="[$(date '+%Y-%m-%d %H:%M:%S')] $*"
   echo "$msg"
@@ -76,7 +80,7 @@ detect_distro() {
 
 check_dependencies() {
   local missing=()
-  for cmd in plasmashell kwriteconfig6 qdbus6 python3 systemctl; do
+  for cmd in plasmashell kwriteconfig6 qdbus6 python3 systemctl plasma-apply-colorscheme plasma-apply-desktoptheme; do
     command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
   done
   if [ "${#missing[@]}" -gt 0 ]; then
@@ -135,7 +139,8 @@ if [ ! -d "$BACKUP_DIR" ]; then
 fi
 
 # 3. Stop plasmashell cleanly via systemd before config copy
-systemctl --user stop plasma-plasmashell.service 2>/dev/null || true
+source "$(dirname "${BASH_SOURCE[0]}")/scripts/plasma-session.sh"
+pause_plasma
 
 # 4. Deploy shared configs & assets
 mkdir -p "$HOME/.config" "$HOME/.config/autostart" "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0" \
@@ -223,9 +228,9 @@ fi
 
 # 9. Apply selected theme, sync dynamic KWin rules, and restart Plasma cleanly
 rm -f "$HOME/.cache/icon-cache.kcache"
-"$HOME/.local/bin/sync-kwin-rules.sh" || true
-"$HOME/.local/bin/nabil-os" theme "$THEME_CHOICE" || true
+"$HOME/.local/bin/sync-kwin-rules.sh"
+"$HOME/.local/bin/nabil-os" theme "$THEME_CHOICE"
 systemctl --user restart plasma-kglobalaccel.service 2>/dev/null || true
-systemctl --user start plasma-plasmashell.service 2>/dev/null || true
+resume_plasma
 
 log "✅ Nabil Ember installed successfully! Log saved to $LOG_FILE"

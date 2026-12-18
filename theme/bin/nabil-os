@@ -116,30 +116,30 @@ cmd_theme() {
   local target="${1:-ember}"
   case "$target" in
     ember|crimson)
-      plasma-apply-colorscheme CrimsonEmber >/dev/null 2>&1 || plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
-      plasma-apply-desktoptheme Sweet-mars >/dev/null 2>&1 || plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true
+      plasma-apply-colorscheme CrimsonEmber >/dev/null 2>&1 || plasma-apply-colorscheme BreezeDark
+      plasma-apply-desktoptheme Sweet-mars >/dev/null 2>&1 || plasma-apply-desktoptheme breeze-dark
       set_icon_theme "CrimsonEmber-Icons"
       kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile CrimsonEmber.profile
       write_gtk_css ember
       CURRENT_THEME="ember"
       ;;
     nordic)
-      plasma-apply-colorscheme NordicDarker >/dev/null 2>&1 || plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
-      plasma-apply-desktoptheme Nordic-darker >/dev/null 2>&1 || plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true
+      plasma-apply-colorscheme NordicDarker >/dev/null 2>&1 || plasma-apply-colorscheme BreezeDark
+      plasma-apply-desktoptheme Nordic-darker >/dev/null 2>&1 || plasma-apply-desktoptheme breeze-dark
       set_icon_theme "breeze-dark"
       write_gtk_css nordic
       CURRENT_THEME="nordic"
       ;;
     minimal)
-      plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
-      plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true
+      plasma-apply-colorscheme BreezeDark
+      plasma-apply-desktoptheme breeze-dark
       set_icon_theme "breeze-dark"
       write_gtk_css minimal
       CURRENT_THEME="minimal"
       ;;
     ice)
-      plasma-apply-colorscheme ObsidianIce >/dev/null 2>&1 || plasma-apply-colorscheme BreezeDark >/dev/null 2>&1 || true
-      plasma-apply-desktoptheme Sweet-mars >/dev/null 2>&1 || plasma-apply-desktoptheme breeze-dark >/dev/null 2>&1 || true
+      plasma-apply-colorscheme ObsidianIce >/dev/null 2>&1 || plasma-apply-colorscheme BreezeDark
+      plasma-apply-desktoptheme Sweet-mars >/dev/null 2>&1 || plasma-apply-desktoptheme breeze-dark
       set_icon_theme "ObsidianIce-Icons"
       kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile ObsidianIce.profile
       write_gtk_css ice
