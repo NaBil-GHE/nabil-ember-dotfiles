@@ -39,3 +39,6 @@ jobs:
         run: |
           chmod +x install.sh uninstall.sh
           ./install.sh --help
+
+      - name: Exercise isolated installation, failure recovery, snapshots and rollback
+        run: bash tests/installer.sh
