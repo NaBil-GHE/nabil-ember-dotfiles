@@ -43,37 +43,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/scripts/plasma-session.sh"
 pause_plasma
 
 log "Restoring original KDE configs..."
-cp -a "$BACKUP_DIR/config/"* "$HOME/.config/"
-[ -f "$BACKUP_DIR/gtk-3.0/settings.ini" ] && cp -a "$BACKUP_DIR/gtk-3.0/settings.ini" "$HOME/.config/gtk-3.0/"
-[ -f "$BACKUP_DIR/gtk-4.0/settings.ini" ] && cp -a "$BACKUP_DIR/gtk-4.0/settings.ini" "$HOME/.config/gtk-4.0/"
-
-log "Removing Nabil Ember custom overlays, plasmoids, icons, and helpers..."
-rm -f "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css" "$HOME/.config/sweet-neon-prompt.sh"
-rm -f "$HOME/.config/autostart/geoclue-demo-agent.desktop" \
-      "$HOME/.config/autostart/org.gnome.Evolution-alarm-notify.desktop" \
-      "$HOME/.config/autostart/org.kde.discover.notifier.desktop"
-rm -rf "$HOME/.local/share/plasma/shells/org.kde.plasma.desktop" \
-       "$HOME/.local/share/plasma/look-and-feel/CrimsonEmberSplash" \
-       "$HOME/.local/share/plasma/plasmoids/nabil.sweetneon.hud" \
-       "$HOME/.local/share/plasma/plasmoids/nabil.sweetneon.clock" \
-       "$HOME/.local/share/plasma/plasmoids/nabil.crimson.media" \
-       "$HOME/.local/share/plasma/plasmoids/nabil.ember.controlcenter" \
-       "$HOME/.local/share/plasma/plasmoids/nabil.ember.launcher" \
-       "$HOME/.local/share/icons/CrimsonEmber-Icons" \
-       "$HOME/.local/share/icons/ObsidianIce-Icons" \
-       "$HOME/.local/share/nabil-ember"
-rm -f "$HOME/.local/share/color-schemes/CrimsonEmber.colors" \
-      "$HOME/.local/share/color-schemes/ObsidianIce.colors" \
-      "$HOME/.local/share/konsole/CrimsonEmber.colorscheme" \
-      "$HOME/.local/share/konsole/CrimsonEmber.profile" \
-      "$HOME/.local/share/konsole/ObsidianIce.colorscheme" \
-      "$HOME/.local/share/konsole/ObsidianIce.profile" \
-      "$HOME/.local/bin/nabil-os" \
-      "$HOME/.local/bin/sweet-mode-switch.sh" \
-      "$HOME/.local/bin/crimson-media.sh" \
-      "$HOME/.local/bin/enable-zram.sh" \
-      "$HOME/.local/bin/install-lockscreen.sh" \
-      "$HOME/.local/bin/sync-kwin-rules.sh"
+python3 "$(dirname "${BASH_SOURCE[0]}")/scripts/deploy.py" restore
 
 # Remove marked ~/.bashrc block if present
 if [ -f "$HOME/.bashrc" ] && grep -q "# >>> NABIL EMBER >>>" "$HOME/.bashrc"; then

@@ -126,51 +126,18 @@ if [ "$WITH_DEPS" = true ]; then
   fi
 fi
 
-# 2. One-time safe backup of original user configs
-if [ ! -d "$BACKUP_DIR" ]; then
-  log "Backing up existing KDE configs to $BACKUP_DIR..."
-  mkdir -p "$BACKUP_DIR/config" "$BACKUP_DIR/gtk-3.0" "$BACKUP_DIR/gtk-4.0"
-  for f in kdeglobals kglobalshortcutsrc konsolerc kwinrc kwinrulesrc kscreenlockerrc ksplashrc krunnerrc dolphinrc plasmanotifyrc baloofilerc klipperrc plasma-org.kde.plasma.desktop-appletsrc plasmashellrc plasmarc kcminputrc; do
-    [ -f "$HOME/.config/$f" ] && cp -a "$HOME/.config/$f" "$BACKUP_DIR/config/"
-  done
-  [ -f "$HOME/.config/gtk-3.0/settings.ini" ] && cp -a "$HOME/.config/gtk-3.0/settings.ini" "$BACKUP_DIR/gtk-3.0/"
-  [ -f "$HOME/.config/gtk-4.0/settings.ini" ] && cp -a "$HOME/.config/gtk-4.0/settings.ini" "$BACKUP_DIR/gtk-4.0/"
-  [ -f "$HOME/.bashrc" ] && cp -a "$HOME/.bashrc" "$BACKUP_DIR/bashrc.bak"
-fi
-
 # 3. Stop plasmashell cleanly via systemd before config copy
 source "$(dirname "${BASH_SOURCE[0]}")/scripts/plasma-session.sh"
 pause_plasma
 
-# 4. Deploy shared configs & assets
-mkdir -p "$HOME/.config" "$HOME/.config/autostart" "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0" \
-  "$HOME/.local/share/color-schemes" "$HOME/.local/share/icons" \
-  "$HOME/.local/share/konsole" "$HOME/.local/share/plasma/plasmoids" \
-  "$HOME/.local/share/plasma/look-and-feel" "$HOME/.local/bin" \
-  "$HOME/.local/share/nabil-ember/qml" "$HOME/Pictures/Wallpapers"
-
-for f in "$THEME_DIR/config/"*; do
-  base=$(basename "$f")
-  [ "$base" = "kwinrulesrc" ] && continue # Generated dynamically below
-  cp -a "$f" "$HOME/.config/$base"
-done
-[ -d "$THEME_DIR/autostart" ] && cp -a "$THEME_DIR/autostart/"* "$HOME/.config/autostart/"
-[ -d "$THEME_DIR/gtk-3.0" ] && cp -a "$THEME_DIR/gtk-3.0/"* "$HOME/.config/gtk-3.0/"
-[ -d "$THEME_DIR/gtk-4.0" ] && cp -a "$THEME_DIR/gtk-4.0/"* "$HOME/.config/gtk-4.0/"
-[ -d "$THEME_DIR/color-schemes" ] && cp -a "$THEME_DIR/color-schemes/"* "$HOME/.local/share/color-schemes/"
-[ -d "$THEME_DIR/icons" ] && cp -a "$THEME_DIR/icons/"* "$HOME/.local/share/icons/"
-[ -d "$THEME_DIR/konsole" ] && cp -a "$THEME_DIR/konsole/"* "$HOME/.local/share/konsole/"
-[ -d "$THEME_DIR/look-and-feel" ] && cp -a "$THEME_DIR/look-and-feel/"* "$HOME/.local/share/plasma/look-and-feel/"
-[ -d "$THEME_DIR/wallpapers" ] && cp -a "$THEME_DIR/wallpapers/"* "$HOME/Pictures/Wallpapers/"
-[ -d "$THEME_DIR/qml/NabilEmber" ] && cp -a "$THEME_DIR/qml/NabilEmber" "$HOME/.local/share/nabil-ember/qml/"
-[ -d "$THEME_DIR/bin" ] && cp -a "$THEME_DIR/bin/"* "$HOME/.local/bin/"
+log "Saving originals and deploying managed files..."
+python3 "$REPO_DIR/scripts/deploy.py" deploy "$WITH_VSCODE"
 chmod +x "$HOME/.local/bin/"{nabil-os,sweet-mode-switch.sh,crimson-media.sh,enable-zram.sh,install-lockscreen.sh,sync-kwin-rules.sh} 2>/dev/null || true
 
 # Deploy all custom Plasmoids and bundle shared NabilEmber QML module into each
 for pdir in "$THEME_DIR/plasmoids/"*; do
   [ -d "$pdir" ] || continue
   pname=$(basename "$pdir")
-  cp -a "$pdir" "$HOME/.local/share/plasma/plasmoids/"
   rm -rf "$HOME/.local/share/plasma/plasmoids/$pname/contents/ui/NabilEmber"
   cp -a "$THEME_DIR/qml/NabilEmber" "$HOME/.local/share/plasma/plasmoids/$pname/contents/ui/NabilEmber"
 done
