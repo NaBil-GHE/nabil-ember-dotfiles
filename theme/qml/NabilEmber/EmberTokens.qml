@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import org.kde.kirigami as Kirigami
 
 QtObject {
     id: tokens
@@ -7,7 +8,7 @@ QtObject {
     // Core Nabil Ember visual identity
     readonly property color charcoal: "#0D0D11"
     readonly property color deepRed: "#8D080D"
-    readonly property color crimson: "#FF3547"
+    readonly property color crimson: Kirigami.Theme.highlightColor
     readonly property color orangeGlow: "#FF713D"
 
     // Semantic surfaces & borders (lightweight Liquid Glass)
@@ -16,7 +17,7 @@ QtObject {
     readonly property color surfaceCard: "#CC22222B"
     readonly property color surfaceTrack: "#25232C"
     readonly property color surfaceHover: "#17FFFFFF"
-    readonly property color surfaceActive: "#38FF3547"
+    readonly property color surfaceActive: Qt.alpha(crimson, 0.22)
 
     readonly property color borderSubtle: "#1FFFFFFF"
     readonly property color borderRim: "#33FFFFFF"
@@ -52,7 +53,7 @@ QtObject {
     readonly property int radiusLg: 18
 
     // Restrained animation timings (set lowResource=true to disable)
-    property bool lowResource: false
+    readonly property bool lowResource: Kirigami.Units.longDuration === 0
     readonly property int animFast: lowResource ? 0 : 120
     readonly property int animNormal: lowResource ? 0 : 180
 }

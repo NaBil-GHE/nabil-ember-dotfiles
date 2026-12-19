@@ -7,6 +7,13 @@ Rectangle {
     property bool active: false
     property bool compact: false
     signal clicked()
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: text
+    Accessible.onPressAction: clicked()
+    Keys.onReturnPressed: clicked()
+    Keys.onSpacePressed: clicked()
+    opacity: enabled ? 1 : 0.48
 
     implicitHeight: compact ? 28 : 34
     implicitWidth: labelText.implicitWidth + (compact ? 18 : 24)

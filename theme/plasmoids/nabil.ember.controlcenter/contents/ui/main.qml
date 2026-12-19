@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.plasma.private.mpris as Mpris
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.plasma.plasmoid
@@ -11,6 +12,8 @@ import "NabilEmber"
 PlasmoidItem {
     id: root
 
+    Mpris.Mpris2Model { id: media }
+    readonly property var player: media.currentPlayer
     property int volumePercent: 50
     property bool volumeMuted: false
     property int brightnessPercent: 50
@@ -99,27 +102,29 @@ PlasmoidItem {
     }
 
     fullRepresentation: GlassSurface {
-        Layout.minimumWidth: 300
-        Layout.minimumHeight: 310
-        Layout.preferredWidth: 310
-        Layout.preferredHeight: 320
+        opacity: root.expanded ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: EmberTokens.lowResource ? 0 : 220 } }
+        Layout.minimumWidth: 354
+        Layout.minimumHeight: 448
+        Layout.preferredWidth: 376
+        Layout.preferredHeight: 464
         radius: EmberTokens.radiusMd
 
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: EmberTokens.spaceMd + 2
-            spacing: EmberTokens.spaceMd
+            spacing: EmberTokens.spaceSm
 
             // Header
             RowLayout {
                 Layout.fillWidth: true
                 Text {
-                    text: "EMBER CONTROL"
-                    color: EmberTokens.crimson
+                    text: "Control Center"
+                    color: EmberTokens.textPrimary
                     font.family: EmberTokens.fontUi
-                    font.pixelSize: EmberTokens.textMd
+                    font.pixelSize: 19
                     font.bold: true
-                    font.letterSpacing: 1.4
+                    font.letterSpacing: -0.4
                 }
                 Item { Layout.fillWidth: true }
                 Text {
@@ -239,6 +244,54 @@ PlasmoidItem {
 
             GlassDivider { Layout.fillWidth: true }
 
+            RowLayout {
+                Layout.fillWidth: true
+                visible: !!root.player
+                Text {
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                    text: root.player ? root.player.track || root.player.identity || "Media" : ""
+                    color: EmberTokens.textPrimary
+                    font.pixelSize: EmberTokens.textMd
+                }
+                GlassButton { compact: true; text: "‹"; Accessible.name: "Previous"; onClicked: root.player.Previous() }
+                GlassButton {
+                    compact: true
+                    text: root.player && root.player.playbackStatus === Mpris.PlaybackStatus.Playing ? "Pause" : "Play"
+                    onClicked: root.player.PlayPause()
+                }
+                GlassButton { compact: true; text: "›"; Accessible.name: "Next"; onClicked: root.player.Next() }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Repeater {
+                    model: ["Ember", "Ice", "Minimal", "Nordic"]
+                    GlassButton {
+                        required property string modelData
+                        text: modelData
+                        compact: true
+                        Layout.fillWidth: true
+                        onClicked: cmdRunner.run('"$HOME/.local/bin/nabil-os" theme ' + modelData.toLowerCase())
+                    }
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                GlassButton {
+                    text: "Low resource"
+                    compact: true
+                    active: EmberTokens.lowResource
+                    Layout.fillWidth: true
+                    onClicked: cmdRunner.run('"$HOME/.local/bin/nabil-os" perf ' + (active ? "balanced" : "low"))
+                }
+                GlassButton {
+                    text: "Ember Settings"
+                    compact: true
+                    Layout.fillWidth: true
+                    onClicked: cmdRunner.run('"$HOME/.local/bin/nabil-os" settings')
+                }
+            }
             // System Settings & Lock
             RowLayout {
                 Layout.fillWidth: true

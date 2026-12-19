@@ -152,6 +152,8 @@ PlasmoidItem {
     }
 
     fullRepresentation: GlassSurface {
+        opacity: root.expanded ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: EmberTokens.lowResource ? 0 : 180 } }
         Layout.minimumWidth: 290
         Layout.minimumHeight: 265
         Layout.preferredWidth: 295
@@ -166,10 +168,10 @@ PlasmoidItem {
             RowLayout {
                 Layout.fillWidth: true
                 Text {
-                    text: "NABIL EMBER HUD"
-                    color: EmberTokens.crimson
+                    text: "System activity"
+                    color: EmberTokens.textPrimary
                     font.family: EmberTokens.fontUi
-                    font.pixelSize: EmberTokens.textMd
+                    font.pixelSize: 19
                     font.bold: true
                     font.letterSpacing: 1.2
                 }

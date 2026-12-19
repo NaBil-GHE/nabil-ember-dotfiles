@@ -86,10 +86,12 @@ PlasmoidItem {
     }
 
     fullRepresentation: GlassSurface {
+        opacity: root.expanded ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: EmberTokens.lowResource ? 0 : 200 } }
         Layout.minimumWidth: 360
         Layout.minimumHeight: 400
-        Layout.preferredWidth: 390
-        Layout.preferredHeight: 430
+        Layout.preferredWidth: 432
+        Layout.preferredHeight: 490
         radius: EmberTokens.radiusLg
 
         ColumnLayout {
@@ -101,12 +103,12 @@ PlasmoidItem {
             RowLayout {
                 Layout.fillWidth: true
                 Text {
-                    text: "EMBER LAUNCHER"
-                    color: EmberTokens.crimson
+                    text: "Applications"
+                    color: EmberTokens.textPrimary
                     font.family: EmberTokens.fontUi
-                    font.pixelSize: EmberTokens.textMd
+                    font.pixelSize: 19
                     font.bold: true
-                    font.letterSpacing: 1.5
+                    font.letterSpacing: -0.4
                 }
                 Item { Layout.fillWidth: true }
                 Text {
@@ -121,7 +123,7 @@ PlasmoidItem {
             QQC2.TextField {
                 id: searchField
                 Layout.fillWidth: true
-                implicitHeight: 38
+                implicitHeight: 46
                 leftPadding: 14
                 rightPadding: 14
                 text: root.queryText
@@ -193,7 +195,7 @@ PlasmoidItem {
                     required property var model
 
                     width: resultsList.width
-                    height: 40
+                    height: 46
                     radius: EmberTokens.radiusSm
                     color: ListView.isCurrentItem
                         ? EmberTokens.surfaceActive
