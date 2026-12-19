@@ -65,13 +65,10 @@ def configure_panel():
     text = re.sub(r"(?m)^(ItemGeometries(?:Horizontal|-1920x1080)=)$",
                   r"\g<1>Applet-425:40,60,300,144,0;", text)
     # Keep panel geometry independent of the original monitor resolution.
-    widgets = {421: "org.kde.plasma.panelspacer", 422: "nabil.crimson.media",
-               423: "org.kde.plasma.panelspacer", 424: "nabil.sweetneon.hud"}
-    sections = "".join(f"[Containments][397][Applets][{number}]\nplugin={plugin}\n\n"
-                       for number, plugin in widgets.items())
+    sections = "[Containments][397][Applets][422]\nplugin=nabil.crimson.media\n\n"
     text = text.replace("[Containments][397][General]", sections + "[Containments][397][General]")
     text = text.replace("AppletOrder=398;399;410;411;412;417",
-                        "AppletOrder=398;424;421;412;422;423;399;410;411;417")
+                        "AppletOrder=398;399;410;411;412;422;417")
     layout.write_text(text)
 
 
