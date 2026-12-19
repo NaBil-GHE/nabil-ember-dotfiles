@@ -132,6 +132,7 @@ cmd_theme() {
       ;;
   esac
   save_state
+  if [[ -f "$STATE_DIR/auto-accent" ]]; then cmd_accent auto; fi
   qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
   echo -e "${CRIM}✔${RST} Theme switched to ${ORNG}${CURRENT_THEME}${RST} (no session restart required)."
 }
@@ -268,7 +269,7 @@ cmd_ui_state() {
 cmd_accent() {
   local image color profiles="$STATE_DIR/accents"
   image=$(sed -n 's|^Image=file://||p' "$HOME/.config/kscreenlockerrc" | head -1)
-  [[ -f "$image" ]] || { echo "Select a wallpaper first." >&2; return 1; }
+  [[ ${1:-auto} == off || -f "$image" ]] || { echo "Select a wallpaper first." >&2; return 1; }
   mkdir -p "$profiles"
   case "${1:-auto}" in
     off)
