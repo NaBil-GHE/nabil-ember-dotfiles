@@ -198,7 +198,8 @@ cmd_help() {
   echo -e "  ${ORNG}nabil-os lock-preview${RST}             Safely preview lock screen"
   echo -e "  ${ORNG}nabil-os reload${RST}                   Safely reload Plasma & KWin"
   echo -e "  ${ORNG}nabil-os backup [name]${RST}            Create local snapshot"
-  echo "  nabil-os accent auto|off|reset|#RGBHEX  Set a wallpaper accent"
+  echo "  nabil-os settings                    Open Ember Settings"
+  echo "  nabil-os accent auto|off|reset|#RRGGBB  Set a wallpaper accent"
   echo "  nabil-os focus on|off                Suppress notifications"
   echo "  nabil-os gaming on|off               Temporarily disable effects"
   echo "  nabil-os restore NAME                Restore a local snapshot"
@@ -241,6 +242,27 @@ cmd_lock_preview() {
     exit 1
   fi
   "$greeter" --testing
+}
+
+cmd_settings() {
+  local qml
+  for qml in /usr/lib/qt6/bin/qml /usr/lib64/qt6/bin/qml qml6; do
+    if command -v "$qml" >/dev/null; then
+      exec "$qml" "$HOME/.local/share/nabil-ember/settings/Settings.qml"
+    fi
+  done
+  echo "Install qml-qt6 (Ubuntu) or qt6-declarative (Arch)." >&2
+  return 1
+}
+
+cmd_ui_state() {
+  load_state
+  printf '%s\n' "$CURRENT_THEME" "$CURRENT_PERF"
+  if systemctl --user is-active --quiet nabil-ember-focus.service; then echo on; else echo off; fi
+  for marker in pre-game auto-accent; do
+    if [[ -f "$STATE_DIR/$marker" ]]; then echo on; else echo off; fi
+  done
+  sed -n '/^Image=file:/{s/^Image=//;p;q;}' "$HOME/.config/kscreenlockerrc"
 }
 
 cmd_accent() {
@@ -416,6 +438,8 @@ case "${1:-help}" in
   reload)       cmd_reload ;;
   splash)       cmd_splash ;;
   lock-preview) cmd_lock_preview ;;
+  settings)     cmd_settings ;;
+  ui-state)     cmd_ui_state ;;
   accent)       cmd_accent "${2:-auto}" ;;
   focus)        cmd_focus "${2:-on}" ;;
   gaming)       cmd_gaming "${2:-on}" ;;
