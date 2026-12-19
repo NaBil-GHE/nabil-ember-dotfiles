@@ -206,6 +206,13 @@ Item {
             alwaysShowClock: config.alwaysShowClock && !config.hideClockWhenIdle
         }
 
+        Rectangle {
+            anchors.fill: parent
+            color: "#0D0D11"
+            opacity: lockScreenRoot.uiVisible ? 0.42 : 0.14
+            Behavior on opacity { NumberAnimation { duration: Kirigami.Units.longDuration } }
+        }
+
         // Lightweight stub replacing Qt5Compat DropShadow offscreen render pass
         Item {
             id: clockShadow
@@ -230,7 +237,7 @@ Item {
                 const now = new Date()
                 clock.hoursStr = Qt.formatTime(now, "hh")
                 clock.minsStr = Qt.formatTime(now, "mm")
-                clock.dateStr = Qt.formatDate(now, "dddd  •  dd MMM yyyy").toUpperCase()
+                clock.dateStr = Qt.formatDate(now, "dddd, d MMMM")
                 clockMinuteTimer.interval = Math.max(1000, (60 - now.getSeconds()) * 1000 + 50)
             }
 
@@ -245,97 +252,32 @@ Item {
                 onTriggered: clock.refreshClock()
             }
 
-            Rectangle {
+            Column {
                 id: emberClockCard
-                width: emberClockCol.implicitWidth + 60
-                height: emberClockCol.implicitHeight + 40
-                radius: 26
-                color: "#550D1117"
-                border.color: "#8838BDF8"
-                border.width: 1
-                clip: true
-
-                // Liquid Glass specular sheen overlay
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: 1
-                    radius: 25
-                    border.color: "#38E2F1FF"
-                    border.width: 1
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: "#32E2F1FF" }
-                        GradientStop { position: 0.35; color: "#0CE2F1FF" }
-                        GradientStop { position: 0.7; color: "#00FFFFFF" }
-                        GradientStop { position: 1.0; color: "#1838BDF8" }
-                    }
+                spacing: 2
+                Text {
+                    text: clock.hoursStr + ":" + clock.minsStr
+                    font.family: "Ubuntu Sans"
+                    font.weight: Font.Light
+                    font.pixelSize: Math.min(108, lockScreenUi.width * 0.105)
+                    font.letterSpacing: -3
+                    color: "#F2F2F5"
+                    style: Text.Raised
+                    styleColor: "#990D0D11"
                 }
-
-                ColumnLayout {
-                    id: emberClockCol
-                    anchors.centerIn: parent
-                    spacing: 8
-
-                    Text {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: "NABIL ICE"
-                        color: "#60A5FA"
-                        font.family: "Ubuntu Sans"
-                        font.pixelSize: 12
-                        font.bold: true
-                        font.letterSpacing: 4.0
-                    }
-
-                    RowLayout {
-                        Layout.alignment: Qt.AlignHCenter
-                        spacing: 4
-
-                        Text {
-                            text: clock.hoursStr
-                            color: "#FFFFFF"
-                            font.family: "Ubuntu Sans"
-                            font.pixelSize: 74
-                            font.weight: Font.Bold
-                        }
-
-                        Text {
-                            text: ":"
-                            color: "#38BDF8"
-                            font.family: "Ubuntu Sans"
-                            font.pixelSize: 68
-                            font.weight: Font.Bold
-                        }
-
-                        Text {
-                            text: clock.minsStr
-                            color: "#60A5FA"
-                            font.family: "Ubuntu Sans"
-                            font.pixelSize: 74
-                            font.weight: Font.Light
-                        }
-                    }
-
+                Row {
+                    spacing: 12
                     Rectangle {
-                        Layout.alignment: Qt.AlignHCenter
-                        width: 240
-                        height: 2
-                        radius: 1
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0.0; color: "#000A192F" }
-                            GradientStop { position: 0.25; color: "#0A192F" }
-                            GradientStop { position: 0.55; color: "#38BDF8" }
-                            GradientStop { position: 0.85; color: "#60A5FA" }
-                            GradientStop { position: 1.0; color: "#0060A5FA" }
-                        }
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 26; height: 3; radius: 1.5
+                        color: "#FF3547"
                     }
-
                     Text {
-                        Layout.alignment: Qt.AlignHCenter
                         text: clock.dateStr
-                        color: "#F0EBEE"
+                        color: "#F2F2F5"
                         font.family: "Ubuntu Sans"
-                        font.pixelSize: 13
-                        font.letterSpacing: 2.4
+                        font.pixelSize: 17
+                        font.weight: Font.Medium
                     }
                 }
             }

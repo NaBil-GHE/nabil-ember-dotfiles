@@ -74,8 +74,8 @@ SessionManagementScreen {
 
             background: Rectangle {
                 radius: 23
-                color: "#660D1117"
-                border.color: passwordBox.activeFocus ? "#60A5FA" : "#8838BDF8"
+                color: "#CC17171D"
+                border.color: passwordBox.activeFocus ? "#FF713D" : "#44FFFFFF"
                 border.width: passwordBox.activeFocus ? 2 : 1.2
                 clip: true
                 Behavior on border.color { ColorAnimation { duration: 180 } }
@@ -149,11 +149,11 @@ SessionManagementScreen {
 
             background: Rectangle {
                 radius: 23
-                color: loginButton.down ? "#0284C7" : (loginButton.hovered ? "#60A5FA" : "#D938BDF8")
+                color: loginButton.down ? "#8D080D" : (loginButton.hovered ? "#FF713D" : "#FF3547")
                 border.color: "#55E2F1FF"
                 border.width: 1
                 clip: true
-                Behavior on color { ColorAnimation { duration: 150 } }
+                Behavior on color { ColorAnimation { duration: 120 } }
 
                 Rectangle {
                     anchors.top: parent.top
