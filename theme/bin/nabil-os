@@ -198,6 +198,9 @@ cmd_help() {
   echo -e "  ${ORNG}nabil-os lock-preview${RST}             Safely preview lock screen"
   echo -e "  ${ORNG}nabil-os reload${RST}                   Safely reload Plasma & KWin"
   echo -e "  ${ORNG}nabil-os backup [name]${RST}            Create local snapshot"
+  echo "  nabil-os accent auto|off|reset|#RGBHEX  Set a wallpaper accent"
+  echo "  nabil-os focus on|off                Suppress notifications"
+  echo "  nabil-os gaming on|off               Temporarily disable effects"
   echo "  nabil-os restore NAME                Restore a local snapshot"
   echo -e "  ${ORNG}nabil-os list${RST}                     List saved snapshots"
   echo -e ""
@@ -238,6 +241,65 @@ cmd_lock_preview() {
     exit 1
   fi
   "$greeter" --testing
+}
+
+cmd_accent() {
+  local image color profiles="$STATE_DIR/accents"
+  image=$(sed -n 's|^Image=file://||p' "$HOME/.config/kscreenlockerrc" | head -1)
+  [[ -f "$image" ]] || { echo "Select a wallpaper first." >&2; return 1; }
+  mkdir -p "$profiles"
+  case "${1:-auto}" in
+    off)
+      load_state
+      case "$CURRENT_THEME" in
+        ice) color="#38BDF8" ;;
+        nordic) color="#88C0D0" ;;
+        minimal) color="#3DAEE9" ;;
+        *) color="#FF3547" ;;
+      esac
+      plasma-apply-colorscheme --accent-color "$color"
+      rm -f "$STATE_DIR/auto-accent"
+      return ;;
+    auto) ;;
+    reset) rm -f "$profiles/$(basename "$image").accent" ;;
+    *)
+      [[ "$1" =~ ^#[a-fA-F0-9]{6}$ ]] || { echo "Expected #RRGGBB" >&2; return 1; }
+      printf '%s\n' "$1" > "$profiles/$(basename "$image").accent" ;;
+  esac
+  color=$(python3 "$HOME/.local/share/nabil-ember/settings/accent.py" "$image" "$profiles")
+  plasma-apply-colorscheme --accent-color "$color"
+  touch "$STATE_DIR/auto-accent"
+  echo "Wallpaper accent $color"
+}
+
+cmd_focus() {
+  case "${1:-on}" in
+    on)
+      if ! systemctl --user is-active --quiet nabil-ember-focus.service; then
+        systemd-run --user --collect --unit=nabil-ember-focus kde-inhibit --notifications sleep infinity
+      fi ;;
+    off)
+      if systemctl --user is-active --quiet nabil-ember-focus.service; then
+        systemctl --user stop nabil-ember-focus.service
+      fi ;;
+    *) return 1 ;;
+  esac
+}
+
+cmd_gaming() {
+  local saved="$STATE_DIR/pre-game"
+  case "${1:-on}" in
+    on)
+      load_state
+      if [[ ! -f "$saved" ]]; then echo "$CURRENT_PERF" > "$saved"; fi
+      cmd_perf low ;;
+    off)
+      if [[ -f "$saved" ]]; then
+        cmd_perf "$(cat "$saved")"
+        rm -f "$saved"
+      fi ;;
+    *) return 1 ;;
+  esac
 }
 
 cmd_wallpaper() {
@@ -286,9 +348,10 @@ cmd_wallpaper() {
     exit 1
   fi
 
-  plasma-apply-wallpaperimage "$chosen" >/dev/null 2>&1 || true
+  plasma-apply-wallpaperimage "$chosen"
   kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$chosen"
   kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key PreviewImage "file://$chosen"
+  if [[ -f "$STATE_DIR/auto-accent" ]]; then cmd_accent auto; fi
   echo -e "${CRIM}✔${RST} Wallpaper switched to ${ORNG}$(basename "$chosen")${RST} (Desktop + Lock Screen)"
 }
 
@@ -353,6 +416,9 @@ case "${1:-help}" in
   reload)       cmd_reload ;;
   splash)       cmd_splash ;;
   lock-preview) cmd_lock_preview ;;
+  accent)       cmd_accent "${2:-auto}" ;;
+  focus)        cmd_focus "${2:-on}" ;;
+  gaming)       cmd_gaming "${2:-on}" ;;
   wallpaper)    cmd_wallpaper "${2:-list}" ;;
   backup)       cmd_backup "${2:-}" ;;
   restore)      cmd_restore "${2:-}" ;;

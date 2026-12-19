@@ -9,6 +9,7 @@ sudo apt-get install -y \
   fonts-ubuntu \
   wireplumber \
   python3 \
+  python3-pil qml-qt6 \
   qt6-tools-dev-tools || true
 
 echo "[ubuntu] Optional dependencies check complete."

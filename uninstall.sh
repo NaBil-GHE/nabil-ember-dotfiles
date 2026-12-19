@@ -40,6 +40,9 @@ fi
 
 bash "$(dirname "${BASH_SOURCE[0]}")/scripts/zram-config.sh" restore
 
+if systemctl --user is-active --quiet nabil-ember-focus.service; then
+  systemctl --user stop nabil-ember-focus.service
+fi
 log "Stopping plasmashell cleanly..."
 source "$(dirname "${BASH_SOURCE[0]}")/scripts/plasma-session.sh"
 pause_plasma

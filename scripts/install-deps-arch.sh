@@ -8,6 +8,7 @@ sudo pacman -S --needed --noconfirm \
   ttf-ubuntu-font-family \
   wireplumber \
   python \
+  python-pillow qt6-declarative \
   qt6-tools \
   breeze-icons
 

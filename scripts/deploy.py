@@ -75,6 +75,7 @@ def deploy(vscode):
     files = {str(Path(dest) / src.name): src
              for folder, dest in targets.items()
              for src in (theme / folder).glob("*") if not src.name.startswith(".")}
+    files[".local/share/nabil-ember/settings"] = theme / "settings"
     files[".local/share/nabil-ember/zram-config.sh"] = Path(__file__).with_name("zram-config.sh")
     for version in ("gtk-3.0", "gtk-4.0"):
         files[f".local/share/nabil-ember/{version}.css"] = theme / version / "gtk.css"
