@@ -114,6 +114,12 @@ def deploy(vscode):
         elif path.is_symlink() and name == ".config/kwinrulesrc":
             path.unlink()
 
+    profile = home / ".local/share/konsole/CrimsonEmber.profile"
+    if shutil.which("fc-list"):
+        fonts = subprocess.check_output(["fc-list", ":", "family"], text=True).splitlines()
+        chosen = next((f for f in ("JetBrainsMono Nerd Font", "JetBrains Mono", "Hack")
+                       if any(f in line.split(",") for line in fonts)), "Monospace")
+        profile.write_text(profile.read_text().replace("JetBrainsMono Nerd Font", chosen))
     configure_panel()
 
 

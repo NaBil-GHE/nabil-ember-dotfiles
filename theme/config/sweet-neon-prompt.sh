@@ -1,35 +1,21 @@
-# Obsidian Ice — Liquid Glass Bash Prompt & Mini Fetch
-# Palette: Obsidian #0D1117, Ice Specular #E2F1FF, Ice Cyan #38BDF8, Electric Sky #60A5FA
-
-__sweet_neon_git_info() {
-    local branch dirty=""
-    branch=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null) || return
-    if ! git diff --quiet --ignore-submodules -- 2>/dev/null || ! git diff --cached --quiet --ignore-submodules -- 2>/dev/null; then
-        dirty="*"
-    fi
-    printf ' \001\e[38;2;118;131;148m\002on \001\e[1;38;2;96;165;250m\002%s\001\e[1;38;2;226;241;255m\002%s\001\e[0m\002' "$branch" "$dirty"
-}
-
+# Ember Glass — two-line prompt with one Git status query per command.
 __sweet_neon_prompt() {
-    local exit_code=$?
-    local c_navy='\[\e[38;2;56;189;248m\]'
-    local c_ice='\[\e[1;38;2;226;241;255m\]'
-    local c_sky='\[\e[1;38;2;96;165;250m\]'
-    local c_dim='\[\e[38;2;118;131;148m\]'
-    local c_err='\[\e[1;38;2;248;113;113m\]'
-    local c_rst='\[\e[0m\]'
-
-    local status_badge=""
-    local arrow_color="$c_navy"
-    if [ "$exit_code" -ne 0 ]; then
-        status_badge=" ${c_err}[✘ ${exit_code}]${c_rst}"
-        arrow_color="$c_err"
+    local code=$? status branch changes
+    local muted='\[\e[38;2;146;146;159m\]' reset='\[\e[0m\]'
+    local accent='\[\e[38;2;255;53;71m\]' warm='\[\e[38;2;255;113;61m\]'
+    local info="" arrow="$warm"
+    if status=$(git --no-optional-locks status --porcelain=v1 --branch -uno 2>/dev/null); then
+        branch=${status%%$'\n'*}
+        branch=${branch#\#\# }
+        __ember_branch=${branch%%...*}
+        info="  ${muted}"'${__ember_branch}'
+        if [[ "$status" == *$'\n'* ]]; then
+            changes=${status#*$'\n'}
+            info+=" ${warm}+$(wc -l <<< "$changes")"
+        fi
     fi
-
-    local git_part
-    git_part=$(__sweet_neon_git_info)
-
-    PS1="\n${c_navy}╭─${c_rst} ${c_ice}\u${c_rst} ${c_dim}in${c_rst} ${c_sky}\w${c_rst}${git_part}${status_badge}\n${c_navy}╰─${arrow_color}❯${c_rst} "
+    if (( code )); then info+="  ${accent}[$code]"; arrow="$accent"; fi
+    PS1="\n${muted}╭─ ${accent}\u  ${reset}\w${info}${reset}\n${muted}╰─${arrow}❯${reset} "
 }
 
 if [[ $- == *i* ]]; then

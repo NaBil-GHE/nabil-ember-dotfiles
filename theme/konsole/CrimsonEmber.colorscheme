@@ -1,23 +1,23 @@
 [Background]
-Color=21,20,25
+Color=13,13,17
 
 [BackgroundFaint]
-Color=21,20,25
+Color=13,13,17
 
 [BackgroundIntense]
-Color=30,28,36
+Color=23,23,29
 
 [Color0]
-Color=30,28,36
+Color=23,23,29
 
 [Color0Faint]
-Color=21,20,25
+Color=13,13,17
 
 [Color0Intense]
 Color=110,104,115
 
 [Color1]
-Color=239,41,41
+Color=255,53,71
 
 [Color1Faint]
 Color=141,8,13
@@ -35,7 +35,7 @@ Color=82,204,124
 Color=152,255,187
 
 [Color3]
-Color=255,101,28
+Color=255,113,61
 
 [Color3Faint]
 Color=204,77,18
@@ -44,13 +44,13 @@ Color=204,77,18
 Color=255,145,82
 
 [Color4]
-Color=239,41,41
+Color=255,53,71
 
 [Color4Faint]
 Color=141,8,13
 
 [Color4Intense]
-Color=255,101,28
+Color=255,113,61
 
 [Color5]
 Color=186,28,45
@@ -59,10 +59,10 @@ Color=186,28,45
 Color=141,8,13
 
 [Color5Intense]
-Color=239,41,41
+Color=255,53,71
 
 [Color6]
-Color=255,101,28
+Color=255,113,61
 
 [Color6Faint]
 Color=196,74,20
@@ -71,7 +71,7 @@ Color=196,74,20
 Color=255,158,99
 
 [Color7]
-Color=238,232,235
+Color=242,242,245
 
 [Color7Faint]
 Color=176,170,175
@@ -94,7 +94,7 @@ Blur=true
 ColorRandomization=false
 Description=Crimson Ember
 FillStyle=Tile
-Opacity=0.88
+Opacity=0.93
 Wallpaper=
 WallpaperFlipType=NoFlip
 WallpaperOpacity=1
