@@ -1,35 +1,35 @@
-/* Obsidian Ice — Liquid Glass Edition for GTK3 */
-@define-color theme_bg_color #0D1117;
-@define-color theme_fg_color #E2F1FF;
-@define-color theme_base_color #0D1117;
-@define-color theme_text_color #E2F1FF;
-@define-color theme_selected_bg_color #38BDF8;
-@define-color theme_selected_fg_color #0D1117;
+/* Ember Glass — Liquid Glass Edition for GTK3 */
+@define-color theme_bg_color #0D0D11;
+@define-color theme_fg_color #F2F2F5;
+@define-color theme_base_color #0D0D11;
+@define-color theme_text_color #F2F2F5;
+@define-color theme_selected_bg_color #FF3547;
+@define-color theme_selected_fg_color #0D0D11;
 @define-color insensitive_bg_color #131923;
 @define-color insensitive_fg_color #768394;
-@define-color borders rgba(56, 189, 248, 0.30);
+@define-color borders rgba(255, 53, 71, 0.30);
 
 headerbar, .titlebar {
-    background-image: linear-gradient(180deg, rgba(226, 241, 255, 0.10) 0%, rgba(13, 17, 23, 0.86) 45%, rgba(13, 17, 23, 0.94) 100%);
-    color: #E2F1FF;
-    border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+    background-image: linear-gradient(180deg, rgba(226, 241, 255, 0.10) 0%, rgba(13, 13, 17, 0.86) 45%, rgba(13, 13, 17, 0.94) 100%);
+    color: #F2F2F5;
+    border-bottom: 1px solid rgba(255, 53, 71, 0.35);
     box-shadow: inset 0 1px 0 rgba(226, 241, 255, 0.20);
 }
 
 popover, menu {
-    background-color: rgba(13, 17, 23, 0.88);
-    border: 1px solid rgba(56, 189, 248, 0.42);
+    background-color: rgba(13, 13, 17, 0.88);
+    border: 1px solid rgba(255, 53, 71, 0.42);
     border-radius: 14px;
     box-shadow: inset 0 1px 0 rgba(226, 241, 255, 0.22);
 }
 
 selection, *:selected {
-    background-color: #38BDF8;
-    color: #0D1117;
+    background-color: #FF3547;
+    color: #0D0D11;
 }
 
 button:hover, entry:focus {
-    border-color: #60A5FA;
+    border-color: #FF713D;
     box-shadow: inset 0 1px 0 rgba(226, 241, 255, 0.22);
 }
 @import 'colors.css';
