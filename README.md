@@ -6,7 +6,7 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-8D080D?style=flat-square)
 ![Release](https://img.shields.io/badge/Release-v2.0.0-151419?style=flat-square)
 
-A lightweight, dark-ember **KDE Plasma 6** rice for Ubuntu/Linux with unified **Charcoal Black + Crimson Red + Orange Glow** theming, custom QML widgets, animated splash screen, performance optimizations, and a personal CLI (`nabil-os`).
+A lightweight, dark-ember **KDE Plasma 6** rice for Ubuntu/Linux with unified **Ember Glass** theming, custom QML widgets, animated splash screen, performance optimizations, and a personal CLI (`nabil-os`).
 
 ---
 
@@ -42,18 +42,18 @@ Want your previous KDE desktop back? One command:
 
 | Name | Hex | Role |
 | --- | --- | --- |
-| **Charcoal Black** | `#151419` | Base surfaces, glass panels, terminal & editor background |
+| **Charcoal Black** | `#0D0D11` | Base surfaces, glass panels, terminal & editor background |
 | **Deep Red** | `#8D080D` | Secondary accents, shadows, active depth |
-| **Crimson Red** | `#EF2929` | Primary accent, focus rings, selection, unlock button |
-| **Orange Glow** | `#FF651C` | Hover highlights, active borders, terminal accents |
+| **Crimson Red** | `#FF3547` | Primary accent, focus rings, selection, unlock button |
+| **Orange Glow** | `#FF713D` | Hover highlights, active borders, terminal accents |
 
 ---
 
 ## ✨ Features Included
 - **Unified Dark-Ember Look:** KDE `CrimsonEmber` color scheme, `GTK3` & `GTK4` CSS, minimalist `Konsole` (`CrimsonEmber` profile), and `Bash` prompt + `neonfetch`.
 - **Hybrid Icons (`CrimsonEmber-Icons`):** `Yaru-red-dark` apps & red folders with full `breeze-dark` KDE Plasma system tray fallback (zero missing icons).
-- **Animated Splash Screen (`CrimsonEmberSplash`):** Dual counter-rotating crimson/orange neon rings.
-- **Redesigned Lock Screen:** Top-left `NABIL EMBER` hero clock card + enlarged glass password box & crimson unlock button.
+- **Animated Splash Screen (`CrimsonEmberSplash`):** Three ember strokes fade in above a Plasma startup progress indicator.
+- **Redesigned Lock Screen:** A light clock and date float over the wallpaper. Interaction dims the background behind the password field.
 - **Performance & Low RAM/CPU:**
   - Snappy animations (`AnimationDurationFactor=0.75`), light Blur, 4 persistent Virtual Desktops, Thumbnail Grid `Alt+Tab`, Top-Left Overview Hot Corner.
   - Lean `KRunner` & `Klipper` cache, Baloo indexing disabled, unused Evolution/Discover/Geoclue autostarts disabled, and optional `zstd` ZRAM script (`enable-zram.sh`).
@@ -70,6 +70,13 @@ Want your previous KDE desktop back? One command:
 
 Open a new terminal tab and run:
 ```bash
+nabil-os settings                      # Open Ember Settings
+nabil-os accent auto                   # Extract a KDE accent on wallpaper changes
+nabil-os accent '#FF713D'              # Save a color for this wallpaper filename
+nabil-os accent reset                  # Clear the override and resample
+nabil-os accent off                    # Return to the theme accent
+nabil-os focus on                      # Use off to end notification inhibition
+nabil-os gaming on                     # Use off to restore the previous performance mode
 nabil-os status                        # Active theme, performance mode, RAM & ZRAM
 nabil-os theme [ember|nordic|minimal|ice]  # Switch theme live (no session restart)
 nabil-os perf [balanced|low]           # Switch Balanced / Low Resource mode live
@@ -84,6 +91,20 @@ nabil-os restore NAME                  # Back up current files, then overlay a s
 ```
 
 ---
+
+## Ember Glass
+
+The installer configures a 36 px top panel and a centered 58 px floating dock.
+Plasma controls the actual spacing and rounding. Do Not Disturb hides the custom
+clock, media pill and sensor readouts. Gaming selects reduced effects until
+turned off. These modes are manual.
+
+Ember Settings needs Qt 6 QML and Plasma 5 Support for Qt 6. Automatic accents
+need Pillow. Install the optional packages with `./install.sh --with-deps`, or
+install `qml-qt6 python3-pil` on Ubuntu or `qt6-declarative python-pillow` on Arch.
+The accent follows wallpapers selected with `nabil-os wallpaper` or Ember Settings.
+It affects the Plasma highlight and widgets that use it. GTK and editor colors
+stay tied to their own styles.
 
 ## Backups and recovery
 
@@ -141,5 +162,5 @@ In Plasma 6 the lock screen belongs to the *shell* package, so `install.sh` buil
 
 ## 📋 Requirements
 - **KDE Plasma 6** (tested on Ubuntu + Plasma 6.6.7 Wayland)
-- Fonts: `Ubuntu Sans` & `Hack` (standard on Ubuntu; falls back gracefully on other distros)
+- Fonts: Ubuntu Sans and JetBrains Mono. Konsole prefers the Nerd Font variant and falls back to Hack or Monospace.
 - The installer selects the bundled launcher and control center. Panel Colorizer is optional.
