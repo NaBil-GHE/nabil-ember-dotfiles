@@ -5,40 +5,40 @@ QtObject {
     id: tokens
 
     // Core Nabil Ember visual identity
-    readonly property color charcoal: "#151419"
+    readonly property color charcoal: "#0D0D11"
     readonly property color deepRed: "#8D080D"
-    readonly property color crimson: "#EF2929"
-    readonly property color orangeGlow: "#FF651C"
+    readonly property color crimson: "#FF3547"
+    readonly property color orangeGlow: "#FF713D"
 
     // Semantic surfaces & borders (lightweight Liquid Glass)
-    readonly property color surfaceGlass: "#A8151419"
-    readonly property color surfacePanel: "#CC151419"
-    readonly property color surfaceCard: "#B81C1A22"
+    readonly property color surfaceGlass: "#EA17171D"
+    readonly property color surfacePanel: "#CC22222B"
+    readonly property color surfaceCard: "#CC22222B"
     readonly property color surfaceTrack: "#25232C"
-    readonly property color surfaceHover: "#38EF2929"
-    readonly property color surfaceActive: "#48EF2929"
+    readonly property color surfaceHover: "#17FFFFFF"
+    readonly property color surfaceActive: "#38FF3547"
 
-    readonly property color borderSubtle: "#558D080D"
-    readonly property color borderRim: "#88EF2929"
-    readonly property color borderFocus: "#FF651C"
-    readonly property color specularTop: "#24FFFFFF"
+    readonly property color borderSubtle: "#1FFFFFFF"
+    readonly property color borderRim: "#33FFFFFF"
+    readonly property color borderFocus: "#FF713D"
+    readonly property color specularTop: "#12FFFFFF"
     readonly property color specularMid: "#08FFFFFF"
-    readonly property color specularEdge: "#22FFFFFF"
+    readonly property color specularEdge: "#0AFFFFFF"
 
     // Text hierarchy
     readonly property color textPrimary: "#FFFFFF"
-    readonly property color textSecondary: "#F0EBEE"
-    readonly property color textMuted: "#9C959E"
+    readonly property color textSecondary: "#F2F2F5"
+    readonly property color textMuted: "#92929F"
     readonly property color statusOk: "#52D199"
-    readonly property color statusWarn: "#FF651C"
-    readonly property color statusDanger: "#EF2929"
+    readonly property color statusWarn: "#FF713D"
+    readonly property color statusDanger: "#FF3547"
 
     // Typography
     readonly property string fontUi: "Ubuntu Sans"
-    readonly property string fontMono: "Hack"
+    readonly property string fontMono: "JetBrains Mono"
     readonly property int textXs: 10
-    readonly property int textSm: 11
-    readonly property int textMd: 12
+    readonly property int textSm: 12
+    readonly property int textMd: 13
     readonly property int textLg: 15
     readonly property int textXl: 22
 
