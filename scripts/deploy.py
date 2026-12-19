@@ -60,6 +60,10 @@ def configure_panel():
             text = re.sub(r"(?m)^AppletOrder=(.*)$",
                           lambda m: "AppletOrder=" + ";".join(
                               item for item in m[1].split(";") if item != applet), text)
+    clock = "[Containments][392][Applets][425]\nplugin=nabil.sweetneon.clock\n\n"
+    text = text.replace("[Containments][392][General]", clock + "[Containments][392][General]")
+    text = re.sub(r"(?m)^(ItemGeometries(?:Horizontal|-1920x1080)=)$",
+                  r"\g<1>Applet-425:40,60,300,144,0;", text)
     # Keep panel geometry independent of the original monitor resolution.
     widgets = {421: "org.kde.plasma.panelspacer", 422: "nabil.crimson.media",
                423: "org.kde.plasma.panelspacer", 424: "nabil.sweetneon.hud"}

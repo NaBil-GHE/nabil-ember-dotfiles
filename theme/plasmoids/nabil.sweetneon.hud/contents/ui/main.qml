@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.notificationmanager as Notifications
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
@@ -8,6 +9,7 @@ import "NabilEmber"
 
 PlasmoidItem {
     id: root
+    readonly property bool quiet: Notifications.Server.inhibited
 
     property string activeMode: "ember"
     readonly property int sensorRateLimit: EmberTokens.lowResource ? 5000 : 2500
@@ -19,49 +21,49 @@ PlasmoidItem {
     Sensors.Sensor {
         id: cpuSensor
         sensorId: "cpu/all/usage"
-        enabled: root.visible
+        enabled: !root.quiet && root.visible
         updateRateLimit: root.sensorRateLimit
     }
 
     Sensors.Sensor {
         id: ramPctSensor
         sensorId: "memory/physical/usedPercent"
-        enabled: root.visible
+        enabled: !root.quiet && root.visible
         updateRateLimit: root.sensorRateLimit
     }
 
     Sensors.Sensor {
         id: ramUsedSensor
         sensorId: "memory/physical/used"
-        enabled: root.expanded && root.visible
+        enabled: !root.quiet && root.expanded && root.visible
         updateRateLimit: root.sensorRateLimit
     }
 
     Sensors.Sensor {
         id: ramTotalSensor
         sensorId: "memory/physical/total"
-        enabled: root.expanded && root.visible
+        enabled: !root.quiet && root.expanded && root.visible
         updateRateLimit: 30000
     }
 
     Sensors.Sensor {
         id: tempSensor
         sensorId: "cpu/all/averageTemperature"
-        enabled: root.visible
+        enabled: !root.quiet && root.visible
         updateRateLimit: root.sensorRateLimit
     }
 
     Sensors.Sensor {
         id: netDownSensor
         sensorId: "network/all/download"
-        enabled: root.expanded && root.visible
+        enabled: !root.quiet && root.expanded && root.visible
         updateRateLimit: root.sensorRateLimit
     }
 
     Sensors.Sensor {
         id: netUpSensor
         sensorId: "network/all/upload"
-        enabled: root.expanded && root.visible
+        enabled: !root.quiet && root.expanded && root.visible
         updateRateLimit: root.sensorRateLimit
     }
 
@@ -73,13 +75,22 @@ PlasmoidItem {
         function run(cmd) { connectSource(cmd) }
     }
 
+    property var samples: []
+    Connections {
+        target: cpuSensor
+        function onValueChanged() {
+            if (!EmberTokens.lowResource)
+                root.samples = root.samples.slice(-23).concat([Number(cpuSensor.value) || 0])
+        }
+    }
     readonly property int cpuPct: Math.round(Number(cpuSensor.value) || 0)
     readonly property int ramPct: Math.round(Number(ramPctSensor.value) || 0)
     readonly property int cpuTemp: Math.round(Number(tempSensor.value) || 0)
 
     compactRepresentation: Item {
-        Layout.minimumWidth: pillRow.implicitWidth + 20
-        Layout.preferredWidth: pillRow.implicitWidth + 20
+        visible: !root.quiet
+        Layout.minimumWidth: root.quiet ? 0 : pillRow.implicitWidth + 20
+        Layout.preferredWidth: root.quiet ? 0 : pillRow.implicitWidth + 20
         Layout.fillHeight: true
 
         GlassPill {
@@ -155,9 +166,9 @@ PlasmoidItem {
         opacity: root.expanded ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: EmberTokens.lowResource ? 0 : 180 } }
         Layout.minimumWidth: 290
-        Layout.minimumHeight: 265
+        Layout.minimumHeight: 318
         Layout.preferredWidth: 295
-        Layout.preferredHeight: 270
+        Layout.preferredHeight: 334
         radius: EmberTokens.radiusMd
 
         ColumnLayout {
@@ -215,6 +226,25 @@ PlasmoidItem {
                 }
             }
 
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 26
+                spacing: 3
+                visible: !EmberTokens.lowResource
+                Repeater {
+                    model: 24
+                    Rectangle {
+                        required property int index
+                        readonly property real usage: root.samples[index - 24 + root.samples.length] || 0
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignBottom
+                        Layout.preferredHeight: Math.max(2, Math.min(26, usage * 0.26))
+                        radius: 2
+                        color: usage > 80 ? EmberTokens.statusDanger : EmberTokens.orangeGlow
+                        opacity: 0.25 + 0.75 * index / 23
+                    }
+                }
+            }
             // RAM
             ColumnLayout {
                 Layout.fillWidth: true

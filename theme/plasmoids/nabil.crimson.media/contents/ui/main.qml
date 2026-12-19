@@ -1,4 +1,5 @@
 import QtQuick
+import org.kde.notificationmanager as Notifications
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
@@ -7,6 +8,7 @@ import "NabilEmber"
 
 PlasmoidItem {
     id: root
+    readonly property bool quiet: Notifications.Server.inhibited
 
     // 100% event-driven native Plasma 6 MPRIS2 model (zero timers, zero qdbus6 polling)
     Mpris.Mpris2Model {
@@ -24,8 +26,9 @@ PlasmoidItem {
     preferredRepresentation: compactRepresentation
 
     compactRepresentation: Item {
-        Layout.minimumWidth: pillBg.width + 6
-        Layout.preferredWidth: pillBg.width + 6
+        visible: !root.quiet
+        Layout.minimumWidth: root.quiet ? 0 : pillBg.width + 6
+        Layout.preferredWidth: root.quiet ? 0 : pillBg.width + 6
         Layout.fillHeight: true
 
         GlassPill {
