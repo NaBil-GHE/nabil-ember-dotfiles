@@ -94,7 +94,7 @@ nabil-os restore NAME                  # Back up current files, then overlay a s
 
 ## Ember Glass
 
-Both panels are 48 px tall and fit their contents. The top panel auto-hides and the dock dodges windows. The resource monitor is available through Add Widgets.
+Both panels are 48 px tall and fit their contents. The top panel sits at the right edge and auto-hides and the dock dodges windows. The resource monitor is available through Add Widgets.
 Plasma controls the actual spacing and rounding. Do Not Disturb hides the custom
 clock, media pill and sensor readouts. Gaming selects reduced effects until
 turned off. These modes are manual.
