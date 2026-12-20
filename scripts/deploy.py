@@ -43,12 +43,14 @@ def remove(path):
 def configure_panel():
     layout = home / ".config/plasma-org.kde.plasma.desktop-appletsrc"
     text = layout.read_text()
-    for previous, bundled in (("AndromedaLauncher", "nabil.ember.launcher"),
+    roots = [home / ".local/share", Path("/usr/share"), Path("/usr/local/share")]
+    for previous, bundled in (("AndromedaLauncher", "org.kde.plasma.kickoff"),
                               ("KdeControlStation", "nabil.ember.controlcenter")):
+        if any((root / "plasma/plasmoids" / previous / "metadata.json").is_file() for root in roots):
+            continue
         text = text.replace(f"plugin={previous}\n", f"plugin={bundled}\n")
         text = text.replace(f'"name":"{previous}"', f'"name":"{bundled}"')
     colorizer = "plasma/plasmoids/luisbocanegra.panel.colorizer"
-    roots = [home / ".local/share", Path("/usr/share"), Path("/usr/local/share")]
     if not any((root / colorizer).is_dir() for root in roots):
         sections = re.split(r"(?m)(?=^\[Containments\]|^\[ScreenMapping\])", text)
         removed = {section.splitlines()[0] for section in sections

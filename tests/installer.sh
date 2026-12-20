@@ -35,14 +35,15 @@ if FAIL_THEME=1 ./install.sh --yes --with-vscode; then exit 1; fi
 grep -q 'systemctl --user start plasma-plasmashell.service' "$HOME/events"
 ./install.sh --yes --with-vscode
 grep -q 'keep' "$HOME/.config/Code/User/settings.json"
-grep -q 'plugin=nabil.ember.launcher' "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
+grep -Eq '^plugin=(AndromedaLauncher|org\.kde\.plasma\.kickoff)$' "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 cli="$HOME/.local/bin/nabil-os"
 layout="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
 if grep -Eq '^plugin=(nabil\.sweetneon\.hud|org\.kde\.plasma\.panelspacer)$' "$layout"; then exit 1; fi
 for value in thickness=48 panelLengthMode=1; do
   test "$(grep -Fxc "$value" "$HOME/.config/plasmashellrc")" = 2
 done
-for widget in sweetneon.clock crimson.media ember.controlcenter; do
+grep -Eq '^plugin=(KdeControlStation|nabil\.ember\.controlcenter)$' "$layout"
+for widget in sweetneon.clock crimson.media; do
   grep -Fqx "plugin=nabil.$widget" "$layout"
 done
 test -f "$HOME/.local/share/nabil-ember/settings/Settings.qml"

@@ -163,4 +163,4 @@ In Plasma 6 the lock screen belongs to the *shell* package, so `install.sh` buil
 ## 📋 Requirements
 - **KDE Plasma 6** (tested on Ubuntu + Plasma 6.6.7 Wayland)
 - Fonts: Ubuntu Sans and JetBrains Mono. Konsole prefers the Nerd Font variant and falls back to Hack or Monospace.
-- The installer selects the bundled launcher and control center. Panel Colorizer is optional.
+- The installer keeps AndromedaLauncher and KdeControlStation when installed. Plasma Kickoff provides session actions on systems without AndromedaLauncher. Panel Colorizer is optional.
