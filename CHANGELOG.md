@@ -2,6 +2,26 @@
 
 All notable changes to **Nabil Ember** are documented in this file.
 
+## [v2.2.0] - 2026-12-21
+
+### Added
+- **Ember Liquid Glass Design System v2 (`theme/qml/NabilEmber/`):**
+  - Extended `EmberTokens` with semantic surface levels (compact panel, popup/card, elevated interactive), glass opacity scale, hover/pressed/selected/disabled borders and surfaces, text hierarchy, status colors, semantic typography styles/weights/tracking, spacing, radii, component dimensions, and motion timings. Existing token names remain backward-compatible.
+  - Theme preview palettes for `ember`, `nordic`, `minimal`, and `ice` via optional `themeOverride`/`resourceMode` overrides; live Plasma behavior is unchanged when unset.
+  - New shared components: `GlassCard`, `GlassSectionHeader`, `GlassStatusIndicator`, `GlassToggle`, `GlassSlider`, `GlassIconButton`.
+  - Refined `GlassSurface`, `GlassPill`, `GlassButton`, `EmberCompactButton`, `GlassProgressBar`, and `GlassDivider` with consistent hover/pressed/focus/disabled states, keyboard activation, accessible names/roles, and low-resource motion gating.
+- **Standalone Component Gallery (`theme/gallery/Gallery.qml`):** covers palette, typography, all surface levels, controls, sliders/progress/status, focus/disabled states, all four theme variants, and balanced/low-resource modes without requiring a live Plasma session. Deployed to `~/.local/share/nabil-ember/gallery/` and bundled with the shared QML module.
+
+### Changed
+- **Plasmoids & Ember Settings:** incrementally applied the shared tokens and components without layout redesigns or behavior regressions:
+  - HUD uses `GlassSectionHeader`, `GlassStatusIndicator`, `GlassCard`, and semantic typography.
+  - Clock uses semantic display typography and tracking.
+  - Media uses `GlassSectionHeader`, `GlassCard` artwork framing, `GlassStatusIndicator`, and `GlassIconButton` transport controls.
+  - Control Center uses `GlassSectionHeader`, `GlassStatusIndicator`, `GlassToggle` for Wi-Fi/Bluetooth, `GlassSlider` for audio/brightness, `GlassIconButton` transport, and accessible battery progress.
+  - Launcher uses `GlassSectionHeader` and tokenized search/row geometry and typography.
+  - Ember Settings imports the shared module, follows the active theme/resource mode, uses `GlassSectionHeader` and `GlassToggle`, and removes hardcoded palette/typography values.
+- **Docs & Tests:** documented the v2 tokens/components/gallery in `docs/DESIGN_SYSTEM.md` and `README.md`; `tests/installer.sh` now verifies the deployed shared module contents, Settings/gallery imports, and gallery deployment.
+
 ## [v2.1.0] - 2026-12-21
 
 ### Fixed

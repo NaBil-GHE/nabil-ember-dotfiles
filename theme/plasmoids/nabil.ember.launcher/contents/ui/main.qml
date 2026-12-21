@@ -109,39 +109,26 @@ PlasmoidItem {
             anchors.margins: EmberTokens.spaceMd + 2
             spacing: EmberTokens.spaceSm + 2
 
-            // Header
-            RowLayout {
+            GlassSectionHeader {
                 Layout.fillWidth: true
-                Text {
-                    text: "Applications"
-                    color: EmberTokens.textPrimary
-                    font.family: EmberTokens.fontUi
-                    font.pixelSize: 19
-                    font.bold: true
-                    font.letterSpacing: -0.4
-                }
-                Item { Layout.fillWidth: true }
-                Text {
-                    text: root.searching ? "KRunner" : "Recent Apps"
-                    color: EmberTokens.textMuted
-                    font.family: EmberTokens.fontMono
-                    font.pixelSize: EmberTokens.textXs
-                }
+                text: "Applications"
+                caption: root.searching ? "KRunner" : "Recent Apps"
             }
 
             // Search Input
             QQC2.TextField {
                 id: searchField
                 Layout.fillWidth: true
-                implicitHeight: 46
-                leftPadding: 14
-                rightPadding: 14
+                implicitHeight: EmberTokens.controlHeightLarge
+                leftPadding: EmberTokens.popupPadding
+                rightPadding: EmberTokens.popupPadding
                 text: ""
                 color: EmberTokens.textPrimary
                 placeholderTextColor: EmberTokens.textMuted
                 placeholderText: "Search apps, commands, math..."
                 font.family: EmberTokens.fontUi
-                font.pixelSize: EmberTokens.textMd + 1
+                font.pixelSize: EmberTokens.typeTitle
+                Accessible.name: "Search applications and commands"
                 focus: true
 
                 Component.onCompleted: forceActiveFocus()
@@ -156,7 +143,7 @@ PlasmoidItem {
                     radius: EmberTokens.radiusMd
                     color: EmberTokens.surfaceCard
                     border.color: searchField.activeFocus ? EmberTokens.borderFocus : EmberTokens.borderRim
-                    border.width: searchField.activeFocus ? 1.5 : 1
+                    border.width: searchField.activeFocus ? EmberTokens.focusRingWidth : EmberTokens.borderWidth
                 }
 
                 onTextChanged: {
@@ -210,7 +197,7 @@ PlasmoidItem {
                     required property var model
 
                     width: resultsList.width
-                    height: 46
+                    height: EmberTokens.controlHeightLarge
                     radius: EmberTokens.radiusSm
                     color: ListView.isCurrentItem
                         ? EmberTokens.surfaceActive
@@ -220,9 +207,9 @@ PlasmoidItem {
 
                     RowLayout {
                         anchors.fill: parent
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 10
-                        spacing: 10
+                        anchors.leftMargin: EmberTokens.spaceMd
+                        anchors.rightMargin: EmberTokens.spaceMd
+                        spacing: EmberTokens.spaceSm + 2
 
                         Kirigami.Icon {
                             Layout.preferredWidth: 22
@@ -236,8 +223,8 @@ PlasmoidItem {
                             elide: Text.ElideRight
                             color: EmberTokens.textPrimary
                             font.family: EmberTokens.fontUi
-                            font.pixelSize: EmberTokens.textMd
-                            font.bold: rowItem.ListView.isCurrentItem
+                            font.pixelSize: EmberTokens.typeBody
+                            font.weight: rowItem.ListView.isCurrentItem ? EmberTokens.weightDemiBold : EmberTokens.weightRegular
                         }
                     }
 
@@ -264,7 +251,7 @@ PlasmoidItem {
                     text: root.searching ? "No matches" : "No recent apps"
                     color: EmberTokens.textMuted
                     font.family: EmberTokens.fontUi
-                    font.pixelSize: EmberTokens.textMd
+                    font.pixelSize: EmberTokens.typeBody
                 }
             }
         }

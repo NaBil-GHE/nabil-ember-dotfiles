@@ -1,8 +1,14 @@
 module NabilEmber
 singleton EmberTokens 1.0 EmberTokens.qml
 GlassSurface 1.0 GlassSurface.qml
+GlassCard 1.0 GlassCard.qml
 GlassPill 1.0 GlassPill.qml
 GlassButton 1.0 GlassButton.qml
+GlassIconButton 1.0 GlassIconButton.qml
+GlassToggle 1.0 GlassToggle.qml
+GlassSlider 1.0 GlassSlider.qml
 EmberCompactButton 1.0 EmberCompactButton.qml
 GlassProgressBar 1.0 GlassProgressBar.qml
+GlassSectionHeader 1.0 GlassSectionHeader.qml
+GlassStatusIndicator 1.0 GlassStatusIndicator.qml
 GlassDivider 1.0 GlassDivider.qml

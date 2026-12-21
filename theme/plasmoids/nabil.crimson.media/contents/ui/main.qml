@@ -72,9 +72,10 @@ PlasmoidItem {
                 visible: root.hasMedia
                 spacing: 7
 
-                Rectangle {
-                    width: 7; height: 7; radius: 4
-                    color: root.isPlaying ? EmberTokens.orangeGlow : EmberTokens.deepRed
+                GlassStatusIndicator {
+                    status: root.isPlaying ? "highlight" : "deep"
+                    showDot: true
+                    dotSize: EmberTokens.statusDotSize
                 }
 
                 EmberCompactButton {
@@ -129,13 +130,13 @@ PlasmoidItem {
             anchors.margins: EmberTokens.spaceMd + 2
             spacing: EmberTokens.spaceSm + 2
 
-            Text {
-                text: "NABIL EMBER MEDIA"
-                color: EmberTokens.crimson
-                font.family: EmberTokens.fontUi
-                font.pixelSize: EmberTokens.textSm
-                font.bold: true
-                font.letterSpacing: 1.4
+            GlassSectionHeader {
+                Layout.fillWidth: true
+                text: "Nabil Ember Media"
+                uppercase: true
+                accent: true
+                titleSize: EmberTokens.textSm
+                tracking: EmberTokens.trackingWide
             }
 
             RowLayout {
@@ -143,13 +144,13 @@ PlasmoidItem {
                 spacing: EmberTokens.spaceSm + 2
 
                 // Cached, lazy-loaded artwork (loaded only when expanded)
-                Rectangle {
+                GlassCard {
                     visible: root.expanded && root.artUrl !== ""
                     width: 46; height: 46
                     radius: EmberTokens.radiusSm
-                    color: EmberTokens.surfaceCard
-                    border.color: EmberTokens.borderSubtle
-                    clip: true
+                    level: 3
+                    showSpecular: false
+                    rimColor: EmberTokens.borderSubtle
 
                     Image {
                         anchors.fill: parent
@@ -171,8 +172,8 @@ PlasmoidItem {
                         elide: Text.ElideRight
                         color: EmberTokens.textPrimary
                         font.family: EmberTokens.fontUi
-                        font.pixelSize: 14
-                        font.bold: true
+                        font.pixelSize: EmberTokens.typeTitle
+                        font.weight: EmberTokens.weightDemiBold
                     }
                     Text {
                         Layout.fillWidth: true
@@ -181,6 +182,7 @@ PlasmoidItem {
                         color: EmberTokens.textMuted
                         font.family: EmberTokens.fontUi
                         font.pixelSize: EmberTokens.textSm
+                        font.weight: EmberTokens.weightRegular
                     }
                 }
             }
@@ -189,26 +191,26 @@ PlasmoidItem {
                 Layout.alignment: Qt.AlignHCenter
                 spacing: EmberTokens.spaceSm + 2
 
-                GlassButton {
-                    text: "⏮"
-                    compact: true
+                GlassIconButton {
+                    icon: "⏮"
+                    accessibleName: "Previous"
                     enabled: root.canControl
-                    Accessible.name: "Previous"
+                    iconSize: EmberTokens.textSm
                     onClicked: if (root.canControl) root.player.Previous()
                 }
-                GlassButton {
-                    text: root.isPlaying ? "❚❚" : "▶"
+                GlassIconButton {
+                    icon: root.isPlaying ? "❚❚" : "▶"
                     active: root.isPlaying
-                    compact: true
+                    accessibleName: root.isPlaying ? "Pause" : "Play"
                     enabled: root.canControl
-                    Accessible.name: root.isPlaying ? "Pause" : "Play"
+                    iconSize: EmberTokens.textSm
                     onClicked: if (root.canControl) root.player.PlayPause()
                 }
-                GlassButton {
-                    text: "⏭"
-                    compact: true
+                GlassIconButton {
+                    icon: "⏭"
+                    accessibleName: "Next"
                     enabled: root.canControl
-                    Accessible.name: "Next"
+                    iconSize: EmberTokens.textSm
                     onClicked: if (root.canControl) root.player.Next()
                 }
             }

@@ -1,7 +1,6 @@
 import QtQuick
 import org.kde.plasma.private.mpris as Mpris
 import QtQuick.Layouts
-import QtQuick.Controls as QQC2
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.networkmanagement as PlasmaNM
@@ -247,22 +246,15 @@ PlasmoidItem {
             // Header
             RowLayout {
                 Layout.fillWidth: true
-                Text {
+                GlassSectionHeader {
+                    Layout.fillWidth: true
                     text: "Control Center"
-                    color: EmberTokens.textPrimary
-                    font.family: EmberTokens.fontUi
-                    font.pixelSize: 19
-                    font.bold: true
-                    font.letterSpacing: -0.4
                 }
-                Item { Layout.fillWidth: true }
-                Text {
+                GlassStatusIndicator {
                     visible: root.batteryPercent >= 0
+                    status: root.batteryStatus === "Charging" ? "ok" : (root.batteryPercent <= 20 ? "danger" : "highlight")
                     text: (root.batteryStatus === "Charging" ? "⚡ " : "") + root.batteryPercent + "%"
-                    color: root.batteryStatus === "Charging" ? EmberTokens.statusOk : (root.batteryPercent <= 20 ? EmberTokens.statusDanger : EmberTokens.orangeGlow)
-                    font.family: EmberTokens.fontMono
-                    font.pixelSize: EmberTokens.textSm
-                    font.bold: true
+                    accessibleName: "Battery " + root.batteryPercent + "%"
                 }
             }
 
@@ -271,18 +263,18 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 spacing: EmberTokens.spaceSm
 
-                GlassButton {
+                GlassToggle {
                     Layout.fillWidth: true
-                    text: nmEnabled.wirelessEnabled ? "Wi-Fi: ON" : "Wi-Fi: OFF"
-                    active: nmEnabled.wirelessEnabled
-                    onClicked: nmHandler.enableWireless(!nmEnabled.wirelessEnabled)
+                    text: "Wi-Fi"
+                    checked: nmEnabled.wirelessEnabled
+                    onToggled: (value) => nmHandler.enableWireless(value)
                 }
 
-                GlassButton {
+                GlassToggle {
                     Layout.fillWidth: true
-                    text: !BluezQt.Manager.bluetoothBlocked ? "Bluetooth: ON" : "Bluetooth: OFF"
-                    active: !BluezQt.Manager.bluetoothBlocked
-                    onClicked: BluezQt.Manager.bluetoothBlocked = !BluezQt.Manager.bluetoothBlocked
+                    text: "Bluetooth"
+                    checked: !BluezQt.Manager.bluetoothBlocked
+                    onToggled: (value) => BluezQt.Manager.bluetoothBlocked = !value
                 }
             }
 
@@ -298,7 +290,8 @@ PlasmoidItem {
                         text: root.audioAvailable && root.volumeMuted ? "Audio (Muted)" : "Audio"
                         color: root.audioAvailable ? EmberTokens.textSecondary : EmberTokens.textMuted
                         font.family: EmberTokens.fontUi
-                        font.pixelSize: EmberTokens.textMd
+                        font.pixelSize: EmberTokens.typeBody
+                        font.weight: EmberTokens.weightMedium
                     }
                     Item { Layout.fillWidth: true }
                     GlassButton {
@@ -321,11 +314,11 @@ PlasmoidItem {
                             : (root.audioState === "unavailable" ? (root.audioError || "Unavailable") : root.volumePercent + "%")
                         color: root.audioAvailable ? EmberTokens.orangeGlow : EmberTokens.textMuted
                         font.family: EmberTokens.fontMono
-                        font.pixelSize: EmberTokens.textSm
-                        font.bold: true
+                        font.pixelSize: EmberTokens.typeMetricCompact
+                        font.weight: EmberTokens.weightDemiBold
                     }
                 }
-                QQC2.Slider {
+                GlassSlider {
                     id: volumeSlider
                     Layout.fillWidth: true
                     enabled: root.audioAvailable
@@ -359,7 +352,8 @@ PlasmoidItem {
                         text: "Brightness"
                         color: root.brightnessAvailable ? EmberTokens.textSecondary : EmberTokens.textMuted
                         font.family: EmberTokens.fontUi
-                        font.pixelSize: EmberTokens.textMd
+                        font.pixelSize: EmberTokens.typeBody
+                        font.weight: EmberTokens.weightMedium
                     }
                     Item { Layout.fillWidth: true }
                     Text {
@@ -368,11 +362,11 @@ PlasmoidItem {
                             : (root.brightnessAvailable ? (root.brightnessPercent + "%") : (root.brightnessError || "Unavailable"))
                         color: root.brightnessAvailable ? EmberTokens.crimson : EmberTokens.textMuted
                         font.family: EmberTokens.fontMono
-                        font.pixelSize: EmberTokens.textSm
-                        font.bold: true
+                        font.pixelSize: EmberTokens.typeMetricCompact
+                        font.weight: EmberTokens.weightDemiBold
                     }
                 }
-                QQC2.Slider {
+                GlassSlider {
                     id: brightnessSlider
                     Layout.fillWidth: true
                     enabled: root.brightnessAvailable
@@ -401,6 +395,7 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 visible: root.batteryPercent >= 0
                 value: root.batteryPercent
+                accessibleName: "Battery level"
                 accentStart: EmberTokens.deepRed
                 accentEnd: root.batteryStatus === "Charging" ? EmberTokens.statusOk : EmberTokens.orangeGlow
             }
@@ -416,17 +411,32 @@ PlasmoidItem {
                     textFormat: Text.PlainText
                     text: root.player ? root.player.track || root.player.identity || "Media" : ""
                     color: EmberTokens.textPrimary
-                    font.pixelSize: EmberTokens.textMd
+                    font.family: EmberTokens.fontUi
+                    font.pixelSize: EmberTokens.typeBody
                 }
-                GlassButton { compact: true; text: "‹"; Accessible.name: "Previous"; enabled: !!root.player; onClicked: root.player.Previous() }
-                GlassButton {
-                    compact: true
-                    Accessible.name: root.player && root.player.playbackStatus === Mpris.PlaybackStatus.Playing ? "Pause" : "Play"
+                GlassIconButton {
+                    icon: "‹"
+                    accessibleName: "Previous"
                     enabled: !!root.player
-                    text: root.player && root.player.playbackStatus === Mpris.PlaybackStatus.Playing ? "Pause" : "Play"
+                    buttonSize: EmberTokens.controlHeightCompact
+                    onClicked: root.player.Previous()
+                }
+                GlassIconButton {
+                    icon: root.player && root.player.playbackStatus === Mpris.PlaybackStatus.Playing ? "❚❚" : "▶"
+                    accessibleName: root.player && root.player.playbackStatus === Mpris.PlaybackStatus.Playing ? "Pause" : "Play"
+                    active: root.player && root.player.playbackStatus === Mpris.PlaybackStatus.Playing
+                    enabled: !!root.player
+                    buttonSize: EmberTokens.controlHeightCompact
+                    iconSize: EmberTokens.textSm
                     onClicked: root.player.PlayPause()
                 }
-                GlassButton { compact: true; text: "›"; Accessible.name: "Next"; enabled: !!root.player; onClicked: root.player.Next() }
+                GlassIconButton {
+                    icon: "›"
+                    accessibleName: "Next"
+                    enabled: !!root.player
+                    buttonSize: EmberTokens.controlHeightCompact
+                    onClicked: root.player.Next()
+                }
             }
             RowLayout {
                 Layout.fillWidth: true

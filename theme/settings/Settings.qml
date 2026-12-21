@@ -1,7 +1,9 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.plasma.plasma5support as Support
+import "../qml/NabilEmber"
 
 ApplicationWindow {
     id: app
@@ -11,8 +13,8 @@ ApplicationWindow {
     minimumHeight: 600
     visible: true
     title: "Ember Settings"
-    color: "#0D0D11"
-    font.family: "Ubuntu Sans"
+    color: EmberTokens.charcoal
+    font.family: EmberTokens.fontUi
     property string theme: ""
     property string wallpaper: ""
     property string performance: ""
@@ -21,7 +23,7 @@ ApplicationWindow {
     property bool automatic: false
     property bool busy: false
     property string message: ""
-    property color accent: "#FF3547"
+    property color accent: EmberTokens.accent
     readonly property string cli: '"$HOME/.local/bin/nabil-os" '
 
     function apply(command) {
@@ -47,6 +49,9 @@ ApplicationWindow {
                 app.gaming = state[3] === "on"
                 app.automatic = state[4] === "on"
                 app.wallpaper = state[5] || ""
+                EmberTokens.themeOverride = app.theme || "ember"
+                EmberTokens.resourceMode = app.performance === "low" ? "low" : ""
+                app.accent = EmberTokens.themePalette(app.theme).accent
             } else {
                 Qt.callLater(() => app.apply("ui-state"))
             }
@@ -57,20 +62,27 @@ ApplicationWindow {
         property color swatch: "transparent"
         property bool selected: false
         Layout.fillWidth: true
-        implicitHeight: 44
+        implicitHeight: EmberTokens.controlHeightLarge
         hoverEnabled: true
         background: Rectangle {
-            radius: 12
-            color: button.down ? "#393942" : button.hovered ? "#292933" : "#1B1B23"
-            border.width: button.visualFocus ? 2 : 1
-            border.color: button.visualFocus ? "#F2F2F5" : button.selected ? app.accent : "#30303A"
-            Behavior on color { ColorAnimation { duration: app.performance === "low" ? 0 : 120 } }
+            radius: EmberTokens.radiusMd
+            color: button.down
+                ? EmberTokens.surfacePressed
+                : (button.hovered ? EmberTokens.surfaceHover : EmberTokens.surfaceCard)
+            border.width: button.visualFocus ? EmberTokens.focusRingWidth : EmberTokens.borderWidth
+            border.color: button.visualFocus
+                ? EmberTokens.borderFocus
+                : (button.selected ? app.accent : EmberTokens.borderRim)
+            Behavior on color {
+                enabled: EmberTokens.animFast > 0 && button.visible
+                ColorAnimation { duration: EmberTokens.animFast }
+            }
         }
         contentItem: Item {
-            implicitHeight: 44
+            implicitHeight: EmberTokens.controlHeightLarge
             Row {
                 anchors.centerIn: parent
-                spacing: 9
+                spacing: EmberTokens.spaceSm
                 Rectangle {
                     id: dot
                     width: 14; height: 14; radius: 7
@@ -82,34 +94,38 @@ ApplicationWindow {
                     id: caption
                     anchors.verticalCenter: parent.verticalCenter
                     text: button.text
-                    color: "#F2F2F5"
-                    font.pixelSize: 14
-                    font.weight: button.selected ? Font.DemiBold : Font.Normal
+                    color: button.enabled ? EmberTokens.textPrimary : EmberTokens.textDisabled
+                    font.family: EmberTokens.fontUi
+                    font.pixelSize: EmberTokens.typeTitle
+                    font.weight: button.selected ? EmberTokens.weightDemiBold : EmberTokens.weightRegular
                 }
             }
         }
     }
-    component Heading: Text {
-        color: "#F2F2F5"
-        font.pixelSize: 17
-        font.weight: Font.DemiBold
-        Layout.topMargin: 6
-    }
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 28
-        spacing: 12
+        anchors.margins: EmberTokens.spaceXl + EmberTokens.spaceXs
+        spacing: EmberTokens.spaceMd
         enabled: !app.busy
         RowLayout {
-            Heading { text: "Ember Settings"; font.pixelSize: 26; Layout.fillWidth: true }
-            Text { text: app.busy ? "Applying…" : "Plasma 6"; color: "#ACAEBF"; font.pixelSize: 13 }
+            GlassSectionHeader {
+                Layout.fillWidth: true
+                text: "Ember Settings"
+                titleSize: EmberTokens.typeDisplay
+            }
+            Text {
+                text: app.busy ? "Applying…" : "Plasma 6"
+                color: EmberTokens.textMuted
+                font.family: EmberTokens.fontUi
+                font.pixelSize: EmberTokens.typeBody
+            }
         }
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: 100
             clip: true
-            Rectangle { anchors.fill: parent; color: "#221820" }
+            Rectangle { anchors.fill: parent; color: EmberTokens.surfaceCard }
             Image {
                 source: app.wallpaper
                 anchors.fill: parent
@@ -126,12 +142,15 @@ ApplicationWindow {
                 }
             }
             Column {
-                anchors.left: parent.left; anchors.leftMargin: 22
+                anchors.left: parent.left; anchors.leftMargin: EmberTokens.spaceXl
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 4
+                spacing: EmberTokens.spaceXs
                 Text {
                     id: clock
-                    color: "white"; font.pixelSize: 42; font.weight: Font.Light
+                    color: EmberTokens.textPrimary
+                    font.family: EmberTokens.fontUi
+                    font.pixelSize: EmberTokens.text2xl + 14
+                    font.weight: EmberTokens.weightLight
                     text: Qt.formatTime(new Date(), "hh:mm")
                     Timer {
                         id: clockTimer
@@ -146,20 +165,22 @@ ApplicationWindow {
                     }
                 }
                 Text {
-                    color: "#F2F2F5"; font.pixelSize: 13
+                    color: EmberTokens.textSecondary
+                    font.family: EmberTokens.fontUi
+                    font.pixelSize: EmberTokens.typeBody
                     text: Qt.formatDate(new Date(), "dddd, d MMMM")
                 }
             }
             ActionButton {
-                anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 16
+                anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: EmberTokens.spaceLg
                 width: 152
                 text: "Next wallpaper  ›"
                 onClicked: app.apply("wallpaper next")
             }
         }
-        Heading { text: "Appearance" }
+        GlassSectionHeader { Layout.fillWidth: true; text: "Appearance" }
         RowLayout {
-            spacing: 10
+            spacing: EmberTokens.spaceSm + 2
             Repeater {
                 model: ["Ember", "Ice", "Nordic", "Minimal"]
                 ActionButton {
@@ -172,18 +193,15 @@ ApplicationWindow {
                 }
             }
         }
-        RowLayout {
-            Text { text: "Match accent to wallpaper"; color: "#CCCCDA"; font.pixelSize: 14; Layout.fillWidth: true }
-            ActionButton {
-                Layout.maximumWidth: 110
-                text: app.automatic ? "On" : "Off"
-                selected: app.automatic
-                onClicked: app.apply(app.automatic ? "accent off" : "accent auto")
-            }
+        GlassToggle {
+            Layout.fillWidth: true
+            text: "Match accent to wallpaper"
+            checked: app.automatic
+            onToggled: (value) => app.apply(value ? "accent auto" : "accent off")
         }
-        Heading { text: "Session" }
+        GlassSectionHeader { Layout.fillWidth: true; text: "Session" }
         RowLayout {
-            spacing: 10
+            spacing: EmberTokens.spaceSm + 2
             ActionButton {
                 text: "Focus"
                 selected: app.focusMode
@@ -206,12 +224,13 @@ ApplicationWindow {
             Layout.fillWidth: true
             text: app.message || (app.focusMode ? "Notifications paused" : "Notifications unchanged") +
                   "   ·   " + (app.performance === "low" ? "Reduced effects" : "Balanced effects")
-            color: app.message ? "#FF8791" : "#ACAEBF"
+            color: app.message ? EmberTokens.textDanger : EmberTokens.textMuted
             textFormat: Text.PlainText
             wrapMode: Text.Wrap
             maximumLineCount: 2
             elide: Text.ElideRight
-            font.pixelSize: 13
+            font.family: EmberTokens.fontUi
+            font.pixelSize: EmberTokens.typeBody
         }
     }
 }

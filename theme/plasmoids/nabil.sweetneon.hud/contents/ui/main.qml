@@ -120,36 +120,18 @@ PlasmoidItem {
                 anchors.centerIn: parent
                 spacing: EmberTokens.spaceSm
 
-                RowLayout {
-                    spacing: EmberTokens.spaceXs
-                    Rectangle {
-                        width: 7; height: 7; radius: 4
-                        color: root.cpuPct > 80 ? EmberTokens.statusDanger : EmberTokens.orangeGlow
-                    }
-                    Text {
-                        text: root.cpuReady ? root.cpuPct + "%" : "—"
-                        color: EmberTokens.textSecondary
-                        font.family: EmberTokens.fontMono
-                        font.pixelSize: EmberTokens.textSm
-                        font.bold: true
-                    }
+                GlassStatusIndicator {
+                    status: root.cpuPct > 80 ? "danger" : "highlight"
+                    text: root.cpuReady ? root.cpuPct + "%" : "—"
+                    accessibleName: "CPU " + text
                 }
 
                 Rectangle { width: 1; height: 12; color: EmberTokens.borderSubtle }
 
-                RowLayout {
-                    spacing: EmberTokens.spaceXs
-                    Rectangle {
-                        width: 7; height: 7; radius: 4
-                        color: EmberTokens.crimson
-                    }
-                    Text {
-                        text: root.ramReady ? root.ramPct + "%" : "—"
-                        color: EmberTokens.textSecondary
-                        font.family: EmberTokens.fontMono
-                        font.pixelSize: EmberTokens.textSm
-                        font.bold: true
-                    }
+                GlassStatusIndicator {
+                    status: "accent"
+                    text: root.ramReady ? root.ramPct + "%" : "—"
+                    accessibleName: "RAM " + text
                 }
 
                 Rectangle {
@@ -157,13 +139,11 @@ PlasmoidItem {
                     width: 1; height: 12; color: EmberTokens.borderSubtle
                 }
 
-                Text {
+                GlassStatusIndicator {
                     visible: root.tempReady
+                    status: root.cpuTemp >= 75 ? "danger" : "highlight"
                     text: root.cpuTemp + "°C"
-                    color: root.cpuTemp >= 75 ? EmberTokens.statusDanger : EmberTokens.orangeGlow
-                    font.family: EmberTokens.fontMono
-                    font.pixelSize: EmberTokens.textSm
-                    font.bold: true
+                    accessibleName: "CPU temperature " + text
                 }
             }
         }
@@ -193,15 +173,11 @@ PlasmoidItem {
 
             RowLayout {
                 Layout.fillWidth: true
-                Text {
+                GlassSectionHeader {
+                    Layout.fillWidth: true
                     text: "System activity"
-                    color: EmberTokens.textPrimary
-                    font.family: EmberTokens.fontUi
-                    font.pixelSize: 19
-                    font.bold: true
-                    font.letterSpacing: 1.2
+                    tracking: 1.2
                 }
-                Item { Layout.fillWidth: true }
                 Rectangle {
                     visible: root.tempReady
                     width: tempBadgeText.implicitWidth + 12
@@ -228,9 +204,9 @@ PlasmoidItem {
                 spacing: EmberTokens.spaceXs
                 RowLayout {
                     Layout.fillWidth: true
-                    Text { text: "CPU"; color: EmberTokens.textSecondary; font.family: EmberTokens.fontUi; font.pixelSize: EmberTokens.textMd }
+                    Text { text: "CPU"; color: EmberTokens.textSecondary; font.family: EmberTokens.fontUi; font.pixelSize: EmberTokens.typeBody; font.weight: EmberTokens.weightMedium }
                     Item { Layout.fillWidth: true }
-                    Text { text: root.cpuReady ? root.cpuPct + "%" : "—"; color: EmberTokens.orangeGlow; font.family: EmberTokens.fontMono; font.pixelSize: EmberTokens.textMd; font.bold: true }
+                    Text { text: root.cpuReady ? root.cpuPct + "%" : "—"; color: EmberTokens.orangeGlow; font.family: EmberTokens.fontMono; font.pixelSize: EmberTokens.typeMetric; font.weight: EmberTokens.weightDemiBold }
                 }
                 GlassProgressBar {
                     Layout.fillWidth: true
@@ -266,7 +242,7 @@ PlasmoidItem {
                 spacing: EmberTokens.spaceXs
                 RowLayout {
                     Layout.fillWidth: true
-                    Text { text: "RAM"; color: EmberTokens.textSecondary; font.family: EmberTokens.fontUi; font.pixelSize: EmberTokens.textMd }
+                    Text { text: "RAM"; color: EmberTokens.textSecondary; font.family: EmberTokens.fontUi; font.pixelSize: EmberTokens.typeBody; font.weight: EmberTokens.weightMedium }
                     Item { Layout.fillWidth: true }
                     Text {
                         text: root.ramReady
@@ -276,8 +252,8 @@ PlasmoidItem {
                             : "—"
                         color: EmberTokens.crimson
                         font.family: EmberTokens.fontMono
-                        font.pixelSize: EmberTokens.textSm
-                        font.bold: true
+                        font.pixelSize: EmberTokens.typeMetricCompact
+                        font.weight: EmberTokens.weightDemiBold
                     }
                 }
                 GlassProgressBar {
@@ -289,33 +265,33 @@ PlasmoidItem {
             }
 
             // Network (active only when popup is expanded)
-            Rectangle {
+            GlassCard {
                 Layout.fillWidth: true
                 height: 40
                 radius: EmberTokens.radiusSm
-                color: EmberTokens.surfaceCard
-                border.color: EmberTokens.borderSubtle
-                border.width: 1
+                level: 3
+                showSpecular: false
+                rimColor: EmberTokens.borderSubtle
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    Text { text: "NET"; color: EmberTokens.textMuted; font.family: EmberTokens.fontMono; font.pixelSize: EmberTokens.textXs }
+                    anchors.leftMargin: EmberTokens.spaceMd
+                    anchors.rightMargin: EmberTokens.spaceMd
+                    Text { text: "NET"; color: EmberTokens.textMuted; font.family: EmberTokens.fontMono; font.pixelSize: EmberTokens.typeCaption }
                     Item { Layout.fillWidth: true }
                     Text {
                         text: "↓ " + (netDownSensor.status === Sensors.Sensor.Ready ? (netDownSensor.formattedValue || "0 B/s") : "—")
                         color: EmberTokens.orangeGlow
                         font.family: EmberTokens.fontMono
-                        font.pixelSize: EmberTokens.textSm
-                        font.bold: true
+                        font.pixelSize: EmberTokens.typeMetricCompact
+                        font.weight: EmberTokens.weightDemiBold
                     }
                     Text {
                         text: "↑ " + (netUpSensor.status === Sensors.Sensor.Ready ? (netUpSensor.formattedValue || "0 B/s") : "—")
                         color: EmberTokens.crimson
                         font.family: EmberTokens.fontMono
-                        font.pixelSize: EmberTokens.textSm
-                        font.bold: true
+                        font.pixelSize: EmberTokens.typeMetricCompact
+                        font.weight: EmberTokens.weightDemiBold
                     }
                 }
             }

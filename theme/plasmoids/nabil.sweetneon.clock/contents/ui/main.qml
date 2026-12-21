@@ -29,13 +29,14 @@ PlasmoidItem {
         Column {
             anchors.centerIn: parent
             visible: !root.quiet
-            spacing: 2
+            spacing: EmberTokens.spaceXs
             Text {
                 text: Qt.formatTime(root.now, "hh:mm")
                 color: EmberTokens.textPrimary
                 font.family: EmberTokens.fontUi
-                font.pixelSize: Math.min(84, parent.parent.width * 0.28)
-                font.weight: Font.Light
+                font.pixelSize: Math.min(EmberTokens.text2xl * 3, parent.parent.width * 0.28)
+                font.weight: EmberTokens.weightLight
+                font.letterSpacing: EmberTokens.trackingTight
                 style: Text.Raised
                 styleColor: "#990D0D11"
             }
@@ -43,7 +44,8 @@ PlasmoidItem {
                 text: Qt.formatDate(root.now, "dddd, d MMMM")
                 color: EmberTokens.textPrimary
                 font.family: EmberTokens.fontUi
-                font.pixelSize: 16
+                font.pixelSize: EmberTokens.textLg
+                font.weight: EmberTokens.weightRegular
                 style: Text.Raised
                 styleColor: "#990D0D11"
             }

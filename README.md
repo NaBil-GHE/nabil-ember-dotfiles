@@ -4,7 +4,7 @@
 ![KDE Plasma 6](https://img.shields.io/badge/KDE_Plasma-6.6-EF2929?style=flat-square&logo=kde&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-Wayland-FF651C?style=flat-square&logo=ubuntu&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-8D080D?style=flat-square)
-![Release](https://img.shields.io/badge/Release-v2.1.0-151419?style=flat-square)
+![Release](https://img.shields.io/badge/Release-v2.2.0-151419?style=flat-square)
 
 A lightweight, dark-ember **KDE Plasma 6** rice for Ubuntu/Linux with unified **Ember Glass** theming, custom QML widgets, animated splash screen, performance optimizations, and a personal CLI (`nabil-os`).
 
@@ -57,7 +57,8 @@ Want your previous KDE desktop back? One command:
 - **Performance & Low RAM/CPU:**
   - Snappy animations (`AnimationDurationFactor=0.75`), light Blur, 4 persistent Virtual Desktops, Thumbnail Grid `Alt+Tab`, Top-Left Overview Hot Corner.
   - Lean `KRunner` & `Klipper` cache, Baloo indexing disabled, unused Evolution/Discover/Geoclue autostarts disabled, and optional `zstd` ZRAM script (`enable-zram.sh`).
-- **5 Custom Lightweight Plasma 6 QML Plasmoids** (built on shared `theme/qml/NabilEmber/` Liquid Glass tokens, zero background shell polling):
+- **Ember Liquid Glass Design System v2** (`theme/qml/NabilEmber/`): semantic surfaces, typography, spacing, status and motion tokens across four theme variants, plus shared accessible components (`GlassSurface`, `GlassCard`, `GlassPill`, `GlassButton`, `GlassIconButton`, `GlassToggle`, `GlassSlider`, `GlassProgressBar`, `GlassSectionHeader`, `GlassStatusIndicator`, `EmberCompactButton`, `GlassDivider`). A standalone component gallery lives in `theme/gallery/Gallery.qml`.
+- **5 Custom Lightweight Plasma 6 QML Plasmoids** (built on the shared Liquid Glass tokens, zero background shell polling):
   - `nabil.sweetneon.hud` — Native `KSysGuard` CPU / RAM / Temp / Net HUD (pauses when hidden)
   - `nabil.sweetneon.clock` — Minimalist desktop clock (minute-aligned timer)
   - `nabil.crimson.media` — Event-driven `Mpris2Model` media pill
@@ -115,6 +116,16 @@ install `qml-qt6 python3-pil` on Ubuntu or `qt6-declarative python-pillow` on Ar
 The accent follows wallpapers selected with `nabil-os wallpaper` or Ember Settings.
 It affects the Plasma highlight and widgets that use it. GTK and editor colors
 stay tied to their own styles.
+
+Preview the design system without touching your Plasma session:
+
+```bash
+qml6 -I /usr/lib/x86_64-linux-gnu/qt6/qml -I theme/qml theme/gallery/Gallery.qml
+```
+
+The gallery switches between Ember, Obsidian Ice, Nordic and Minimal, and between
+balanced and low-resource motion. See [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)
+for tokens, component states and accessibility rules.
 
 ## Backups and recovery
 

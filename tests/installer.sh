@@ -66,9 +66,33 @@ for widget in sweetneon.clock crimson.media; do
   grep -Fqx "plugin=nabil.$widget" "$layout"
 done
 test -f "$HOME/.local/share/nabil-ember/settings/Settings.qml"
+grep -Fq 'import "../qml/NabilEmber"' "$HOME/.local/share/nabil-ember/settings/Settings.qml"
+test -f "$HOME/.local/share/nabil-ember/gallery/Gallery.qml"
+grep -Fq 'import "../qml/NabilEmber"' "$HOME/.local/share/nabil-ember/gallery/Gallery.qml"
 for pname in "$HOME"/.local/share/plasma/plasmoids/nabil.*; do
   test -f "$pname/contents/ui/NabilEmber/qmldir"
 done
+python3 - "$HOME" <<'PY'
+import pathlib, sys
+home = pathlib.Path(sys.argv[1])
+expected = [
+    "EmberTokens", "GlassSurface", "GlassCard", "GlassPill", "GlassButton",
+    "GlassIconButton", "GlassToggle", "GlassSlider", "EmberCompactButton",
+    "GlassProgressBar", "GlassSectionHeader", "GlassStatusIndicator", "GlassDivider",
+]
+qml = home / ".local/share/nabil-ember/qml/NabilEmber"
+qmldir = (qml / "qmldir").read_text(encoding="utf-8")
+for name in expected:
+    assert name in qmldir, name
+    assert (qml / f"{name}.qml").is_file(), name
+for pname in (
+    "nabil.sweetneon.hud", "nabil.sweetneon.clock", "nabil.crimson.media",
+    "nabil.ember.controlcenter", "nabil.ember.launcher",
+):
+    mod = home / ".local/share/plasma/plasmoids" / pname / "contents/ui/NabilEmber"
+    for name in expected:
+        assert (mod / f"{name}.qml").is_file(), (pname, name)
+PY
 # Deployed configs must not retain the original author's hardcoded home path,
 # and file URLs must be percent-encoded for spaces/non-ASCII HOME paths.
 if grep -Fq '/home/nabil-lunix' "$HOME/.config/kscreenlockerrc" "$HOME/.config/plasmarc" "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"; then
