@@ -17,7 +17,8 @@ PlasmoidItem {
 
     readonly property var player: mprisModel.currentPlayer
     readonly property bool isPlaying: player ? player.playbackStatus === Mpris.PlaybackStatus.Playing : false
-    readonly property bool hasMedia: player !== null && player.playbackStatus !== Mpris.PlaybackStatus.Stopped
+    readonly property bool hasMedia: !!player && player.playbackStatus !== Mpris.PlaybackStatus.Stopped
+    readonly property bool canControl: !!player && player.canControl !== false
     readonly property string trackTitle: player ? (player.track || "") : ""
     readonly property string trackArtist: player ? (player.artist || "") : ""
     readonly property string artUrl: player ? (player.artUrl || "") : ""
@@ -51,18 +52,18 @@ PlasmoidItem {
                 acceptedButtons: Qt.NoButton
             }
 
-            Text {
+            EmberCompactButton {
                 anchors.centerIn: parent
                 visible: !root.hasMedia
                 text: "♪"
-                color: EmberTokens.crimson
-                font.pixelSize: 14
-                font.bold: true
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.expanded = !root.expanded
-                }
+                accessibleName: "Open media controls"
+                textColor: EmberTokens.crimson
+                pixelSize: 14
+                bold: true
+                horizontalPadding: 4
+                minWidth: 24
+                minHeight: 22
+                onClicked: root.expanded = !root.expanded
             }
 
             RowLayout {
@@ -76,42 +77,41 @@ PlasmoidItem {
                     color: root.isPlaying ? EmberTokens.orangeGlow : EmberTokens.deepRed
                 }
 
-                Text {
+                EmberCompactButton {
                     Layout.maximumWidth: 135
                     text: root.trackTitle !== "" ? root.trackTitle : "Playing"
-                    elide: Text.ElideRight
-                    color: EmberTokens.textSecondary
-                    font.family: EmberTokens.fontUi
-                    font.pixelSize: EmberTokens.textSm
-                    font.bold: true
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.expanded = !root.expanded
-                    }
+                    accessibleName: "Open media controls"
+                    textColor: EmberTokens.textSecondary
+                    pixelSize: EmberTokens.textSm
+                    bold: true
+                    horizontalPadding: 2
+                    minWidth: 0
+                    onClicked: root.expanded = !root.expanded
                 }
 
-                Text {
+                EmberCompactButton {
                     text: root.isPlaying ? "❚❚" : "▶"
-                    color: EmberTokens.orangeGlow
-                    font.pixelSize: 10
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: if (root.player) root.player.PlayPause()
-                    }
+                    accessibleName: root.isPlaying ? "Pause" : "Play"
+                    enabled: root.canControl
+                    active: root.isPlaying
+                    textColor: EmberTokens.orangeGlow
+                    pixelSize: 10
+                    horizontalPadding: 2
+                    minWidth: 18
+                    minHeight: 18
+                    onClicked: if (root.canControl) root.player.PlayPause()
                 }
 
-                Text {
+                EmberCompactButton {
                     text: "⏭"
-                    color: EmberTokens.crimson
-                    font.pixelSize: 11
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: if (root.player) root.player.Next()
-                    }
+                    accessibleName: "Next"
+                    enabled: root.canControl
+                    textColor: EmberTokens.crimson
+                    pixelSize: 11
+                    horizontalPadding: 2
+                    minWidth: 18
+                    minHeight: 18
+                    onClicked: if (root.canControl) root.player.Next()
                 }
             }
         }
@@ -192,18 +192,24 @@ PlasmoidItem {
                 GlassButton {
                     text: "⏮"
                     compact: true
-                    onClicked: if (root.player) root.player.Previous()
+                    enabled: root.canControl
+                    Accessible.name: "Previous"
+                    onClicked: if (root.canControl) root.player.Previous()
                 }
                 GlassButton {
                     text: root.isPlaying ? "❚❚" : "▶"
-                    active: true
+                    active: root.isPlaying
                     compact: true
-                    onClicked: if (root.player) root.player.PlayPause()
+                    enabled: root.canControl
+                    Accessible.name: root.isPlaying ? "Pause" : "Play"
+                    onClicked: if (root.canControl) root.player.PlayPause()
                 }
                 GlassButton {
                     text: "⏭"
                     compact: true
-                    onClicked: if (root.player) root.player.Next()
+                    enabled: root.canControl
+                    Accessible.name: "Next"
+                    onClicked: if (root.canControl) root.player.Next()
                 }
             }
         }

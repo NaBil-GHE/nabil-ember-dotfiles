@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import urllib.parse
 
 home = Path.home()
 theme = Path(__file__).resolve().parents[1] / "theme"
@@ -28,9 +29,56 @@ targets = {
 }
 
 
+PORTABLE_HOME = "/home/nabil-lunix"
+
+
 def copy(src, dst):
     dst.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["cp", "-aT", src, dst], check=True)
+
+
+def atomic_write_text(path, text):
+    tmp = path.with_name(f".{path.name}.nabil-tmp-{os.getpid()}")
+    tmp.write_text(text, encoding="utf-8")
+    try:
+        shutil.copymode(path, tmp)
+    except OSError:
+        pass
+    tmp.replace(path)
+
+
+def rewrite_home_paths(path):
+    """Make deployed text configs portable without touching user-authored sources."""
+    if not path.is_file() or path.is_symlink():
+        return
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return
+    if PORTABLE_HOME.encode() not in data or b"\x00" in data:
+        return
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return
+    home_str = str(home)
+    updated_lines = []
+    for line in text.splitlines(keepends=True):
+        if line.startswith(("Image=file://", "PreviewImage=file://")):
+            key, value = line.split("=", 1)
+            raw_url = value.rstrip("\r\n")
+            suffix = value[len(raw_url):]
+            parsed = urllib.parse.urlsplit(raw_url)
+            url_path = urllib.parse.unquote(parsed.path)
+            if PORTABLE_HOME in url_path:
+                url_path = url_path.replace(PORTABLE_HOME, home_str)
+                new_url = "file://" + urllib.parse.quote(url_path, safe="/:@")
+                updated_lines.append(f"{key}={new_url}{suffix}")
+                continue
+        updated_lines.append(line.replace(PORTABLE_HOME, home_str))
+    updated = "".join(updated_lines)
+    if updated != text:
+        atomic_write_text(path, updated)
 
 
 def remove(path):
@@ -71,7 +119,7 @@ def configure_panel():
     text = text.replace("[Containments][397][General]", sections + "[Containments][397][General]")
     text = text.replace("AppletOrder=398;399;410;411;412;417",
                         "AppletOrder=398;399;410;411;412;422;417")
-    layout.write_text(text)
+    atomic_write_text(layout, text)
 
 
 def deploy(vscode):
@@ -115,6 +163,8 @@ def deploy(vscode):
             if path.is_symlink():
                 path.unlink()
             copy(src, path)
+            if name.startswith(".config/"):
+                rewrite_home_paths(path)
         elif path.is_symlink() and name == ".config/kwinrulesrc":
             path.unlink()
 
@@ -123,7 +173,7 @@ def deploy(vscode):
         fonts = subprocess.check_output(["fc-list", ":", "family"], text=True).splitlines()
         chosen = next((f for f in ("JetBrainsMono Nerd Font", "JetBrains Mono", "Hack")
                        if any(f in line.split(",") for line in fonts)), "Monospace")
-        profile.write_text(profile.read_text().replace("JetBrainsMono Nerd Font", chosen))
+        atomic_write_text(profile, profile.read_text().replace("JetBrainsMono Nerd Font", chosen))
     configure_panel()
 
 

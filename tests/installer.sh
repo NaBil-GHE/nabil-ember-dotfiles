@@ -3,15 +3,21 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-export HOME="$work/home" XDG_STATE_HOME="$work/state" PATH="$work/bin:$PATH"
+export HOME="$work/home with spaces ü" XDG_STATE_HOME="$work/state" PATH="$work/bin:$PATH"
 unset NABIL_BACKUP_DIR
 mkdir -p "$work/bin" "$HOME/.config/gtk-3.0" "$HOME/.config/Code/User"
-for cmd in systemd-run plasmashell kwriteconfig6 qdbus6 systemctl plasma-apply-colorscheme plasma-apply-desktoptheme sudo; do
+for cmd in systemd-run kde-inhibit plasmashell plasma-apply-wallpaperimage kwriteconfig6 qdbus6 systemctl plasma-apply-colorscheme plasma-apply-desktoptheme sudo; do
   cat > "$work/bin/$cmd" <<'STUB'
 #!/usr/bin/env bash
 echo "${0##*/} $*" >> "$HOME/events"
 case "${0##*/}" in
-  qdbus6) echo 4 ;;
+  plasmashell) [ "${1:-}" = "--version" ] && echo "plasmashell ${PLASMA_VERSION:-6.6.7}" ;;
+  qdbus6)
+    case "$*" in
+      *VirtualDesktopManager.desktops*)
+        printf '%s\n' '11111111-1111-1111-1111-111111111111' '22222222-2222-2222-2222-222222222222' '33333333-3333-3333-3333-333333333333' '44444444-4444-4444-4444-444444444444' ;;
+      *) echo 4 ;;
+    esac ;;
   systemd-run) touch "$HOME/focus" ;;
   systemctl)
     if [[ "$*" == *nabil-ember-focus.service ]]; then
@@ -28,8 +34,21 @@ echo original > "$HOME/.config/gtk-3.0/gtk.css"
 echo '# local' > "$HOME/.bashrc"
 echo '{ /* keep */ "other": ["https://example.org",], }' > "$HOME/.config/Code/User/settings.json"
 cp "$HOME/.config/Code/User/settings.json" "$work/original"
+cat > "$HOME/.config/kwinrulesrc" <<'EOF'
+# personal KWin rules
+[7]
+Description=My personal rule
+wmclass=my-terminal
+wmclassmatch=2
+
+[General]
+count=1
+rules=7
+EOF
+cp "$HOME/.config/kwinrulesrc" "$work/kwinrules.original"
 ./install.sh --dry-run
 test ! -e "$XDG_STATE_HOME"
+if PLASMA_VERSION=5.27.0 ./install.sh --dry-run; then exit 1; fi
 if ./install.sh --theme=invalid --yes; then exit 1; fi
 if FAIL_THEME=1 ./install.sh --yes --with-vscode; then exit 1; fi
 grep -q 'systemctl --user start plasma-plasmashell.service' "$HOME/events"
@@ -47,10 +66,41 @@ for widget in sweetneon.clock crimson.media; do
   grep -Fqx "plugin=nabil.$widget" "$layout"
 done
 test -f "$HOME/.local/share/nabil-ember/settings/Settings.qml"
+for pname in "$HOME"/.local/share/plasma/plasmoids/nabil.*; do
+  test -f "$pname/contents/ui/NabilEmber/qmldir"
+done
+# Deployed configs must not retain the original author's hardcoded home path,
+# and file URLs must be percent-encoded for spaces/non-ASCII HOME paths.
+if grep -Fq '/home/nabil-lunix' "$HOME/.config/kscreenlockerrc" "$HOME/.config/plasmarc" "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"; then
+  exit 1
+fi
+python3 - "$HOME" <<'PY'
+import pathlib, sys, urllib.parse
+home = pathlib.Path(sys.argv[1])
+encoded = urllib.parse.quote(str(home), safe="/")
+for name in ("kscreenlockerrc", "plasma-org.kde.plasma.desktop-appletsrc"):
+    text = (home / ".config" / name).read_text(encoding="utf-8")
+    expected = "Image=file://" + encoded + "/Pictures/Wallpapers/itachi-ember.jpg"
+    assert expected in text, (name, expected, text)
+assert str(home) + "/Pictures/Wallpapers/nabil-ember-wallpaper.jpg" in (home / ".config/plasmarc").read_text(encoding="utf-8")
+PY
+# Managed KWin rules merge with unrelated user rules and stay stable on reinstall.
+grep -Fq '# personal KWin rules' "$HOME/.config/kwinrulesrc"
+grep -Fq 'Description=My personal rule' "$HOME/.config/kwinrulesrc"
+grep -Fq 'wmclass=my-terminal' "$HOME/.config/kwinrulesrc"
+test "$(grep -c '^Description=Nabil Ember:' "$HOME/.config/kwinrulesrc")" = 4
+grep -Fq 'desktops=11111111-1111-1111-1111-111111111111' "$HOME/.config/kwinrulesrc"
+grep -Fq 'desktops=44444444-4444-4444-4444-444444444444' "$HOME/.config/kwinrulesrc"
+grep -Eq '^count=5$' "$HOME/.config/kwinrulesrc"
+cp "$HOME/.config/kwinrulesrc" "$work/kwinrules.installed"
+"$HOME/.local/bin/sync-kwin-rules.sh" >/dev/null
+cmp "$work/kwinrules.installed" "$HOME/.config/kwinrulesrc"
 "$cli" gaming on
 "$cli" gaming on
 "$cli" focus on
 "$cli" accent '#55aaff'
+if "$cli" focus bogus 2>/dev/null; then exit 1; fi
+if "$cli" gaming bogus 2>/dev/null; then exit 1; fi
 "$cli" ui-state > "$work/ui"
 diff -u <(printf 'ember\nlow\non\non\non\n') <(head -5 "$work/ui")
 "$cli" theme ice
@@ -61,16 +111,154 @@ grep -q -- '--accent-color #55aaff' "$HOME/events"
 "$cli" theme ember
 "$cli" ui-state > "$work/ui"
 diff -u <(printf 'ember\nbalanced\noff\noff\noff\n') <(head -5 "$work/ui")
+# ui-state must not fail when kscreenlockerrc is missing
+mv "$HOME/.config/kscreenlockerrc" "$work/kscreenlockerrc.bak"
+"$cli" ui-state >/dev/null
+mv "$work/kscreenlockerrc.bak" "$HOME/.config/kscreenlockerrc"
+# Wallpaper paths with spaces and non-ASCII characters are written as encoded file URLs
+cp theme/wallpapers/P3.png "$HOME/Pictures/Wallpapers/my wall.png"
+"$cli" wallpaper "my wall.png"
+grep -q 'my%20wall.png' "$HOME/events"
+rm -f "$HOME/Pictures/Wallpapers/my wall.png"
+cp theme/wallpapers/P3.png "$HOME/Pictures/Wallpapers/winter ü.png"
+"$cli" wallpaper "winter ü.png"
+grep -q 'winter%20%C3%BC.png' "$HOME/events"
+rm -f "$HOME/Pictures/Wallpapers/winter ü.png"
 "$cli" backup demo
+test -f "$XDG_STATE_HOME/nabil-ember/snapshots/demo/home/.config/gtk-4.0/colors.css"
+"$cli" list | grep -qx demo
+# CLI failure modes: missing commands, duplicate snapshots, unwritable backup root, bad restores.
+if PATH=/nonexistent /bin/bash "$cli" theme ember 2>"$work/err"; then exit 1; fi
+grep -q 'Missing required command' "$work/err"
+if PATH=/nonexistent /bin/bash "$cli" wallpaper list 2>"$work/err"; then exit 1; fi
+grep -q 'Missing required command' "$work/err"
+if "$cli" bogus >/dev/null 2>"$work/err"; then exit 1; fi
+grep -q 'Unknown command: bogus' "$work/err"
+if "$cli" backup demo 2>"$work/err"; then exit 1; fi
+grep -q 'Snapshot already exists' "$work/err"
+if "$cli" backup '../escape' 2>"$work/err"; then exit 1; fi
+grep -q 'simple snapshot name' "$work/err"
+touch "$work/not-a-dir"
+if NABIL_BACKUP_DIR="$work/not-a-dir" "$cli" backup blocked 2>"$work/err"; then exit 1; fi
+grep -q 'Could not create backup directory' "$work/err"
+if "$cli" restore missing-snapshot 2>"$work/err"; then exit 1; fi
+grep -q 'Missing or incomplete snapshot' "$work/err"
+mkdir -p "$XDG_STATE_HOME/nabil-ember/snapshots/incomplete/home"
+if "$cli" restore incomplete 2>"$work/err"; then exit 1; fi
+grep -q 'Missing or incomplete snapshot' "$work/err"
+rm -rf "$XDG_STATE_HOME/nabil-ember/snapshots/incomplete"
 "$cli" theme minimal
 "$cli" restore demo
 cmp theme/gtk-3.0/gtk.css "$HOME/.config/gtk-3.0/gtk.css"
 cmp theme/wallpapers/P3.png "$HOME/Pictures/Wallpapers/P3.png"
+# Corrupt state values fall back to safe defaults.
+printf 'CURRENT_THEME="bogus"\nCURRENT_PERF="bogus"\n' > "$XDG_STATE_HOME/nabil-ember/state.env"
+"$cli" ui-state > "$work/ui"
+diff -u <(printf 'ember\nbalanced\n') <(head -2 "$work/ui")
 ./uninstall.sh --yes
 grep -qx original "$HOME/.config/gtk-3.0/gtk.css"
 cmp "$work/original" "$HOME/.config/Code/User/settings.json"
+cmp "$work/kwinrules.original" "$HOME/.config/kwinrulesrc"
 test ! -e "$HOME/.config/kdeglobals"
 test ! -e "$cli"
 test ! -e "$HOME/Pictures/Wallpapers/P3.png"
 test ! -e "$XDG_STATE_HOME/nabil-ember/state.env"
 diff -u <(echo '# local') "$HOME/.bashrc"
+
+# Isolated legacy KWin rule migration and duplicate prevention test.
+kw="$work/kwin legacy ü"
+mkdir -p "$kw/bin" "$kw/home/.config"
+cat > "$kw/bin/qdbus6" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in
+  *VirtualDesktopManager.desktops*)
+    printf '%s\n' 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa' 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb' 'cccccccc-cccc-cccc-cccc-cccccccccccc' 'dddddddd-dddd-dddd-dddd-dddddddddddd' ;;
+  *) echo 4 ;;
+esac
+STUB
+chmod +x "$kw/bin/qdbus6"
+cat > "$kw/home/.config/kwinrulesrc" <<'EOF'
+[1]
+Description=Brave -> Desktop 1 (Web)
+desktops=00000000-0000-0000-0000-000000000001
+desktopsrule=3
+wmclass=brave-browser
+wmclassmatch=2
+
+[2]
+Description=VS Code -> Desktop 2 (Code)
+desktops=00000000-0000-0000-0000-000000000002
+desktopsrule=3
+wmclass=code
+wmclassmatch=2
+
+[3]
+Description=Telegram -> Desktop 4 (Chat)
+desktops=00000000-0000-0000-0000-000000000004
+desktopsrule=3
+wmclass=telegram
+wmclassmatch=2
+
+[4]
+Description=Discord -> Desktop 4 (Chat)
+desktops=00000000-0000-0000-0000-000000000004
+desktopsrule=3
+wmclass=discord
+wmclassmatch=2
+
+[5]
+Description=Keep this unrelated rule
+wmclass=keep
+wmclassmatch=2
+
+[General]
+count=5
+rules=1,2,3,4,5
+EOF
+HOME="$kw/home" PATH="$kw/bin:$PATH" bash theme/bin/sync-kwin-rules.sh >/dev/null
+python3 - "$kw/home/.config/kwinrulesrc" <<'PY'
+import pathlib, re, sys
+text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+sections = {}
+current = None
+for line in text.splitlines():
+    m = re.match(r"^\[([^\]]+)\]$", line)
+    if m:
+        current = m.group(1)
+        sections[current] = {}
+    elif current and "=" in line:
+        k, v = line.split("=", 1)
+        sections[current][k] = v
+expected = {"brave-browser": ("1", "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
+            "code": ("2", "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
+            "telegram": ("3", "dddddddd-dddd-dddd-dddd-dddddddddddd"),
+            "discord": ("4", "dddddddd-dddd-dddd-dddd-dddddddddddd")}
+for wmclass, (rid, desktop) in expected.items():
+    assert sections[rid]["wmclass"] == wmclass, (rid, sections.get(rid))
+    assert sections[rid]["desktops"] == desktop
+    assert sections[rid]["Description"].startswith("Nabil Ember:")
+assert sections["5"]["Description"] == "Keep this unrelated rule"
+assert sections["General"]["count"] == "5"
+assert set(sections["General"]["rules"].split(",")) == {"1", "2", "3", "4", "5"}
+assert sum(1 for v in sections.values() if v.get("Description", "").startswith("Nabil Ember:")) == 4
+PY
+cp "$kw/home/.config/kwinrulesrc" "$kw/first"
+HOME="$kw/home" PATH="$kw/bin:$PATH" bash theme/bin/sync-kwin-rules.sh >/dev/null
+cmp "$kw/first" "$kw/home/.config/kwinrulesrc"
+rm -f "$kw/home/.config/kwinrulesrc"
+HOME="$kw/home" PATH="$kw/bin:$PATH" bash theme/bin/sync-kwin-rules.sh >/dev/null
+grep -Eq '^count=4$' "$kw/home/.config/kwinrulesrc"
+test "$(grep -c '^Description=Nabil Ember:' "$kw/home/.config/kwinrulesrc")" = 4
+
+# Fresh install without a pre-existing kwinrulesrc removes it again on uninstall.
+fresh="$work/fresh home"
+fresh_state="$work/fresh state"
+mkdir -p "$fresh/.config/gtk-3.0" "$fresh/.config/Code/User"
+echo original > "$fresh/.config/gtk-3.0/gtk.css"
+echo '{ "keep": true }' > "$fresh/.config/Code/User/settings.json"
+HOME="$fresh" XDG_STATE_HOME="$fresh_state" ./install.sh --yes --with-vscode >/dev/null
+grep -Eq '^count=4$' "$fresh/.config/kwinrulesrc"
+test "$(grep -c '^Description=Nabil Ember:' "$fresh/.config/kwinrulesrc")" = 4
+HOME="$fresh" XDG_STATE_HOME="$fresh_state" ./uninstall.sh --yes >/dev/null
+test ! -e "$fresh/.config/kwinrulesrc"
+test ! -e "$fresh/.local/bin/nabil-os"

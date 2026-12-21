@@ -7,24 +7,27 @@ Rectangle {
     property bool active: false
     property bool compact: false
     signal clicked()
+    opacity: enabled ? 1 : 0.48
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: text
-    Accessible.onPressAction: clicked()
-    Keys.onReturnPressed: clicked()
-    Keys.onSpacePressed: clicked()
-    opacity: enabled ? 1 : 0.48
+    Accessible.onPressAction: if (btn.enabled) btn.clicked()
+    Keys.onReturnPressed: if (btn.enabled) btn.clicked()
+    Keys.onEnterPressed: if (btn.enabled) btn.clicked()
+    Keys.onSpacePressed: if (btn.enabled) btn.clicked()
 
     implicitHeight: compact ? 28 : 34
     implicitWidth: labelText.implicitWidth + (compact ? 18 : 24)
     radius: EmberTokens.radiusSm
-    color: mouseArea.pressed
+    color: (mouseArea.pressed && btn.enabled)
         ? EmberTokens.deepRed
-        : (active ? EmberTokens.surfaceActive : (mouseArea.containsMouse ? EmberTokens.surfaceHover : EmberTokens.surfaceCard))
-    border.color: active
-        ? EmberTokens.crimson
-        : (mouseArea.containsMouse || btn.activeFocus ? EmberTokens.borderFocus : EmberTokens.borderSubtle)
-    border.width: 1
+        : (active ? EmberTokens.surfaceActive : (mouseArea.containsMouse && btn.enabled ? EmberTokens.surfaceHover : EmberTokens.surfaceCard))
+    border.color: btn.activeFocus && btn.enabled
+        ? EmberTokens.borderFocus
+        : (active
+            ? EmberTokens.crimson
+            : (mouseArea.containsMouse && btn.enabled ? EmberTokens.borderFocus : EmberTokens.borderSubtle))
+    border.width: btn.activeFocus && btn.enabled ? 2 : 1
 
     Behavior on color {
         enabled: EmberTokens.animFast > 0 && btn.visible
@@ -45,8 +48,12 @@ Rectangle {
     MouseArea {
         id: mouseArea
         anchors.fill: parent
+        enabled: btn.enabled
         hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: btn.clicked()
+        cursorShape: btn.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+        onClicked: {
+            btn.forceActiveFocus()
+            btn.clicked()
+        }
     }
 }

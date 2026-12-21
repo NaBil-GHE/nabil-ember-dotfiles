@@ -5,7 +5,6 @@ set -euo pipefail
 BACKUP_ROOT="${NABIL_BACKUP_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/nabil-ember/snapshots}"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/nabil-ember"
 STATE_FILE="$STATE_DIR/state.env"
-mkdir -p "$STATE_DIR"
 
 CRIM='\e[1;38;2;239;41;41m'
 DEEP='\e[38;2;141;8;13m'
@@ -13,39 +12,134 @@ ORNG='\e[1;38;2;255;101;28m'
 DIM='\e[38;2;156;149;158m'
 RST='\e[0m'
 
+ensure_state_dir() {
+  mkdir -p "$STATE_DIR"
+}
+
+require_commands() {
+  local missing=() cmd
+  for cmd in "$@"; do
+    command -v "$cmd" >/dev/null 2>&1 || missing+=("$cmd")
+  done
+  if [ "${#missing[@]}" -gt 0 ]; then
+    echo "Missing required command(s): ${missing[*]}" >&2
+    return 1
+  fi
+}
+
 load_state() {
   CURRENT_THEME="ember"
   CURRENT_PERF="balanced"
   # shellcheck source=/dev/null
   [ -f "$STATE_FILE" ] && source "$STATE_FILE" || true
+  case "$CURRENT_THEME" in ember|nordic|minimal|ice) ;; *) CURRENT_THEME="ember" ;; esac
+  case "$CURRENT_PERF" in balanced|low) ;; *) CURRENT_PERF="balanced" ;; esac
 }
 
 save_state() {
-  cat << EOF > "$STATE_FILE"
-CURRENT_THEME="${CURRENT_THEME}"
-CURRENT_PERF="${CURRENT_PERF}"
-EOF
+  ensure_state_dir
+  local tmp="$STATE_FILE.tmp.$$"
+  if ! printf 'CURRENT_THEME="%s"\nCURRENT_PERF="%s"\n' "$CURRENT_THEME" "$CURRENT_PERF" > "$tmp"; then
+    rm -f "$tmp"
+    echo "Could not write state file: $STATE_FILE" >&2
+    return 1
+  fi
+  if ! mv -f "$tmp" "$STATE_FILE"; then
+    rm -f "$tmp"
+    echo "Could not save state file: $STATE_FILE" >&2
+    return 1
+  fi
+}
+
+path_to_url() {
+  python3 - "$1" <<'PY'
+import pathlib, sys
+print(pathlib.Path(sys.argv[1]).resolve().as_uri())
+PY
+}
+
+url_to_path() {
+  python3 - "$1" <<'PY'
+import sys, urllib.parse
+print(urllib.parse.unquote(urllib.parse.urlparse(sys.argv[1]).path))
+PY
+}
+
+current_wallpaper_path() {
+  local cfg="$HOME/.config/kscreenlockerrc" raw=""
+  [ -f "$cfg" ] || return 0
+  raw=$(sed -n 's|^Image=||p' "$cfg" | head -1 || true)
+  [ -n "$raw" ] || return 0
+  case "$raw" in
+    file://*) url_to_path "$raw" 2>/dev/null || true ;;
+    *) printf '%s\n' "$raw" ;;
+  esac
+}
+
+write_gtk_target() {
+  local target="$1" tmp
+  tmp=$(mktemp "${target}.tmp.XXXXXX") || { echo "Could not create temporary file for $target" >&2; return 1; }
+  if ! cat > "$tmp"; then rm -f "$tmp"; echo "Could not write $target" >&2; return 1; fi
+  if ! mv -f "$tmp" "$target"; then rm -f "$tmp"; echo "Could not replace $target" >&2; return 1; fi
+}
+
+copy_gtk_target() {
+  local source="$1" target="$2" tmp
+  [ -f "$source" ] || { echo "Missing GTK stylesheet: $source" >&2; return 1; }
+  tmp=$(mktemp "${target}.tmp.XXXXXX") || { echo "Could not create temporary file for $target" >&2; return 1; }
+  if ! cp "$source" "$tmp"; then rm -f "$tmp"; echo "Could not copy $source to $target" >&2; return 1; fi
+  if ! mv -f "$tmp" "$target"; then rm -f "$tmp"; echo "Could not replace $target" >&2; return 1; fi
+}
+
+write_atomic() {
+  local target="$1" tmp
+  tmp=$(mktemp "${target}.tmp.XXXXXX") || { echo "Could not create temporary file for $target" >&2; return 1; }
+  if ! cat > "$tmp"; then rm -f "$tmp"; echo "Could not write $target" >&2; return 1; fi
+  if ! mv -f "$tmp" "$target"; then rm -f "$tmp"; echo "Could not replace $target" >&2; return 1; fi
+}
+
+kwrite() {
+  if ! kwriteconfig6 "$@"; then
+    echo "kwriteconfig6 failed: $*" >&2
+    return 1
+  fi
+}
+
+apply_colorscheme() {
+  local preferred="$1" fallback="$2"
+  if plasma-apply-colorscheme "$preferred" >/dev/null 2>&1; then return 0; fi
+  if plasma-apply-colorscheme "$fallback" >/dev/null 2>&1; then return 0; fi
+  echo "Could not apply color scheme '$preferred' (fallback '$fallback' failed)." >&2
+  return 1
+}
+
+apply_desktoptheme() {
+  local preferred="$1" fallback="$2"
+  if plasma-apply-desktoptheme "$preferred" >/dev/null 2>&1; then return 0; fi
+  if plasma-apply-desktoptheme "$fallback" >/dev/null 2>&1; then return 0; fi
+  echo "Could not apply desktop theme '$preferred' (fallback '$fallback' failed)." >&2
+  return 1
 }
 
 write_gtk_css() {
   local mode="$1"
-  mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
+  mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0" || { echo "Could not create GTK config directories." >&2; return 1; }
   case "$mode" in
     ember)
       local version
       for version in gtk-3.0 gtk-4.0; do
-        cp "$HOME/.local/share/nabil-ember/$version.css" "$HOME/.config/$version/gtk.css"
+        copy_gtk_target "$HOME/.local/share/nabil-ember/$version.css" "$HOME/.config/$version/gtk.css" || return 1
       done
       ;;
     nordic)
-      cat << 'EOF' > "$HOME/.config/gtk-3.0/gtk.css"
+      write_gtk_target "$HOME/.config/gtk-3.0/gtk.css" << 'EOF' || return 1
 /* Nordic (GTK3) */
 @define-color theme_bg_color #2E3440;
 @define-color theme_fg_color #ECEFF4;
 @define-color theme_selected_bg_color #88C0D0;
 @define-color theme_selected_fg_color #2E3440;
 EOF
-      cat << 'EOF' > "$HOME/.config/gtk-4.0/gtk.css"
+      write_gtk_target "$HOME/.config/gtk-4.0/gtk.css" << 'EOF' || return 1
 /* Nordic (GTK4) */
 @define-color accent_color #88C0D0;
 @define-color accent_bg_color #88C0D0;
@@ -54,10 +148,10 @@ EOF
 EOF
       ;;
     minimal)
-      rm -f "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css"
+      rm -f "$HOME/.config/gtk-3.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css" || return 1
       ;;
     ice)
-      cat << 'EOF' > "$HOME/.config/gtk-3.0/gtk.css"
+      write_gtk_target "$HOME/.config/gtk-3.0/gtk.css" << 'EOF' || return 1
 /* Obsidian Ice — Liquid Glass (GTK3) */
 @define-color theme_bg_color #0D1117;
 @define-color theme_fg_color #E2F1FF;
@@ -69,7 +163,7 @@ headerbar, .titlebar {
     box-shadow: inset 0 1px 0 rgba(226,241,255,0.20);
 }
 EOF
-      cat << 'EOF' > "$HOME/.config/gtk-4.0/gtk.css"
+      write_gtk_target "$HOME/.config/gtk-4.0/gtk.css" << 'EOF' || return 1
 /* Obsidian Ice — Liquid Glass (GTK4) */
 @define-color accent_color #38BDF8;
 @define-color accent_bg_color #38BDF8;
@@ -85,54 +179,60 @@ EOF
 }
 
 set_icon_theme() {
-  local icon="$1"
-  kwriteconfig6 --file kdeglobals --group Icons --key Theme "$icon"
+  local icon="$1" gtkf
+  kwrite --file kdeglobals --group Icons --key Theme "$icon" || return 1
   for gtkf in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
-    [ -f "$gtkf" ] && sed -i "s|^gtk-icon-theme-name=.*|gtk-icon-theme-name=$icon|" "$gtkf"
+    if [ -f "$gtkf" ]; then
+      sed -i "s|^gtk-icon-theme-name=.*|gtk-icon-theme-name=$icon|" "$gtkf" || {
+        echo "Could not update icon theme in $gtkf" >&2
+        return 1
+      }
+    fi
   done
 }
 
 cmd_theme() {
   load_state
   local target="${1:-ember}"
+  require_commands plasma-apply-colorscheme plasma-apply-desktoptheme kwriteconfig6 || return 1
   case "$target" in
     ember|crimson)
-      plasma-apply-colorscheme CrimsonEmber >/dev/null 2>&1 || plasma-apply-colorscheme BreezeDark
-      plasma-apply-desktoptheme Sweet-mars >/dev/null 2>&1 || plasma-apply-desktoptheme breeze-dark
-      set_icon_theme "CrimsonEmber-Icons"
-      kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile CrimsonEmber.profile
-      write_gtk_css ember
+      apply_colorscheme CrimsonEmber BreezeDark || return 1
+      apply_desktoptheme Sweet-mars breeze-dark || return 1
+      set_icon_theme "CrimsonEmber-Icons" || return 1
+      kwrite --file konsolerc --group "Desktop Entry" --key DefaultProfile CrimsonEmber.profile || return 1
+      write_gtk_css ember || return 1
       CURRENT_THEME="ember"
       ;;
     nordic)
-      plasma-apply-colorscheme NordicDarker >/dev/null 2>&1 || plasma-apply-colorscheme BreezeDark
-      plasma-apply-desktoptheme Nordic-darker >/dev/null 2>&1 || plasma-apply-desktoptheme breeze-dark
-      set_icon_theme "breeze-dark"
-      write_gtk_css nordic
+      apply_colorscheme NordicDarker BreezeDark || return 1
+      apply_desktoptheme Nordic-darker breeze-dark || return 1
+      set_icon_theme "breeze-dark" || return 1
+      write_gtk_css nordic || return 1
       CURRENT_THEME="nordic"
       ;;
     minimal)
-      plasma-apply-colorscheme BreezeDark
-      plasma-apply-desktoptheme breeze-dark
-      set_icon_theme "breeze-dark"
-      write_gtk_css minimal
+      apply_colorscheme BreezeDark BreezeDark || return 1
+      apply_desktoptheme breeze-dark breeze-dark || return 1
+      set_icon_theme "breeze-dark" || return 1
+      write_gtk_css minimal || return 1
       CURRENT_THEME="minimal"
       ;;
     ice)
-      plasma-apply-colorscheme ObsidianIce >/dev/null 2>&1 || plasma-apply-colorscheme BreezeDark
-      plasma-apply-desktoptheme Sweet-mars >/dev/null 2>&1 || plasma-apply-desktoptheme breeze-dark
-      set_icon_theme "ObsidianIce-Icons"
-      kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile ObsidianIce.profile
-      write_gtk_css ice
+      apply_colorscheme ObsidianIce BreezeDark || return 1
+      apply_desktoptheme Sweet-mars breeze-dark || return 1
+      set_icon_theme "ObsidianIce-Icons" || return 1
+      kwrite --file konsolerc --group "Desktop Entry" --key DefaultProfile ObsidianIce.profile || return 1
+      write_gtk_css ice || return 1
       CURRENT_THEME="ice"
       ;;
     *)
-      echo "Usage: nabil-os theme [ember|nordic|minimal|ice]"
-      exit 1
+      echo "Usage: nabil-os theme [ember|nordic|minimal|ice]" >&2
+      return 1
       ;;
   esac
-  save_state
-  if [[ -f "$STATE_DIR/auto-accent" ]]; then cmd_accent auto; fi
+  save_state || return 1
+  if [[ -f "$STATE_DIR/auto-accent" ]]; then cmd_accent auto || true; fi
   qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
   echo -e "${CRIM}✔${RST} Theme switched to ${ORNG}${CURRENT_THEME}${RST} (no session restart required)."
 }
@@ -140,33 +240,34 @@ cmd_theme() {
 cmd_perf() {
   load_state
   local mode="${1:-balanced}"
+  require_commands kwriteconfig6 || return 1
   case "$mode" in
     balanced)
-      kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 0.75
-      kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
-      kwriteconfig6 --file kwinrc --group Effect-blur --key BlurStrength 6
-      kwriteconfig6 --file kwinrc --group Effect-blur --key NoiseStrength 0
-      kwriteconfig6 --file kwinrc --group Plugins --key scaleEnabled true
-      kwriteconfig6 --file kwinrc --group Plugins --key slideEnabled true
-      kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled true
-      kwriteconfig6 --file kwinrc --group Plugins --key translucencyEnabled false
+      kwrite --file kdeglobals --group KDE --key AnimationDurationFactor 0.75 || return 1
+      kwrite --file kwinrc --group Plugins --key blurEnabled true || return 1
+      kwrite --file kwinrc --group Effect-blur --key BlurStrength 6 || return 1
+      kwrite --file kwinrc --group Effect-blur --key NoiseStrength 0 || return 1
+      kwrite --file kwinrc --group Plugins --key scaleEnabled true || return 1
+      kwrite --file kwinrc --group Plugins --key slideEnabled true || return 1
+      kwrite --file kwinrc --group Plugins --key magiclampEnabled true || return 1
+      kwrite --file kwinrc --group Plugins --key translucencyEnabled false || return 1
       CURRENT_PERF="balanced"
       ;;
     low|low-resource)
-      kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 0
-      kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled false
-      kwriteconfig6 --file kwinrc --group Plugins --key scaleEnabled false
-      kwriteconfig6 --file kwinrc --group Plugins --key slideEnabled false
-      kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled false
-      kwriteconfig6 --file kwinrc --group Plugins --key translucencyEnabled false
+      kwrite --file kdeglobals --group KDE --key AnimationDurationFactor 0 || return 1
+      kwrite --file kwinrc --group Plugins --key blurEnabled false || return 1
+      kwrite --file kwinrc --group Plugins --key scaleEnabled false || return 1
+      kwrite --file kwinrc --group Plugins --key slideEnabled false || return 1
+      kwrite --file kwinrc --group Plugins --key magiclampEnabled false || return 1
+      kwrite --file kwinrc --group Plugins --key translucencyEnabled false || return 1
       CURRENT_PERF="low"
       ;;
     *)
-      echo "Usage: nabil-os perf [balanced|low]"
-      exit 1
+      echo "Usage: nabil-os perf [balanced|low]" >&2
+      return 1
       ;;
   esac
-  save_state
+  save_state || return 1
   qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
   echo -e "${CRIM}✔${RST} Performance mode set to ${ORNG}${CURRENT_PERF}${RST} (applied live via KWin reconfigure)."
 }
@@ -212,22 +313,39 @@ cmd_fetch() {
   if [ -f "$HOME/.config/sweet-neon-prompt.sh" ]; then
     # shellcheck source=/dev/null
     source "$HOME/.config/sweet-neon-prompt.sh"
-    neonfetch
+    if declare -F neonfetch >/dev/null 2>&1; then
+      neonfetch
+    else
+      echo "neonfetch function not found in sweet-neon-prompt.sh." >&2
+      return 1
+    fi
   else
-    echo "Prompt config not found."
+    echo "Prompt config not found at $HOME/.config/sweet-neon-prompt.sh" >&2
+    return 1
   fi
 }
 
 cmd_reload() {
+  require_commands systemctl || return 1
   echo -e "${ORNG}Reloading KWin, shortcuts, and Plasma...${RST}"
-  qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
+  command -v qdbus6 >/dev/null 2>&1 && qdbus6 org.kde.KWin /KWin reconfigure 2>/dev/null || true
   systemctl --user restart plasma-kglobalaccel.service 2>/dev/null || true
-  systemctl --user restart plasma-plasmashell.service
+  if ! systemctl --user restart plasma-plasmashell.service 2>/dev/null; then
+    echo "Could not restart plasma-plasmashell.service; reload Plasma manually if needed." >&2
+    return 1
+  fi
   echo -e "${CRIM}✔${RST} Plasma reloaded cleanly."
 }
 
 cmd_splash() {
-  ksplashqml CrimsonEmberSplash --test
+  if ! command -v ksplashqml >/dev/null 2>&1; then
+    echo "ksplashqml not found (install plasma-workspace)." >&2
+    return 1
+  fi
+  if ! ksplashqml CrimsonEmberSplash --test; then
+    echo "Could not preview splash screen." >&2
+    return 1
+  fi
 }
 
 cmd_lock_preview() {
@@ -240,16 +358,23 @@ cmd_lock_preview() {
   done
   if [ -z "$greeter" ]; then
     echo "kscreenlocker_greet not found on this distribution." >&2
-    exit 1
+    return 1
   fi
-  "$greeter" --testing
+  if ! "$greeter" --testing; then
+    echo "Could not preview lock screen." >&2
+    return 1
+  fi
 }
 
 cmd_settings() {
-  local qml
-  for qml in /usr/lib/qt6/bin/qml /usr/lib64/qt6/bin/qml qml6; do
-    if command -v "$qml" >/dev/null; then
-      exec "$qml" "$HOME/.local/share/nabil-ember/settings/Settings.qml"
+  local qml settings_qml="$HOME/.local/share/nabil-ember/settings/Settings.qml"
+  if [ ! -f "$settings_qml" ]; then
+    echo "Ember Settings QML not found at $settings_qml. Reinstall Nabil Ember." >&2
+    return 1
+  fi
+  for qml in /usr/lib/qt6/bin/qml6 /usr/lib/qt6/bin/qml /usr/lib64/qt6/bin/qml6 /usr/lib64/qt6/bin/qml qml6 qml; do
+    if command -v "$qml" >/dev/null 2>&1; then
+      exec "$qml" "$settings_qml"
     fi
   done
   echo "Install qml-qt6 (Ubuntu) or qt6-declarative (Arch)." >&2
@@ -259,18 +384,24 @@ cmd_settings() {
 cmd_ui_state() {
   load_state
   printf '%s\n' "$CURRENT_THEME" "$CURRENT_PERF"
-  if systemctl --user is-active --quiet nabil-ember-focus.service; then echo on; else echo off; fi
+  if systemctl --user is-active --quiet nabil-ember-focus.service 2>/dev/null; then echo on; else echo off; fi
   for marker in pre-game auto-accent; do
     if [[ -f "$STATE_DIR/$marker" ]]; then echo on; else echo off; fi
   done
-  sed -n '/^Image=file:/{s/^Image=//;p;q;}' "$HOME/.config/kscreenlockerrc"
+  if [[ -f "$HOME/.config/kscreenlockerrc" ]]; then
+    sed -n '/^Image=file:/{s/^Image=//;p;q;}' "$HOME/.config/kscreenlockerrc" || true
+  fi
 }
 
 cmd_accent() {
   local image color profiles="$STATE_DIR/accents"
-  image=$(sed -n 's|^Image=file://||p' "$HOME/.config/kscreenlockerrc" | head -1)
+  require_commands plasma-apply-colorscheme python3 || return 1
+  image=$(current_wallpaper_path)
   [[ ${1:-auto} == off || -f "$image" ]] || { echo "Select a wallpaper first." >&2; return 1; }
-  mkdir -p "$profiles"
+  if ! mkdir -p "$profiles"; then
+    echo "Could not create accent profile directory: $profiles" >&2
+    return 1
+  fi
   case "${1:-auto}" in
     off)
       load_state
@@ -280,32 +411,52 @@ cmd_accent() {
         minimal) color="#3DAEE9" ;;
         *) color="#FF3547" ;;
       esac
-      plasma-apply-colorscheme --accent-color "$color"
+      if ! plasma-apply-colorscheme --accent-color "$color"; then
+        echo "Could not apply accent color $color." >&2
+        return 1
+      fi
       rm -f "$STATE_DIR/auto-accent"
-      return ;;
+      return 0 ;;
     auto) ;;
     reset) rm -f "$profiles/$(basename "$image").accent" ;;
     *)
       [[ "$1" =~ ^#[a-fA-F0-9]{6}$ ]] || { echo "Expected #RRGGBB" >&2; return 1; }
-      printf '%s\n' "$1" > "$profiles/$(basename "$image").accent" ;;
+      printf '%s\n' "$1" | write_atomic "$profiles/$(basename "$image").accent" || return 1 ;;
   esac
-  color=$(python3 "$HOME/.local/share/nabil-ember/settings/accent.py" "$image" "$profiles")
-  plasma-apply-colorscheme --accent-color "$color"
-  touch "$STATE_DIR/auto-accent"
+  if ! color=$(python3 "$HOME/.local/share/nabil-ember/settings/accent.py" "$image" "$profiles"); then
+    echo "Could not determine a wallpaper accent." >&2
+    return 1
+  fi
+  [[ "$color" =~ ^#[a-fA-F0-9]{6}$ ]] || { echo "Invalid accent color returned: $color" >&2; return 1; }
+  if ! plasma-apply-colorscheme --accent-color "$color"; then
+    echo "Could not apply accent color $color." >&2
+    return 1
+  fi
+  write_atomic "$STATE_DIR/auto-accent" < /dev/null || return 1
   echo "Wallpaper accent $color"
 }
 
 cmd_focus() {
   case "${1:-on}" in
     on)
-      if ! systemctl --user is-active --quiet nabil-ember-focus.service; then
-        systemd-run --user --collect --unit=nabil-ember-focus kde-inhibit --notifications sleep infinity
+      require_commands systemctl systemd-run kde-inhibit || return 1
+      if ! systemctl --user is-active --quiet nabil-ember-focus.service 2>/dev/null; then
+        if ! systemd-run --user --collect --unit=nabil-ember-focus kde-inhibit --notifications sleep infinity; then
+          echo "Could not enable focus mode." >&2
+          return 1
+        fi
       fi ;;
     off)
-      if systemctl --user is-active --quiet nabil-ember-focus.service; then
-        systemctl --user stop nabil-ember-focus.service
+      require_commands systemctl || return 1
+      if systemctl --user is-active --quiet nabil-ember-focus.service 2>/dev/null; then
+        if ! systemctl --user stop nabil-ember-focus.service; then
+          echo "Could not disable focus mode." >&2
+          return 1
+        fi
       fi ;;
-    *) return 1 ;;
+    *)
+      echo "Usage: nabil-os focus [on|off]" >&2
+      return 1 ;;
   esac
 }
 
@@ -314,30 +465,50 @@ cmd_gaming() {
   case "${1:-on}" in
     on)
       load_state
-      if [[ ! -f "$saved" ]]; then echo "$CURRENT_PERF" > "$saved"; fi
-      cmd_perf low ;;
+      ensure_state_dir || return 1
+      if [[ ! -f "$saved" ]]; then
+        printf '%s\n' "$CURRENT_PERF" | write_atomic "$saved" || return 1
+      fi
+      if ! cmd_perf low; then
+        rm -f "$saved"
+        return 1
+      fi ;;
     off)
       if [[ -f "$saved" ]]; then
-        cmd_perf "$(cat "$saved")"
+        local target
+        if ! target=$(cat "$saved"); then
+          echo "Could not read saved performance mode." >&2
+          return 1
+        fi
+        if ! cmd_perf "$target"; then
+          echo "Could not restore previous performance mode '$target'." >&2
+          return 1
+        fi
         rm -f "$saved"
       fi ;;
-    *) return 1 ;;
+    *)
+      echo "Usage: nabil-os gaming [on|off]" >&2
+      return 1 ;;
   esac
 }
 
 cmd_wallpaper() {
   local wp_dir="$HOME/Pictures/Wallpapers"
   local arg="${1:-list}"
-  mkdir -p "$wp_dir"
+  require_commands python3 || return 1
+  if ! mkdir -p "$wp_dir"; then
+    echo "Could not create wallpaper directory: $wp_dir" >&2
+    return 1
+  fi
 
   mapfile -t wps < <(find "$wp_dir" -maxdepth 1 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.webp" \) | sort)
   if [ "${#wps[@]}" -eq 0 ]; then
-    echo "No wallpapers found in $wp_dir"
-    exit 1
+    echo "No wallpapers found in $wp_dir" >&2
+    return 1
   fi
 
   local current
-  current=$(grep -m1 "^Image=file://" "$HOME/.config/kscreenlockerrc" 2>/dev/null | sed 's|^Image=file://||' || true)
+  current=$(current_wallpaper_path)
 
   if [ "$arg" = "list" ]; then
     echo -e "${CRIM}Wallpapers in $wp_dir:${RST}"
@@ -353,6 +524,7 @@ cmd_wallpaper() {
     return 0
   fi
 
+  require_commands plasma-apply-wallpaperimage kwriteconfig6 || return 1
   local chosen=""
   if [ "$arg" = "next" ]; then
     local idx=-1
@@ -367,14 +539,19 @@ cmd_wallpaper() {
   elif [ -f "$arg" ]; then
     chosen="$(realpath "$arg")"
   else
-    echo "Wallpaper not found: $arg"
-    exit 1
+    echo "Wallpaper not found: $arg" >&2
+    return 1
   fi
 
-  plasma-apply-wallpaperimage "$chosen"
-  kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$chosen"
-  kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key PreviewImage "file://$chosen"
-  if [[ -f "$STATE_DIR/auto-accent" ]]; then cmd_accent auto; fi
+  local url
+  url=$(path_to_url "$chosen") || { echo "Could not build file URL for $chosen" >&2; return 1; }
+  if ! plasma-apply-wallpaperimage "$chosen"; then
+    echo "Could not apply wallpaper: $chosen" >&2
+    return 1
+  fi
+  kwrite --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "$url" || return 1
+  kwrite --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key PreviewImage "$url" || return 1
+  if [[ -f "$STATE_DIR/auto-accent" ]]; then cmd_accent auto || true; fi
   echo -e "${CRIM}✔${RST} Wallpaper switched to ${ORNG}$(basename "$chosen")${RST} (Desktop + Lock Screen)"
 }
 
@@ -387,48 +564,99 @@ snapshot_path() {
 }
 
 cmd_backup() {
-  local snapshot path
-  snapshot_path "${1:-nabil-ember-$(date +%Y-%m-%d_%H-%M-%S-%N)}"
-  mkdir -p "$BACKUP_ROOT"
-  mkdir -m 700 "$snapshot"
-  mkdir "$snapshot/home"
-  (
-    cd "$HOME"
+  local snapshot staging
+  snapshot_path "${1:-nabil-ember-$(date +%Y-%m-%d_%H-%M-%S-%N)}" || return 1
+  if [[ -e "$snapshot" ]]; then
+    echo "Snapshot already exists: $snapshot" >&2
+    return 1
+  fi
+  if ! mkdir -p "$BACKUP_ROOT"; then
+    echo "Could not create backup directory: $BACKUP_ROOT" >&2
+    return 1
+  fi
+  if ! staging=$(mktemp -d "$BACKUP_ROOT/.staging.XXXXXX"); then
+    echo "Could not create staging directory in $BACKUP_ROOT" >&2
+    return 1
+  fi
+  if ! mkdir "$staging/home"; then
+    rm -rf "$staging"
+    echo "Could not prepare snapshot directory" >&2
+    return 1
+  fi
+  if ! (
+    cd "$HOME" || exit 1
     for path in .config/{kdeglobals,kglobalshortcutsrc,konsolerc,kwinrc,kwinrulesrc,kscreenlockerrc,ksplashrc,krunnerrc,dolphinrc,plasmanotifyrc,baloofilerc,klipperrc,plasma-org.kde.plasma.desktop-appletsrc,plasmashellrc,plasmarc,kcminputrc,sweet-neon-prompt.sh} \
-      .config/gtk-{3,4}.0/{settings.ini,gtk.css} .config/autostart/*.desktop \
+      .config/gtk-{3,4}.0/{settings.ini,gtk.css,colors.css,window_decorations.css} .config/autostart/*.desktop \
       .local/share/{color-schemes,icons,konsole,nabil-ember} \
       .local/share/plasma/{plasmoids,look-and-feel,shells/org.kde.plasma.desktop} \
       .local/bin/{nabil-os,sweet-mode-switch.sh,crimson-media.sh,enable-zram.sh,install-lockscreen.sh,sync-kwin-rules.sh} \
       Pictures/Wallpapers; do
       if [[ -e "$path" || -L "$path" ]]; then
-        cp -a --parents "$path" "$snapshot/home/"
+        cp -a --parents "$path" "$staging/home/" || exit 1
       fi
     done
-  )
-  if [[ -f "$STATE_FILE" ]]; then cp "$STATE_FILE" "$snapshot/state.env"; fi
-  touch "$snapshot/.complete"
+  ); then
+    rm -rf "$staging"
+    echo "Backup failed while copying files; incomplete snapshot removed." >&2
+    return 1
+  fi
+  if [[ -f "$STATE_FILE" ]] && ! cp "$STATE_FILE" "$staging/state.env"; then
+    rm -rf "$staging"
+    echo "Backup failed while copying state." >&2
+    return 1
+  fi
+  if ! touch "$staging/.complete"; then
+    rm -rf "$staging"
+    echo "Backup failed while finalizing snapshot." >&2
+    return 1
+  fi
+  if ! mv -T "$staging" "$snapshot"; then
+    rm -rf "$staging"
+    echo "Could not finalize snapshot: $snapshot" >&2
+    return 1
+  fi
   echo "Backup saved to $snapshot"
 }
 
 cmd_restore() {
   local snapshot selected
-  snapshot_path "${1:-}"
+  snapshot_path "${1:-}" || return 1
   selected="$snapshot"
   if [[ ! -f "$selected/.complete" || ! -d "$selected/home" ]]; then
     echo "Missing or incomplete snapshot: $selected" >&2
     return 1
   fi
-  cmd_backup "before-restore-$(date +%s-%N)"
-  cp -a "$selected/home/." "$HOME/"
-  if [[ -f "$selected/state.env" ]]; then cp "$selected/state.env" "$STATE_FILE"; fi
+  if ! cmd_backup "before-restore-$(date +%s-%N)"; then
+    echo "Could not create a safety snapshot; restore aborted." >&2
+    return 1
+  fi
+  if ! cp -a "$selected/home/." "$HOME/"; then
+    echo "Restore failed while copying snapshot files." >&2
+    return 1
+  fi
+  if [[ -f "$selected/state.env" ]]; then
+    ensure_state_dir || { echo "Could not create state directory." >&2; return 1; }
+    if ! cp "$selected/state.env" "$STATE_DIR/state.env.restore.$$" ||
+       ! mv -f "$STATE_DIR/state.env.restore.$$" "$STATE_FILE"; then
+      rm -f "$STATE_DIR/state.env.restore.$$"
+      echo "Restore failed while restoring state." >&2
+      return 1
+    fi
+  fi
   echo "Snapshot restored. Log out and back in to reload desktop settings."
 }
 
 cmd_list() {
-  local marker
+  local marker found=false
   for marker in "$BACKUP_ROOT"/*/.complete; do
-    if [[ -f "$marker" ]]; then basename "$(dirname "$marker")"; fi
+    if [[ -f "$marker" ]]; then
+      found=true
+      basename "$(dirname "$marker")"
+    fi
   done
+  if [ "$found" = false ]; then
+    echo "No snapshots found in $BACKUP_ROOT"
+  fi
 }
 
 case "${1:-help}" in
@@ -450,8 +678,8 @@ case "${1:-help}" in
   list)         cmd_list ;;
   help|-h|--help) cmd_help ;;
   *)
-    echo "Unknown command: $1"
-    cmd_help
+    echo "Unknown command: $1" >&2
+    cmd_help >&2
     exit 1
     ;;
 esac

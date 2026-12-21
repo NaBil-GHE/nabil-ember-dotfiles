@@ -4,7 +4,7 @@
 ![KDE Plasma 6](https://img.shields.io/badge/KDE_Plasma-6.6-EF2929?style=flat-square&logo=kde&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-Wayland-FF651C?style=flat-square&logo=ubuntu&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-8D080D?style=flat-square)
-![Release](https://img.shields.io/badge/Release-v2.0.0-151419?style=flat-square)
+![Release](https://img.shields.io/badge/Release-v2.1.0-151419?style=flat-square)
 
 A lightweight, dark-ember **KDE Plasma 6** rice for Ubuntu/Linux with unified **Ember Glass** theming, custom QML widgets, animated splash screen, performance optimizations, and a personal CLI (`nabil-os`).
 
@@ -89,6 +89,16 @@ nabil-os backup [name]                 # Save a fresh snapshot backup
 nabil-os list                          # List complete snapshots
 nabil-os restore NAME                  # Back up current files, then overlay a snapshot
 ```
+
+CLI commands validate arguments and required tools (for example `wpctl`,
+`kde-inhibit`, `ksplashqml` or a QML runtime) and report failures instead of
+failing silently. In v2.1, Control Center sliders debounce hardware writes
+until you stop dragging, show loading/unavailable states when audio or
+brightness hardware is missing, and ignore stale async replies; the HUD/Control
+Center sync the active theme and performance mode from `nabil-os ui-state` when
+opened. The compact Media pill controls are keyboard accessible (Tab, Enter,
+Return, Space) with visible focus rings, and the installer merges project KWin
+rules without overwriting unrelated rules.
 
 ---
 

@@ -90,9 +90,26 @@ check_dependencies() {
   fi
 }
 
+check_plasma_version() {
+  local raw version major
+  raw=$(plasmashell --version 2>/dev/null || true)
+  version=$(printf '%s\n' "$raw" | grep -oE '[0-9]+(\.[0-9]+)+' | head -1 || true)
+  if [ -z "$version" ]; then
+    log "Warning: could not determine Plasma version; continuing."
+    return 0
+  fi
+  major=${version%%.*}
+  if [ "$major" -lt 6 ]; then
+    echo "Error: KDE Plasma 6 is required (found Plasma $version)." >&2
+    exit 1
+  fi
+  log "Detected KDE Plasma $version"
+}
+
 DISTRO=$(detect_distro)
 log "Detected distribution: $DISTRO"
 check_dependencies
+check_plasma_version
 
 if [ "$DRY_RUN" = true ]; then
   log "[DRY-RUN] Would back up existing KDE configs to $BACKUP_DIR (if not present)"
@@ -144,6 +161,10 @@ for pdir in "$THEME_DIR/plasmoids/"*; do
   pname=$(basename "$pdir")
   rm -rf "$HOME/.local/share/plasma/plasmoids/$pname/contents/ui/NabilEmber"
   cp -a "$THEME_DIR/qml/NabilEmber" "$HOME/.local/share/plasma/plasmoids/$pname/contents/ui/NabilEmber"
+  if [ ! -f "$HOME/.local/share/plasma/plasmoids/$pname/contents/ui/NabilEmber/qmldir" ]; then
+    echo "Error: shared NabilEmber QML module missing for $pname" >&2
+    exit 1
+  fi
 done
 
 # Safe Lock Screen overlay
@@ -151,12 +172,7 @@ if [ -d "$THEME_DIR/lockscreen" ]; then
   "$HOME/.local/bin/install-lockscreen.sh" "$THEME_DIR/lockscreen"
 fi
 
-# 5. Rewrite any /home/nabil-lunix references to $HOME for portability
-if [ "$HOME" != "/home/nabil-lunix" ]; then
-  for f in "$HOME/.config/plasmarc" "$HOME/.config/kscreenlockerrc" "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"; do
-    [ -f "$f" ] && sed -i "s|/home/nabil-lunix|$HOME|g" "$f"
-  done
-fi
+# Portable HOME paths are resolved by scripts/deploy.py for every deployed config.
 
 # 6. Idempotent ~/.bashrc hook (marked cleanly for uninstall.sh)
 if [ -f "$HOME/.bashrc" ] && ! grep -q "# >>> NABIL EMBER >>>" "$HOME/.bashrc" && ! grep -q "sweet-neon-prompt.sh" "$HOME/.bashrc"; then

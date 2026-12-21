@@ -13,6 +13,7 @@ PlasmoidItem {
 
     property string activeMode: "ember"
     readonly property int sensorRateLimit: EmberTokens.lowResource ? 5000 : 2500
+    readonly property string cli: '"$HOME/.local/bin/nabil-os"'
 
     Plasmoid.backgroundHints: PlasmaCore.Types.DefaultBackground | PlasmaCore.Types.ConfigurableBackground
     preferredRepresentation: compactRepresentation
@@ -71,9 +72,20 @@ PlasmoidItem {
     Plasma5Support.DataSource {
         id: actionSource
         engine: "executable"
-        onNewData: (sourceName, data) => disconnectSource(sourceName)
+        onNewData: (sourceName, data) => {
+            disconnectSource(sourceName)
+            if (sourceName.indexOf("ui-state") !== -1 && data["exit code"] === 0 && data["stdout"]) {
+                const state = data["stdout"].trim().split("\n")
+                if (state[0]) root.activeMode = state[0]
+            }
+        }
         function run(cmd) { connectSource(cmd) }
     }
+
+    function syncState() {
+        actionSource.run(root.cli + " ui-state")
+    }
+    onExpandedChanged: if (expanded) syncState()
 
     property var samples: []
     Connections {
@@ -83,9 +95,12 @@ PlasmoidItem {
                 root.samples = root.samples.slice(-23).concat([Number(cpuSensor.value) || 0])
         }
     }
-    readonly property int cpuPct: Math.round(Number(cpuSensor.value) || 0)
-    readonly property int ramPct: Math.round(Number(ramPctSensor.value) || 0)
-    readonly property int cpuTemp: Math.round(Number(tempSensor.value) || 0)
+    readonly property bool cpuReady: cpuSensor.status === Sensors.Sensor.Ready
+    readonly property bool ramReady: ramPctSensor.status === Sensors.Sensor.Ready
+    readonly property bool tempReady: tempSensor.status === Sensors.Sensor.Ready && Number(tempSensor.value) > 0
+    readonly property int cpuPct: cpuReady ? Math.round(Number(cpuSensor.value) || 0) : 0
+    readonly property int ramPct: ramReady ? Math.round(Number(ramPctSensor.value) || 0) : 0
+    readonly property int cpuTemp: tempReady ? Math.round(Number(tempSensor.value)) : 0
 
     compactRepresentation: Item {
         visible: !root.quiet
@@ -112,7 +127,7 @@ PlasmoidItem {
                         color: root.cpuPct > 80 ? EmberTokens.statusDanger : EmberTokens.orangeGlow
                     }
                     Text {
-                        text: root.cpuPct + "%"
+                        text: root.cpuReady ? root.cpuPct + "%" : "—"
                         color: EmberTokens.textSecondary
                         font.family: EmberTokens.fontMono
                         font.pixelSize: EmberTokens.textSm
@@ -129,7 +144,7 @@ PlasmoidItem {
                         color: EmberTokens.crimson
                     }
                     Text {
-                        text: root.ramPct + "%"
+                        text: root.ramReady ? root.ramPct + "%" : "—"
                         color: EmberTokens.textSecondary
                         font.family: EmberTokens.fontMono
                         font.pixelSize: EmberTokens.textSm
@@ -138,12 +153,12 @@ PlasmoidItem {
                 }
 
                 Rectangle {
-                    visible: root.cpuTemp > 0
+                    visible: root.tempReady
                     width: 1; height: 12; color: EmberTokens.borderSubtle
                 }
 
                 Text {
-                    visible: root.cpuTemp > 0
+                    visible: root.tempReady
                     text: root.cpuTemp + "°C"
                     color: root.cpuTemp >= 75 ? EmberTokens.statusDanger : EmberTokens.orangeGlow
                     font.family: EmberTokens.fontMono
@@ -188,7 +203,7 @@ PlasmoidItem {
                 }
                 Item { Layout.fillWidth: true }
                 Rectangle {
-                    visible: root.cpuTemp > 0
+                    visible: root.tempReady
                     width: tempBadgeText.implicitWidth + 12
                     height: 20
                     radius: 10
@@ -215,7 +230,7 @@ PlasmoidItem {
                     Layout.fillWidth: true
                     Text { text: "CPU"; color: EmberTokens.textSecondary; font.family: EmberTokens.fontUi; font.pixelSize: EmberTokens.textMd }
                     Item { Layout.fillWidth: true }
-                    Text { text: root.cpuPct + "%"; color: EmberTokens.orangeGlow; font.family: EmberTokens.fontMono; font.pixelSize: EmberTokens.textMd; font.bold: true }
+                    Text { text: root.cpuReady ? root.cpuPct + "%" : "—"; color: EmberTokens.orangeGlow; font.family: EmberTokens.fontMono; font.pixelSize: EmberTokens.textMd; font.bold: true }
                 }
                 GlassProgressBar {
                     Layout.fillWidth: true
@@ -254,7 +269,11 @@ PlasmoidItem {
                     Text { text: "RAM"; color: EmberTokens.textSecondary; font.family: EmberTokens.fontUi; font.pixelSize: EmberTokens.textMd }
                     Item { Layout.fillWidth: true }
                     Text {
-                        text: (ramUsedSensor.formattedValue ? (ramUsedSensor.formattedValue + " / " + ramTotalSensor.formattedValue + " ") : "") + "(" + root.ramPct + "%)"
+                        text: root.ramReady
+                            ? (ramUsedSensor.formattedValue && ramTotalSensor.formattedValue
+                                ? (ramUsedSensor.formattedValue + " / " + ramTotalSensor.formattedValue + " ") : "")
+                                + "(" + root.ramPct + "%)"
+                            : "—"
                         color: EmberTokens.crimson
                         font.family: EmberTokens.fontMono
                         font.pixelSize: EmberTokens.textSm
@@ -284,37 +303,67 @@ PlasmoidItem {
                     anchors.rightMargin: 10
                     Text { text: "NET"; color: EmberTokens.textMuted; font.family: EmberTokens.fontMono; font.pixelSize: EmberTokens.textXs }
                     Item { Layout.fillWidth: true }
-                    Text { text: "↓ " + (netDownSensor.formattedValue || "0 B/s"); color: EmberTokens.orangeGlow; font.family: EmberTokens.fontMono; font.pixelSize: EmberTokens.textSm; font.bold: true }
-                    Text { text: "↑ " + (netUpSensor.formattedValue || "0 B/s"); color: EmberTokens.crimson; font.family: EmberTokens.fontMono; font.pixelSize: EmberTokens.textSm; font.bold: true }
+                    Text {
+                        text: "↓ " + (netDownSensor.status === Sensors.Sensor.Ready ? (netDownSensor.formattedValue || "0 B/s") : "—")
+                        color: EmberTokens.orangeGlow
+                        font.family: EmberTokens.fontMono
+                        font.pixelSize: EmberTokens.textSm
+                        font.bold: true
+                    }
+                    Text {
+                        text: "↑ " + (netUpSensor.status === Sensors.Sensor.Ready ? (netUpSensor.formattedValue || "0 B/s") : "—")
+                        color: EmberTokens.crimson
+                        font.family: EmberTokens.fontMono
+                        font.pixelSize: EmberTokens.textSm
+                        font.bold: true
+                    }
                 }
             }
 
             GlassDivider { Layout.fillWidth: true }
 
             // Quick Theme Switcher
-            RowLayout {
+            ColumnLayout {
                 Layout.fillWidth: true
                 spacing: EmberTokens.spaceSm
 
-                GlassButton {
+                RowLayout {
                     Layout.fillWidth: true
-                    text: "Nabil Ember"
-                    active: root.activeMode === "ember"
-                    compact: true
-                    onClicked: {
-                        root.activeMode = "ember"
-                        actionSource.run("nabil-os mode ember")
+                    spacing: EmberTokens.spaceSm
+
+                    Repeater {
+                        model: [{ label: "Nabil Ember", id: "ember" }, { label: "Nordic", id: "nordic" }]
+                        GlassButton {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            text: modelData.label
+                            active: root.activeMode === modelData.id
+                            compact: true
+                            onClicked: {
+                                root.activeMode = modelData.id
+                                actionSource.run(root.cli + " theme " + modelData.id)
+                            }
+                        }
                     }
                 }
 
-                GlassButton {
+                RowLayout {
                     Layout.fillWidth: true
-                    text: "Nordic"
-                    active: root.activeMode === "nordic"
-                    compact: true
-                    onClicked: {
-                        root.activeMode = "nordic"
-                        actionSource.run("nabil-os mode nordic")
+                    spacing: EmberTokens.spaceSm
+
+                    Repeater {
+                        model: [{ label: "Obsidian Ice", id: "ice" }, { label: "Minimal", id: "minimal" }]
+                        GlassButton {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            text: modelData.label
+                            active: root.activeMode === modelData.id
+                            compact: true
+                            onClicked: {
+                                root.activeMode = modelData.id
+                                actionSource.run(root.cli + " theme " + modelData.id)
+                            }
+                        }
                     }
                 }
             }

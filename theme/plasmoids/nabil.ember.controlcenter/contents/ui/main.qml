@@ -14,15 +14,47 @@ PlasmoidItem {
 
     Mpris.Mpris2Model { id: media }
     readonly property var player: media.currentPlayer
-    property int volumePercent: 50
+    property int volumePercent: 0
     property bool volumeMuted: false
+    property string audioState: "loading"
+    property string audioError: ""
+    readonly property bool audioAvailable: audioState === "available"
     property int brightnessPercent: 50
     property int brightnessMax: 10000
+    property string brightnessState: "loading"
+    property string brightnessError: ""
+    readonly property bool brightnessAvailable: brightnessState === "available"
     property int batteryPercent: -1
     property string batteryStatus: ""
+    property string activeTheme: "ember"
+    property string activePerf: "balanced"
+    readonly property string cli: '"$HOME/.local/bin/nabil-os"'
+
+    // Request sequencing prevents late async replies from overwriting newer user input.
+    property int requestCounter: 0
+    property int volumeReadToken: 0
+    property int volumeWriteToken: 0
+    property int brightnessReadToken: 0
+    property int brightnessWriteToken: 0
+    property int stateReadToken: 0
+    property int batteryReadToken: 0
 
     Plasmoid.backgroundHints: PlasmaCore.Types.DefaultBackground | PlasmaCore.Types.ConfigurableBackground
     preferredRepresentation: compactRepresentation
+
+    function nextToken() {
+        requestCounter += 1
+        return requestCounter
+    }
+
+    function withToken(cmd, token) {
+        return cmd + " # nabil-req=" + token
+    }
+
+    function tokenFrom(sourceName) {
+        const m = sourceName.match(/# nabil-req=(\d+)/)
+        return m ? parseInt(m[1], 10) : -1
+    }
 
     // Native event-driven Wi-Fi & Bluetooth interfaces (zero polling)
     PlasmaNM.EnabledConnections { id: nmEnabled }
@@ -34,25 +66,80 @@ PlasmoidItem {
         engine: "executable"
 
         onNewData: (sourceName, data) => {
-            if (data["exit code"] === 0 && data["stdout"]) {
-                const out = data["stdout"].trim()
-                if (sourceName.indexOf("wpctl get-volume") !== -1) {
-                    const m = out.match(/Volume:\s*([0-9.]+)/)
-                    if (m) root.volumePercent = Math.min(100, Math.round(parseFloat(m[1]) * 100))
-                    root.volumeMuted = out.indexOf("MUTED") !== -1
-                } else if (sourceName.indexOf("BrightnessControl") !== -1 && sourceName.indexOf("setBrightness") === -1) {
-                    const parts = out.split("|")
-                    if (parts.length >= 2) {
-                        const cur = parseInt(parts[0]) || 0
-                        const mx = parseInt(parts[1]) || 10000
-                        root.brightnessMax = mx
-                        root.brightnessPercent = mx > 0 ? Math.round((cur * 100) / mx) : 50
+            const code = data["exit code"]
+            const out = (data["stdout"] || "").trim()
+            const err = (data["stderr"] || "").trim()
+            const token = root.tokenFrom(sourceName)
+
+            if (sourceName.indexOf("wpctl get-volume") !== -1) {
+                if (token === root.volumeReadToken) {
+                    const m = code === 0 ? out.match(/Volume:\s*([0-9.]+)/) : null
+                    if (m) {
+                        root.volumePercent = Math.min(100, Math.round(parseFloat(m[1]) * 100))
+                        root.volumeMuted = out.indexOf("MUTED") !== -1
+                        root.audioState = "available"
+                        root.audioError = ""
+                    } else if (out.indexOf("__NABIL_NO_WPCTL__") !== -1) {
+                        root.audioState = "unavailable"
+                        root.audioError = "wpctl missing"
+                    } else if (out.indexOf("__NABIL_NO_AUDIO__") !== -1) {
+                        root.audioState = "unavailable"
+                        root.audioError = "No audio device"
+                    } else {
+                        root.audioState = "unavailable"
+                        root.audioError = err !== "" ? "Audio query failed" : "Unavailable"
                     }
-                } else if (sourceName.indexOf("power_supply") !== -1) {
-                    const parts = out.split("|")
+                }
+            } else if (sourceName.indexOf("wpctl set-volume") !== -1 || sourceName.indexOf("wpctl set-mute") !== -1) {
+                if (code !== 0 && token === root.volumeWriteToken) {
+                    root.audioState = "unavailable"
+                    root.audioError = "Audio command failed"
+                }
+            } else if (sourceName.indexOf("BrightnessControl") !== -1 && sourceName.indexOf("setBrightness") === -1) {
+                if (token === root.brightnessReadToken) {
+                    const parts = code === 0 ? out.split("|") : []
                     if (parts.length >= 2) {
-                        root.batteryPercent = parseInt(parts[0]) || 0
-                        root.batteryStatus = parts[1]
+                        const cur = parseInt(parts[0])
+                        const mx = parseInt(parts[1])
+                        if (Number.isFinite(cur) && Number.isFinite(mx) && mx > 0) {
+                            root.brightnessMax = mx
+                            root.brightnessPercent = Math.max(1, Math.min(100, Math.round((cur * 100) / mx)))
+                            root.brightnessState = "available"
+                            root.brightnessError = ""
+                        } else {
+                            root.brightnessState = "unavailable"
+                            root.brightnessError = "Unavailable"
+                        }
+                    } else {
+                        root.brightnessState = "unavailable"
+                        root.brightnessError = err !== "" ? "Brightness query failed" : "Unavailable"
+                    }
+                }
+            } else if (sourceName.indexOf("setBrightness") !== -1) {
+                if (code !== 0 && token === root.brightnessWriteToken) {
+                    root.brightnessState = "unavailable"
+                    root.brightnessError = "Brightness command failed"
+                }
+            } else if (sourceName.indexOf("power_supply") !== -1) {
+                if (token === root.batteryReadToken) {
+                    const parts = code === 0 ? out.split("|") : []
+                    if (parts.length >= 2) {
+                        const pct = parseInt(parts[0])
+                        if (Number.isFinite(pct)) {
+                            root.batteryPercent = Math.max(0, Math.min(100, pct))
+                            root.batteryStatus = parts[1] || ""
+                        }
+                    } else {
+                        root.batteryPercent = -1
+                        root.batteryStatus = ""
+                    }
+                }
+            } else if (sourceName.indexOf("ui-state") !== -1) {
+                if (token === root.stateReadToken && code === 0) {
+                    const state = out.split("\n")
+                    if (state.length >= 2) {
+                        root.activeTheme = state[0] || "ember"
+                        root.activePerf = state[1] || "balanced"
                     }
                 }
             }
@@ -63,13 +150,55 @@ PlasmoidItem {
     }
 
     function refreshOnOpen() {
-        cmdRunner.run("wpctl get-volume @DEFAULT_AUDIO_SINK@")
-        cmdRunner.run("printf '%s|%s' \"$(qdbus6 org.kde.Solid.PowerManagement /org/kde/Solid/PowerManagement/Actions/BrightnessControl brightness 2>/dev/null || echo 5000)\" \"$(qdbus6 org.kde.Solid.PowerManagement /org/kde/Solid/PowerManagement/Actions/BrightnessControl brightnessMax 2>/dev/null || echo 10000)\"")
-        cmdRunner.run("b=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -n1); [ -n \"$b\" ] && printf '%s|%s' \"$(cat \"$b/capacity\")\" \"$(cat \"$b/status\")\"")
+        const stateToken = nextToken()
+        root.stateReadToken = stateToken
+        cmdRunner.run(withToken(cli + " ui-state", stateToken))
+
+        const audioToken = nextToken()
+        root.volumeReadToken = audioToken
+        if (root.audioState !== "available") root.audioState = "loading"
+        cmdRunner.run(withToken("if ! command -v wpctl >/dev/null 2>&1; then printf '__NABIL_NO_WPCTL__'; else timeout 3 wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null || printf '__NABIL_NO_AUDIO__'; fi", audioToken))
+
+        const brightnessToken = nextToken()
+        root.brightnessReadToken = brightnessToken
+        if (root.brightnessState !== "available") root.brightnessState = "loading"
+        cmdRunner.run(withToken("if ! command -v qdbus6 >/dev/null 2>&1; then printf '|'; else b=$(timeout 3 qdbus6 org.kde.Solid.PowerManagement /org/kde/Solid/PowerManagement/Actions/BrightnessControl brightness 2>/dev/null); m=$(timeout 3 qdbus6 org.kde.Solid.PowerManagement /org/kde/Solid/PowerManagement/Actions/BrightnessControl brightnessMax 2>/dev/null); if [ -n \"$b\" ] && [ -n \"$m\" ]; then printf '%s|%s' \"$b\" \"$m\"; else printf '|'; fi; fi", brightnessToken))
+
+        const batteryToken = nextToken()
+        root.batteryReadToken = batteryToken
+        cmdRunner.run(withToken("b=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -n1); if [ -n \"$b\" ]; then printf '%s|%s' \"$(cat \"$b/capacity\")\" \"$(cat \"$b/status\")\"; else exit 1; fi", batteryToken))
     }
 
     onExpandedChanged: if (expanded) refreshOnOpen()
     Component.onCompleted: if (expanded) refreshOnOpen()
+
+    function applyVolume() {
+        if (!root.audioAvailable) return
+        const token = nextToken()
+        root.volumeWriteToken = token
+        cmdRunner.run(withToken("timeout 3 wpctl set-volume @DEFAULT_AUDIO_SINK@ " + (root.volumePercent / 100.0).toFixed(2), token))
+    }
+    function applyBrightness() {
+        if (!root.brightnessAvailable) return
+        const rawVal = Math.round((root.brightnessPercent * root.brightnessMax) / 100)
+        const token = nextToken()
+        root.brightnessWriteToken = token
+        cmdRunner.run(withToken("timeout 3 qdbus6 org.kde.Solid.PowerManagement /org/kde/Solid/PowerManagement/Actions/BrightnessControl setBrightness " + rawVal, token))
+    }
+
+    // Debounced hardware writes: one subprocess per drag, not per step
+    Timer {
+        id: volumeDebounce
+        interval: 120
+        repeat: false
+        onTriggered: root.applyVolume()
+    }
+    Timer {
+        id: brightnessDebounce
+        interval: 120
+        repeat: false
+        onTriggered: root.applyBrightness()
+    }
 
     compactRepresentation: Item {
         Layout.minimumWidth: 36
@@ -166,8 +295,8 @@ PlasmoidItem {
                 RowLayout {
                     Layout.fillWidth: true
                     Text {
-                        text: root.volumeMuted ? "Audio (Muted)" : "Audio"
-                        color: EmberTokens.textSecondary
+                        text: root.audioAvailable && root.volumeMuted ? "Audio (Muted)" : "Audio"
+                        color: root.audioAvailable ? EmberTokens.textSecondary : EmberTokens.textMuted
                         font.family: EmberTokens.fontUi
                         font.pixelSize: EmberTokens.textMd
                     }
@@ -175,27 +304,47 @@ PlasmoidItem {
                     GlassButton {
                         text: root.volumeMuted ? "Unmute" : "Mute"
                         compact: true
+                        enabled: root.audioAvailable
                         active: root.volumeMuted
                         onClicked: {
+                            if (!root.audioAvailable) return
                             root.volumeMuted = !root.volumeMuted
-                            cmdRunner.run("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
+                            root.volumeReadToken = root.nextToken()
+                            const token = root.nextToken()
+                            root.volumeWriteToken = token
+                            cmdRunner.run(withToken("timeout 3 wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", token))
                         }
                     }
                     Text {
-                        text: root.volumePercent + "%"
-                        color: EmberTokens.orangeGlow
+                        text: root.audioState === "loading"
+                            ? "Loading…"
+                            : (root.audioState === "unavailable" ? (root.audioError || "Unavailable") : root.volumePercent + "%")
+                        color: root.audioAvailable ? EmberTokens.orangeGlow : EmberTokens.textMuted
                         font.family: EmberTokens.fontMono
                         font.pixelSize: EmberTokens.textSm
                         font.bold: true
                     }
                 }
                 QQC2.Slider {
+                    id: volumeSlider
                     Layout.fillWidth: true
+                    enabled: root.audioAvailable
+                    opacity: enabled ? 1 : 0.48
                     from: 0; to: 100; stepSize: 2
                     value: root.volumePercent
+                    Accessible.name: "Volume"
                     onMoved: {
+                        if (!root.audioAvailable) return
+                        root.volumeReadToken = root.nextToken()
                         root.volumePercent = Math.round(value)
-                        cmdRunner.run("wpctl set-volume @DEFAULT_AUDIO_SINK@ " + (root.volumePercent / 100.0).toFixed(2))
+                        volumeDebounce.restart()
+                    }
+                    onPressedChanged: if (!pressed && volumeDebounce.running) { volumeDebounce.stop(); root.applyVolume() }
+                }
+                Connections {
+                    target: root
+                    function onVolumePercentChanged() {
+                        if (Math.abs(volumeSlider.value - root.volumePercent) > 0.5) volumeSlider.value = root.volumePercent
                     }
                 }
             }
@@ -208,27 +357,41 @@ PlasmoidItem {
                     Layout.fillWidth: true
                     Text {
                         text: "Brightness"
-                        color: EmberTokens.textSecondary
+                        color: root.brightnessAvailable ? EmberTokens.textSecondary : EmberTokens.textMuted
                         font.family: EmberTokens.fontUi
                         font.pixelSize: EmberTokens.textMd
                     }
                     Item { Layout.fillWidth: true }
                     Text {
-                        text: root.brightnessPercent + "%"
-                        color: EmberTokens.crimson
+                        text: root.brightnessState === "loading"
+                            ? "Loading…"
+                            : (root.brightnessAvailable ? (root.brightnessPercent + "%") : (root.brightnessError || "Unavailable"))
+                        color: root.brightnessAvailable ? EmberTokens.crimson : EmberTokens.textMuted
                         font.family: EmberTokens.fontMono
                         font.pixelSize: EmberTokens.textSm
                         font.bold: true
                     }
                 }
                 QQC2.Slider {
+                    id: brightnessSlider
                     Layout.fillWidth: true
+                    enabled: root.brightnessAvailable
+                    opacity: enabled ? 1 : 0.48
                     from: 5; to: 100; stepSize: 5
                     value: root.brightnessPercent
+                    Accessible.name: "Brightness"
                     onMoved: {
+                        if (!root.brightnessAvailable) return
+                        root.brightnessReadToken = root.nextToken()
                         root.brightnessPercent = Math.round(value)
-                        const rawVal = Math.round((root.brightnessPercent * root.brightnessMax) / 100)
-                        cmdRunner.run("qdbus6 org.kde.Solid.PowerManagement /org/kde/Solid/PowerManagement/Actions/BrightnessControl setBrightness " + rawVal)
+                        brightnessDebounce.restart()
+                    }
+                    onPressedChanged: if (!pressed && brightnessDebounce.running) { brightnessDebounce.stop(); root.applyBrightness() }
+                }
+                Connections {
+                    target: root
+                    function onBrightnessPercentChanged() {
+                        if (Math.abs(brightnessSlider.value - root.brightnessPercent) > 0.5) brightnessSlider.value = root.brightnessPercent
                     }
                 }
             }
@@ -255,13 +418,15 @@ PlasmoidItem {
                     color: EmberTokens.textPrimary
                     font.pixelSize: EmberTokens.textMd
                 }
-                GlassButton { compact: true; text: "‹"; Accessible.name: "Previous"; onClicked: root.player.Previous() }
+                GlassButton { compact: true; text: "‹"; Accessible.name: "Previous"; enabled: !!root.player; onClicked: root.player.Previous() }
                 GlassButton {
                     compact: true
+                    Accessible.name: root.player && root.player.playbackStatus === Mpris.PlaybackStatus.Playing ? "Pause" : "Play"
+                    enabled: !!root.player
                     text: root.player && root.player.playbackStatus === Mpris.PlaybackStatus.Playing ? "Pause" : "Play"
                     onClicked: root.player.PlayPause()
                 }
-                GlassButton { compact: true; text: "›"; Accessible.name: "Next"; onClicked: root.player.Next() }
+                GlassButton { compact: true; text: "›"; Accessible.name: "Next"; enabled: !!root.player; onClicked: root.player.Next() }
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -271,8 +436,13 @@ PlasmoidItem {
                         required property string modelData
                         text: modelData
                         compact: true
+                        active: root.activeTheme === modelData.toLowerCase()
                         Layout.fillWidth: true
-                        onClicked: cmdRunner.run('"$HOME/.local/bin/nabil-os" theme ' + modelData.toLowerCase())
+                        onClicked: {
+                            root.stateReadToken = root.nextToken()
+                            root.activeTheme = modelData.toLowerCase()
+                            cmdRunner.run(root.cli + " theme " + modelData.toLowerCase())
+                        }
                     }
                 }
             }
@@ -281,15 +451,20 @@ PlasmoidItem {
                 GlassButton {
                     text: "Low resource"
                     compact: true
-                    active: EmberTokens.lowResource
+                    active: root.activePerf === "low"
                     Layout.fillWidth: true
-                    onClicked: cmdRunner.run('"$HOME/.local/bin/nabil-os" perf ' + (active ? "balanced" : "low"))
+                    onClicked: {
+                        root.stateReadToken = root.nextToken()
+                        const next = root.activePerf === "low" ? "balanced" : "low"
+                        root.activePerf = next
+                        cmdRunner.run(root.cli + " perf " + next)
+                    }
                 }
                 GlassButton {
                     text: "Ember Settings"
                     compact: true
                     Layout.fillWidth: true
-                    onClicked: cmdRunner.run('"$HOME/.local/bin/nabil-os" settings')
+                    onClicked: cmdRunner.run(root.cli + " settings")
                 }
             }
             // System Settings & Lock

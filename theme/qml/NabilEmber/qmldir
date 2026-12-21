@@ -3,5 +3,6 @@ singleton EmberTokens 1.0 EmberTokens.qml
 GlassSurface 1.0 GlassSurface.qml
 GlassPill 1.0 GlassPill.qml
 GlassButton 1.0 GlassButton.qml
+EmberCompactButton 1.0 EmberCompactButton.qml
 GlassProgressBar 1.0 GlassProgressBar.qml
 GlassDivider 1.0 GlassDivider.qml

@@ -19,6 +19,7 @@ Shared, lightweight Qt Quick 6 design tokens and reusable components located in 
 | `EmberTokens` | Singleton design tokens (colors, spacing, radii, typography, animation timings) |
 | `GlassSurface` | Translucent card with neutral rim + single lightweight specular sheen |
 | `GlassPill` | Compact panel pill with hover/active border transition |
-| `GlassButton` | Interactive button with pressed/hover/active/focus states |
+| `GlassButton` | Interactive button with pressed/hover/active/disabled states, keyboard activation (Enter/Space) and a visible 2px focus ring |
+| `EmberCompactButton` | Lightweight compact button for pill/toolbar controls with Tab focus, Enter/Return/Space activation, disabled state and a visible 2px focus ring |
 | `GlassProgressBar` | Horizontal progress bar with Deep Red → Crimson/Orange fill |
 | `GlassDivider` | Subtle `1px` ember separator |

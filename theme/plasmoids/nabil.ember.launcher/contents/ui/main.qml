@@ -33,7 +33,17 @@ PlasmoidItem {
         if (expanded) {
             root.queryText = ""
             root.selectedIndex = 0
+            searchField.text = ""
+            resultsList.currentIndex = 0
         }
+    }
+
+    function selectResult(index) {
+        if (resultsList.count <= 0) return
+        const clamped = Math.max(0, Math.min(resultsList.count - 1, index))
+        resultsList.currentIndex = clamped
+        root.selectedIndex = clamped
+        resultsList.positionViewAtIndex(clamped, ListView.Contain)
     }
 
     function launchIndex(idx) {
@@ -126,7 +136,7 @@ PlasmoidItem {
                 implicitHeight: 46
                 leftPadding: 14
                 rightPadding: 14
-                text: root.queryText
+                text: ""
                 color: EmberTokens.textPrimary
                 placeholderTextColor: EmberTokens.textMuted
                 placeholderText: "Search apps, commands, math..."
@@ -150,28 +160,29 @@ PlasmoidItem {
                 }
 
                 onTextChanged: {
+                    if (root.queryText === text) return
                     root.queryText = text
                     root.selectedIndex = 0
                     resultsList.currentIndex = 0
                 }
 
                 Keys.onDownPressed: {
-                    if (resultsList.count > 0) {
-                        resultsList.currentIndex = (resultsList.currentIndex + 1) % resultsList.count
-                        root.selectedIndex = resultsList.currentIndex
-                    }
+                    root.selectResult(resultsList.currentIndex + 1)
                 }
                 Keys.onUpPressed: {
-                    if (resultsList.count > 0) {
-                        resultsList.currentIndex = (resultsList.currentIndex - 1 + resultsList.count) % resultsList.count
-                        root.selectedIndex = resultsList.currentIndex
-                    }
+                    root.selectResult(resultsList.currentIndex - 1)
                 }
                 Keys.onReturnPressed: root.launchIndex(resultsList.currentIndex)
                 Keys.onEnterPressed: root.launchIndex(resultsList.currentIndex)
                 Keys.onEscapePressed: {
-                    if (text.length > 0) root.queryText = ""
-                    else root.expanded = false
+                    if (text.length > 0) {
+                        root.queryText = ""
+                        text = ""
+                        root.selectedIndex = 0
+                        resultsList.currentIndex = 0
+                    } else {
+                        root.expanded = false
+                    }
                 }
             }
 
@@ -185,6 +196,10 @@ PlasmoidItem {
                 clip: true
                 spacing: EmberTokens.spaceXs
                 currentIndex: 0
+                onCountChanged: {
+                    if (currentIndex >= count) currentIndex = Math.max(0, count - 1)
+                    else if (currentIndex < 0 && count > 0) currentIndex = 0
+                }
                 model: root.searching
                     ? (runnerModel.count > 0 ? runnerModel.modelForRow(0) : null)
                     : recentModel
@@ -231,9 +246,13 @@ PlasmoidItem {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onEntered: resultsList.currentIndex = rowItem.index
+                        onEntered: {
+                            resultsList.currentIndex = rowItem.index
+                            root.selectedIndex = rowItem.index
+                        }
                         onClicked: {
                             resultsList.currentIndex = rowItem.index
+                            root.selectedIndex = rowItem.index
                             root.launchIndex(rowItem.index)
                         }
                     }
@@ -242,7 +261,7 @@ PlasmoidItem {
                 Text {
                     anchors.centerIn: parent
                     visible: resultsList.count === 0
-                    text: root.searching ? "No matches" : "Type to search apps or commands"
+                    text: root.searching ? "No matches" : "No recent apps"
                     color: EmberTokens.textMuted
                     font.family: EmberTokens.fontUi
                     font.pixelSize: EmberTokens.textMd

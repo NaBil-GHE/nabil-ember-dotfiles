@@ -66,23 +66,26 @@ ApplicationWindow {
             border.color: button.visualFocus ? "#F2F2F5" : button.selected ? app.accent : "#30303A"
             Behavior on color { ColorAnimation { duration: app.performance === "low" ? 0 : 120 } }
         }
-        contentItem: Row {
-            spacing: 9
-            leftPadding: Math.max(0, (width - caption.implicitWidth - (dot.visible ? 23 : 0)) / 2)
-            Rectangle {
-                id: dot
-                width: 14; height: 14; radius: 7
-                anchors.verticalCenter: parent.verticalCenter
-                color: button.swatch
-                visible: color.a > 0
-            }
-            Text {
-                id: caption
-                anchors.verticalCenter: parent.verticalCenter
-                text: button.text
-                color: "#F2F2F5"
-                font.pixelSize: 14
-                font.weight: button.selected ? Font.DemiBold : Font.Normal
+        contentItem: Item {
+            implicitHeight: 44
+            Row {
+                anchors.centerIn: parent
+                spacing: 9
+                Rectangle {
+                    id: dot
+                    width: 14; height: 14; radius: 7
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: button.swatch
+                    visible: color.a > 0
+                }
+                Text {
+                    id: caption
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: button.text
+                    color: "#F2F2F5"
+                    font.pixelSize: 14
+                    font.weight: button.selected ? Font.DemiBold : Font.Normal
+                }
             }
         }
     }
@@ -131,8 +134,15 @@ ApplicationWindow {
                     color: "white"; font.pixelSize: 42; font.weight: Font.Light
                     text: Qt.formatTime(new Date(), "hh:mm")
                     Timer {
-                        interval: 30000; running: app.visible; repeat: true
-                        onTriggered: clock.text = Qt.formatTime(new Date(), "hh:mm")
+                        id: clockTimer
+                        running: app.visible
+                        repeat: false
+                        interval: 60000 - (new Date().getSeconds() * 1000 + new Date().getMilliseconds()) + 50
+                        onTriggered: {
+                            clock.text = Qt.formatTime(new Date(), "hh:mm")
+                            interval = 60000 - (new Date().getSeconds() * 1000 + new Date().getMilliseconds()) + 50
+                            restart()
+                        }
                     }
                 }
                 Text {

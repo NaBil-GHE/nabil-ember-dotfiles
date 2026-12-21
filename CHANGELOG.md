@@ -2,6 +2,26 @@
 
 All notable changes to **Nabil Ember** are documented in this file.
 
+## [v2.1.0] - 2026-12-21
+
+### Fixed
+- **Ember Settings (`theme/settings/Settings.qml`):** replaced the Qt 6.10-only `Row.leftPadding` centering hack in `ActionButton` with an `anchors.centerIn` content item, and aligned the preview clock to the minute.
+- **Portable deployment (`scripts/deploy.py`, `install.sh`):** deployed `.config` files no longer keep the author's `/home/nabil-lunix` paths; file URLs are percent-encoded for spaces/non-ASCII home directories, while source configs remain untouched.
+- **KWin rule sync (`theme/bin/sync-kwin-rules.sh`):** merges only project-managed rules into the existing `kwinrulesrc`, preserves unrelated rules and comments, reuses stable rule IDs, removes duplicates on reinstall, migrates legacy rule descriptions, and writes atomically; install/uninstall backup and restore the original file.
+- **`nabil-os` CLI (`theme/bin/nabil-os`):**
+  - `settings` finds `qml6` (`/usr/lib/qt6/bin/qml6`, `qml6`) and reports a missing QML file.
+  - `ui-state` and `accent` tolerate a missing `kscreenlockerrc`; wallpaper paths are percent-encoded/decoded (`file://` URLs with spaces now work).
+  - Invalid `focus`/`gaming` arguments print usage; `reload`, `splash` and `focus` fail gracefully when required tools or services are unavailable.
+  - Required external commands are validated before use; config/state/accent writes are atomic; `backup` stages into a temporary directory and cleans up on failure; `restore` validates snapshots, aborts if the safety backup fails, and reports copy errors.
+  - `backup` now includes GTK `colors.css` and `window_decorations.css`; `list` reports when no snapshots exist.
+- **Shared QML (`theme/qml/NabilEmber/`):** `GlassButton` disabled buttons ignore clicks and keys, mouse clicks take keyboard focus, and keyboard focus shows a 2px ring; added `EmberCompactButton` for accessible compact controls.
+- **Control Center (`nabil.ember.controlcenter`):** volume and brightness writes are debounced (120 ms, flushed on release) instead of spawning one subprocess per drag step; audio has explicit loading/available/unavailable states (detecting missing `wpctl` or audio devices) and disables controls when unavailable; command failures and timeouts are handled asynchronously; request tokens prevent stale replies from overwriting newer user selections; brightness shows "Unavailable" when no backlight is reported.
+- **HUD (`nabil.sweetneon.hud`):** missing sensors show `—` instead of `0%`/`0°C`; the quick theme switcher covers all four themes and syncs the active theme.
+- **Launcher (`nabil.ember.launcher`):** removed the fragile `TextField` text binding, Escape reliably clears the query, and keyboard selection scrolls into view and clamps when results change.
+- **Media (`nabil.crimson.media`):** compact controls are keyboard-accessible `EmberCompactButton` instances with Tab focus, Enter/Return/Space activation, visible focus rings, and disabled states without a controllable player; accessible names and the playing-state icon are preserved.
+- **Lock Screen (`theme/lockscreen/LockScreenUi.qml`):** removed the unused deprecated `Qt5Compat.GraphicalEffects` import.
+- **Installer & Tests:** `install.sh` rejects Plasma < 6 and verifies the bundled `NabilEmber/qmldir` per Plasmoid; `tests/installer.sh` runs with a home path containing spaces and non-ASCII characters and adds regression coverage for the version check, bundled QML module, portable config rewriting, KWin rule merge/stable IDs/legacy migration/uninstall restore, invalid CLI arguments, missing commands, backup/restore failures, corrupt state fallback, missing `kscreenlockerrc`, encoded wallpaper URLs, GTK backup coverage and snapshot listing.
+
 ## [v2.0.0] - 2026-12-11
 
 ### Added
