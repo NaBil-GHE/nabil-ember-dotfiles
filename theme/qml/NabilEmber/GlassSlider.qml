@@ -8,6 +8,7 @@ QQC2.Slider {
 
     hoverEnabled: true
     padding: 0
+    activeFocusOnTab: true
     implicitWidth: 200
     implicitHeight: Math.max(EmberTokens.controlHeightCompact, EmberTokens.sliderHandleSize + EmberTokens.spaceSm)
 
@@ -18,8 +19,8 @@ QQC2.Slider {
         height: EmberTokens.sliderTrackHeight
         radius: height / 2
         color: EmberTokens.surfaceTrack
-        border.color: EmberTokens.borderSubtle
-        border.width: EmberTokens.borderWidth
+        border.color: slider.activeFocus && slider.enabled ? EmberTokens.borderFocus : EmberTokens.borderSubtle
+        border.width: slider.activeFocus && slider.enabled ? EmberTokens.focusRingWidth : EmberTokens.borderWidth
 
         Rectangle {
             width: parent.width * slider.visualPosition

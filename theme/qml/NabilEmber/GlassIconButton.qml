@@ -1,9 +1,11 @@
 import QtQuick
+import org.kde.kirigami as Kirigami
 
 Rectangle {
     id: btn
 
     property string icon: ""
+    property string iconName: ""
     property string accessibleName: ""
     property bool active: false
     property int iconSize: EmberTokens.typeBody
@@ -42,8 +44,21 @@ Rectangle {
         ColorAnimation { duration: EmberTokens.animFast }
     }
 
+    Kirigami.Icon {
+        anchors.centerIn: parent
+        visible: btn.iconName !== ""
+        width: Math.max(14, btn.iconSize + 3)
+        height: width
+        source: btn.iconName
+        color: !btn.enabled
+            ? EmberTokens.textDisabled
+            : (btn.active ? EmberTokens.textPrimary : EmberTokens.textSecondary)
+        isMask: true
+    }
+
     Text {
         anchors.centerIn: parent
+        visible: btn.iconName === ""
         text: btn.icon
         color: !btn.enabled
             ? EmberTokens.textDisabled

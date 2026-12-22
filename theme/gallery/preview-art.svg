@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1B0A0D"/>
+      <stop offset="0.55" stop-color="#3A0B12"/>
+      <stop offset="1" stop-color="#0D0D11"/>
+    </linearGradient>
+    <linearGradient id="ember" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF3547"/>
+      <stop offset="1" stop-color="#FF713D"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.72" cy="0.28" r="0.72">
+      <stop offset="0" stop-color="#FF713D" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#FF3547" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#FF3547" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="160" height="160" rx="18" fill="url(#bg)"/>
+  <rect width="160" height="160" rx="18" fill="url(#glow)"/>
+  <circle cx="116" cy="44" r="18" fill="#FF713D" opacity="0.85"/>
+  <circle cx="116" cy="44" r="30" fill="none" stroke="#FF3547" stroke-width="2" opacity="0.55"/>
+  <path d="M0 118 C34 92 58 138 92 112 C118 92 138 104 160 88 L160 160 L0 160 Z" fill="url(#ember)" opacity="0.88"/>
+  <path d="M0 136 C40 114 72 148 108 126 C130 114 146 122 160 112 L160 160 L0 160 Z" fill="#0D0D11" opacity="0.72"/>
+  <path d="M18 38 H68" stroke="#F2F2F5" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+  <path d="M18 52 H48" stroke="#F2F2F5" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+  <rect x="18" y="132" width="12" height="12" rx="3" fill="#FF3547"/>
+  <rect x="36" y="132" width="12" height="12" rx="3" fill="#FF713D" opacity="0.75"/>
+</svg>

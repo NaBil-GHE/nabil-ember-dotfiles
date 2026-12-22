@@ -7,6 +7,7 @@ Row {
     property string text: ""
     property string accessibleName: ""
     property bool showDot: true
+    property real maxTextWidth: 0
     property int dotSize: EmberTokens.statusDotSize
     property color dotColor: EmberTokens.statusColor(status)
 
@@ -31,11 +32,13 @@ Row {
     Text {
         anchors.verticalCenter: parent.verticalCenter
         visible: indicator.text !== ""
+        width: indicator.maxTextWidth > 0 ? Math.min(implicitWidth, indicator.maxTextWidth) : implicitWidth
         text: indicator.text
         color: indicator.enabled ? EmberTokens.textSecondary : EmberTokens.textDisabled
         font.family: EmberTokens.fontMono
         font.pixelSize: EmberTokens.typeMetricCompact
         font.weight: EmberTokens.weightMedium
+        elide: Text.ElideRight
     }
 
     Accessible.role: Accessible.StaticText

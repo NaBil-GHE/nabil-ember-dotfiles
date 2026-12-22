@@ -7,12 +7,12 @@
             }
         ],
         "Category": "System Information",
-        "Description": "Lightweight Liquid Glass Control Center (Wi-Fi, Bluetooth, Audio, Brightness, Battery, Settings)",
+        "Description": "Ember Control Center v2: quick settings, audio, brightness, media, themes, performance and system status",
         "Icon": "configure-toolbars",
         "Id": "nabil.ember.controlcenter",
         "License": "GPL-3.0",
         "Name": "Ember Control Center",
-        "Version": "1.0"
+        "Version": "2.0.0"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

@@ -62,7 +62,7 @@ Want your previous KDE desktop back? One command:
   - `nabil.sweetneon.hud` — Native `KSysGuard` CPU / RAM / Temp / Net HUD (pauses when hidden)
   - `nabil.sweetneon.clock` — Minimalist desktop clock (minute-aligned timer)
   - `nabil.crimson.media` — Event-driven `Mpris2Model` media pill
-  - `nabil.ember.controlcenter` — Unified Wi-Fi, Bluetooth, Audio, Brightness, Battery & Settings control center
+  - `nabil.ember.controlcenter` — Ember Control Center v2: compact, keyboard-accessible quick settings (Wi-Fi, Bluetooth, Focus Mode, Gaming Mode), audio and brightness with unavailable/failure states, event-driven media card, Ember/Nordic/Minimal/Ice theme cards, Balanced/Low-Resource controls, and battery/system status footer. Presentation lives in the shared `theme/qml/NabilControlCenter/` module while the Plasmoid owns hardware state and commands; no new polling.
   - `nabil.ember.launcher` — Fast Kicker/KRunner launcher with keyboard navigation & recent apps
 
 ---
@@ -97,9 +97,12 @@ failing silently. In v2.1, Control Center sliders debounce hardware writes
 until you stop dragging, show loading/unavailable states when audio or
 brightness hardware is missing, and ignore stale async replies; the HUD/Control
 Center sync the active theme and performance mode from `nabil-os ui-state` when
-opened. The compact Media pill controls are keyboard accessible (Tab, Enter,
-Return, Space) with visible focus rings, and the installer merges project KWin
-rules without overwriting unrelated rules.
+opened. In v2.2, Control Center distinguishes unavailable hardware, loading and
+command failures, preserves previous state when a theme/performance command
+cannot be confirmed, keeps media actions capability-checked, and suspends work
+while closed. The compact Media pill controls are keyboard accessible (Tab,
+Enter, Return, Space) with visible focus rings, and the installer merges project
+KWin rules without overwriting unrelated rules.
 
 ---
 
@@ -126,6 +129,26 @@ qml6 -I /usr/lib/x86_64-linux-gnu/qt6/qml -I theme/qml theme/gallery/Gallery.qml
 The gallery switches between Ember, Obsidian Ice, Nordic and Minimal, and between
 balanced and low-resource motion. See [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)
 for tokens, component states and accessibility rules.
+
+The gallery also embeds an isolated **Control Center v2 preview** with mock-only
+state (normal, no audio, no brightness, no media, loading, command failures and
+no hardware). For a standalone preview or offscreen screenshot:
+
+```bash
+qml6 -I /usr/lib/x86_64-linux-gnu/qt6/qml -I theme/qml \
+  theme/gallery/ControlCenterPreviewWindow.qml -- --scenario=normal --theme=ember
+
+QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME=kde \
+  qml6 -I /usr/lib/x86_64-linux-gnu/qt6/qml -I theme/qml \
+  theme/gallery/ControlCenterPreviewWindow.qml -- \
+  --scenario=failures --theme=nordic --no-controls \
+  --screenshot=/tmp/control-center-preview.png
+```
+
+The preview never loads the live Plasmoid or touches audio, brightness, network,
+Bluetooth or session settings. Options include `--scenario=`, `--theme=`,
+`--low-resource`, `--no-controls`, `--panel-width=`, `--panel-height=`, `--width=`,
+`--height=`, `--smoke` and `--screenshot=`; panel width is minimum `240 px`.
 
 ## Backups and recovery
 

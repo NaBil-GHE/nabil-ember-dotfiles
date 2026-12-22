@@ -88,9 +88,13 @@ without layout redesigns:
 - **Clock:** display typography tokens and tracking.
 - **Media:** `GlassSectionHeader`, `GlassCard` artwork frame, `GlassStatusIndicator`,
   `GlassIconButton` transport controls.
-- **Control Center:** `GlassSectionHeader`, `GlassStatusIndicator`, `GlassToggle`
-  for Wi-Fi/Bluetooth, `GlassSlider` for audio/brightness, `GlassIconButton` transport,
-  accessible battery progress.
+- **Control Center v2:** a presentation-only `NabilControlCenter` module
+  (`ControlCenterPanel`, `ControlCenterTile`, `ControlCenterThemeCard`) built from
+  `GlassSurface`, `GlassSectionHeader`, `GlassStatusIndicator`, `GlassButton`,
+  `GlassIconButton`, `GlassSlider`, `GlassProgressBar` and `GlassDivider`. The
+  Plasmoid `main.qml` stays a hardware/CLI controller and keeps the existing
+  debounced writes, request sequencing, unavailable states and event-driven
+  PlasmaNM/BluezQt/MPRIS bindings. See [Control Center v2](#control-center-v2).
 - **Launcher:** `GlassSectionHeader`, tokenized search field, row geometry and typography.
 - **Ember Settings:** shared tokens, `GlassSectionHeader`, `GlassToggle`, theme-aware
   accent/background, and low-resource animation disabling.
@@ -112,3 +116,81 @@ QT_QPA_PLATFORM=offscreen qml6 -I /usr/lib/x86_64-linux-gnu/qt6/qml \
 
 The installer deploys the gallery to `~/.local/share/nabil-ember/gallery/`
 alongside the shared module at `~/.local/share/nabil-ember/qml/NabilEmber/`.
+
+## Control Center v2
+
+`nabil.ember.controlcenter` separates reusable presentation from hardware state:
+
+- **`theme/qml/NabilControlCenter/`** is a pure presentation module. It imports
+  only Qt Quick and `NabilEmber`, owns no hardware interfaces or shell commands,
+  and exposes state properties and action signals.
+  - `ControlCenterPanel` — compact header, quick-settings grid, audio/brightness,
+    media card, Appearance cards, Performance controls and battery/system footer.
+  - `ControlCenterTile` — keyboard-accessible quick-settings tile with icon,
+    label, state text, active/loading/unavailable feedback and accessible name.
+  - `ControlCenterThemeCard` — compact theme swatch card with palette previews
+    and an explicit selected indicator.
+- **`theme/plasmoids/nabil.ember.controlcenter/contents/ui/main.qml`** remains
+  the controller. It owns `Mpris2Model`, `PlasmaNM`, `BluezQt`,
+  `Plasma5Support`, the `nabil-os` CLI, debounce timers and request tokens, and
+  passes plain state into `ControlCenterPanel`. It subscribes to BluezQt init
+  events and keeps existing 120 ms volume/brightness debounce, stale-reply
+  protection and action guards.
+- **No new polling or background work:** state refreshes on open or user action;
+  MPRIS/network/Bluetooth update from native signals; work is visibility-gated
+  by the popup's `expanded`/`visible` state.
+- **Failure handling:** unavailable audio/brightness/Wi-Fi/Bluetooth show an
+  explicit state and disable controls. Theme and performance changes are
+  confirmed from `nabil-os ui-state`; failed, timed-out or malformed replies keep
+  the previous state and show an error instead of optimistic UI. Gaming Mode
+  displays that it owns performance until disabled.
+- **Responsive layout:** quick tiles switch to one column below `300 px`
+  (keeping full labels legible), theme cards switch to a 2×2 grid below
+  `260 px`, and media transport moves below the track details below `300 px`.
+  The panel is height-capped with an internal `Flickable`, focus-following
+  scrolling and a subtle scroll affordance for very narrow or short popups.
+- **Keyboard and accessibility:** tiles, sliders, transport buttons, theme
+  cards and footer actions are focusable with visible focus rings and
+  accessible names/roles. Disabled/unavailable controls are skipped.
+- **Low-resource mode:** `EmberTokens.lowResource` disables nonessential motion
+  and specular sheen across the panel.
+
+### Isolated Preview
+
+`theme/gallery/ControlCenterPreview.qml` renders `ControlCenterPanel` with
+mock-only state and emits requests for theme, performance, scenario and
+panel-width changes. It never imports Plasma, BluezQt, MPRIS or shell helpers
+and never touches live hardware or session state. `Gallery.qml` embeds it; the
+standalone `ControlCenterPreviewWindow.qml` adds CLI controls and offscreen
+screenshot capture.
+
+Scenarios: `normal`, `no-audio`, `no-brightness`, `no-media`, `loading`,
+`failures`, `no-hardware`. Themes: `ember`, `nordic`, `minimal`, `ice`.
+Performance: Balanced or Low Resource.
+
+```bash
+# Standalone preview with mock scenarios (options shown with defaults)
+qml6 -I /usr/lib/x86_64-linux-gnu/qt6/qml -I theme/qml \
+  theme/gallery/ControlCenterPreviewWindow.qml -- \
+  --scenario=normal --theme=ember --panel-width=392
+
+# Offscreen smoke check
+QT_QPA_PLATFORM=offscreen qml6 -I /usr/lib/x86_64-linux-gnu/qt6/qml \
+  -I theme/qml theme/gallery/ControlCenterPreviewWindow.qml -- --smoke
+
+# Offscreen screenshot of a scenario (all mock state; never launches Plasma)
+QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME=kde \
+  qml6 -I /usr/lib/x86_64-linux-gnu/qt6/qml -I theme/qml \
+  theme/gallery/ControlCenterPreviewWindow.qml -- \
+  --scenario=failures --theme=nordic --no-controls \
+  --screenshot=/tmp/control-center-preview.png
+```
+
+Other options: `--low-resource`, `--no-controls`, `--panel-width=<px>`
+(minimum `240`), `--panel-height=<px>`, `--width=<px>`, `--height=<px>`.
+
+The installer bundles `NabilControlCenter` into the Control Center Plasmoid and
+deploys the gallery preview assets to
+`~/.local/share/nabil-ember/gallery/`. `tests/installer.sh` verifies the
+deployed/bundled module, preview assets and imports, and checks that the preview
+and shared presentation files contain no live Plasma/BluezQt/MPRIS imports.

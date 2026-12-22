@@ -69,9 +69,21 @@ test -f "$HOME/.local/share/nabil-ember/settings/Settings.qml"
 grep -Fq 'import "../qml/NabilEmber"' "$HOME/.local/share/nabil-ember/settings/Settings.qml"
 test -f "$HOME/.local/share/nabil-ember/gallery/Gallery.qml"
 grep -Fq 'import "../qml/NabilEmber"' "$HOME/.local/share/nabil-ember/gallery/Gallery.qml"
+for asset in ControlCenterPreview.qml ControlCenterPreviewWindow.qml preview-art.svg; do
+  test -f "$HOME/.local/share/nabil-ember/gallery/$asset"
+done
+grep -Fq 'import "../qml/NabilControlCenter"' "$HOME/.local/share/nabil-ember/gallery/ControlCenterPreview.qml"
 for pname in "$HOME"/.local/share/plasma/plasmoids/nabil.*; do
   test -f "$pname/contents/ui/NabilEmber/qmldir"
 done
+test -f "$HOME/.local/share/plasma/plasmoids/nabil.ember.controlcenter/contents/ui/NabilControlCenter/qmldir"
+grep -Fq 'import "NabilControlCenter"' "$HOME/.local/share/plasma/plasmoids/nabil.ember.controlcenter/contents/ui/main.qml"
+if grep -Eq 'org\.kde\.plasma|BluezQt|Plasma5Support|Mpris' \
+    "$HOME/.local/share/nabil-ember/gallery/ControlCenterPreview.qml" \
+    "$HOME/.local/share/nabil-ember/gallery/ControlCenterPreviewWindow.qml" \
+    "$HOME/.local/share/nabil-ember/qml/NabilControlCenter/"*.qml; then
+  exit 1
+fi
 python3 - "$HOME" <<'PY'
 import pathlib, sys
 home = pathlib.Path(sys.argv[1])
@@ -92,6 +104,15 @@ for pname in (
     mod = home / ".local/share/plasma/plasmoids" / pname / "contents/ui/NabilEmber"
     for name in expected:
         assert (mod / f"{name}.qml").is_file(), (pname, name)
+cc_expected = ["ControlCenterPanel", "ControlCenterTile", "ControlCenterThemeCard"]
+cc_mod = home / ".local/share/nabil-ember/qml/NabilControlCenter"
+cc_qmldir = (cc_mod / "qmldir").read_text(encoding="utf-8")
+for name in cc_expected:
+    assert name in cc_qmldir, name
+    assert (cc_mod / f"{name}.qml").is_file(), name
+bundled = home / ".local/share/plasma/plasmoids/nabil.ember.controlcenter/contents/ui/NabilControlCenter"
+for name in cc_expected:
+    assert (bundled / f"{name}.qml").is_file(), name
 PY
 # Deployed configs must not retain the original author's hardcoded home path,
 # and file URLs must be percent-encoded for spaces/non-ASCII HOME paths.

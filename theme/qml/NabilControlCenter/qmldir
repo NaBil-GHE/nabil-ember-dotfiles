@@ -1,0 +1,4 @@
+module NabilControlCenter
+ControlCenterPanel 1.0 ControlCenterPanel.qml
+ControlCenterTile 1.0 ControlCenterTile.qml
+ControlCenterThemeCard 1.0 ControlCenterThemeCard.qml

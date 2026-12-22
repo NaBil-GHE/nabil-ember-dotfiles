@@ -11,16 +11,21 @@ All notable changes to **Nabil Ember** are documented in this file.
   - New shared components: `GlassCard`, `GlassSectionHeader`, `GlassStatusIndicator`, `GlassToggle`, `GlassSlider`, `GlassIconButton`.
   - Refined `GlassSurface`, `GlassPill`, `GlassButton`, `EmberCompactButton`, `GlassProgressBar`, and `GlassDivider` with consistent hover/pressed/focus/disabled states, keyboard activation, accessible names/roles, and low-resource motion gating.
 - **Standalone Component Gallery (`theme/gallery/Gallery.qml`):** covers palette, typography, all surface levels, controls, sliders/progress/status, focus/disabled states, all four theme variants, and balanced/low-resource modes without requiring a live Plasma session. Deployed to `~/.local/share/nabil-ember/gallery/` and bundled with the shared QML module.
+- **Ember Control Center v2 (`nabil.ember.controlcenter`, version `2.0.0`):**
+  - Added the pure presentation module `theme/qml/NabilControlCenter/` (`ControlCenterPanel`, `ControlCenterTile`, `ControlCenterThemeCard`) built exclusively on `NabilEmber` tokens/components, with responsive quick tiles (one column below `300 px`), responsive media card, 2×2 narrow theme cards, scroll affordance with focus-following scrolling, keyboard focus rings and accessible names/roles.
+  - Reworked the Plasmoid `main.qml` into a hardware/CLI controller: event-driven `Mpris2Model` capability/artwork/status checks, `PlasmaNM` availability, reactive `BluezQt` init handling, Focus/Gaming controls, audio/brightness loading and unavailable states, and confirmed theme/performance changes from `nabil-os ui-state` that preserve the previous state on failed or malformed replies and show errors instead of optimistic UI. Existing debounce timers, request sequencing and visibility-gated work are preserved.
+  - Added the isolated mock-only preview `theme/gallery/ControlCenterPreview.qml` (scenarios: normal, no audio, no brightness, no media, loading, command failures, no hardware; four themes; Balanced/Low Resource; NabilEmber-only imports, no live Plasma/BluezQt/MPRIS) embedded in `Gallery.qml`, plus standalone `ControlCenterPreviewWindow.qml` with CLI arguments, smoke mode and offscreen screenshot capture. Added `theme/gallery/preview-art.svg`.
+  - Refined shared `GlassIconButton` (`iconName` for Kirigami icons), `GlassSlider` (focus ring) and `GlassStatusIndicator` (`maxTextWidth`).
 
 ### Changed
 - **Plasmoids & Ember Settings:** incrementally applied the shared tokens and components without layout redesigns or behavior regressions:
   - HUD uses `GlassSectionHeader`, `GlassStatusIndicator`, `GlassCard`, and semantic typography.
   - Clock uses semantic display typography and tracking.
   - Media uses `GlassSectionHeader`, `GlassCard` artwork framing, `GlassStatusIndicator`, and `GlassIconButton` transport controls.
-  - Control Center uses `GlassSectionHeader`, `GlassStatusIndicator`, `GlassToggle` for Wi-Fi/Bluetooth, `GlassSlider` for audio/brightness, `GlassIconButton` transport, and accessible battery progress.
+  - Control Center v2 uses the pure `NabilControlCenter` presentation module and shared controls for quick settings, audio/brightness, media transport, theme cards and performance controls, while its Plasmoid remains the hardware/CLI controller.
   - Launcher uses `GlassSectionHeader` and tokenized search/row geometry and typography.
   - Ember Settings imports the shared module, follows the active theme/resource mode, uses `GlassSectionHeader` and `GlassToggle`, and removes hardcoded palette/typography values.
-- **Docs & Tests:** documented the v2 tokens/components/gallery in `docs/DESIGN_SYSTEM.md` and `README.md`; `tests/installer.sh` now verifies the deployed shared module contents, Settings/gallery imports, and gallery deployment.
+- **Installer & Docs:** `install.sh` bundles `NabilControlCenter` into the Control Center Plasmoid and deploys the preview assets; `tests/installer.sh` verifies the deployed/bundled module, preview imports and absence of live Plasma/BluezQt/MPRIS imports in preview/shared presentation files, in addition to the shared module, Settings/gallery imports and gallery deployment. Updated `docs/DESIGN_SYSTEM.md` and `README.md` with Control Center v2 architecture, preview scenarios/CLI and offscreen screenshot usage.
 
 ## [v2.1.0] - 2026-12-21
 

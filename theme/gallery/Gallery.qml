@@ -17,6 +17,8 @@ ApplicationWindow {
     font.family: EmberTokens.fontUi
 
     readonly property bool smokeTest: Qt.application.arguments.indexOf("--smoke") !== -1
+    property string previewScenario: "normal"
+    property int previewPanelWidth: 392
     readonly property var themeOptions: [
         { id: "ember", label: "Ember" },
         { id: "ice", label: "Obsidian Ice" },
@@ -318,6 +320,24 @@ ApplicationWindow {
                 color: EmberTokens.textMuted
                 font.family: EmberTokens.fontUi
                 font.pixelSize: EmberTokens.typeCaption
+            }
+
+            GlassSectionHeader {
+                Layout.fillWidth: true
+                text: "Ember Control Center v2"
+                caption: "Isolated preview · mock state"
+            }
+
+            ControlCenterPreview {
+                Layout.fillWidth: true
+                previewTheme: EmberTokens.themeOverride !== "" ? EmberTokens.themeOverride : "ember"
+                lowResourceMode: EmberTokens.resourceMode === "low"
+                scenario: gallery.previewScenario
+                panelWidth: gallery.previewPanelWidth
+                onThemeRequested: (id) => EmberTokens.themeOverride = id
+                onLowResourceRequested: (low) => EmberTokens.resourceMode = low ? "low" : "balanced"
+                onScenarioRequested: (id) => gallery.previewScenario = id
+                onPanelWidthRequested: (width) => gallery.previewPanelWidth = width
             }
         }
     }
