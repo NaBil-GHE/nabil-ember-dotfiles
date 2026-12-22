@@ -6,6 +6,14 @@ trap 'rm -rf "$work"' EXIT
 export HOME="$work/home with spaces ü" XDG_STATE_HOME="$work/state" PATH="$work/bin:$PATH"
 unset NABIL_BACKUP_DIR
 mkdir -p "$work/bin" "$HOME/.config/gtk-3.0" "$HOME/.config/Code/User"
+mapfile -d '' -t wallpapers < <(find theme/wallpapers -maxdepth 1 -type f -print0 | sort -z)
+test "${#wallpapers[@]}" -gt 0
+check_wallpapers() {
+  local wallpaper
+  for wallpaper in "${wallpapers[@]}"; do
+    cmp "$wallpaper" "$HOME/Pictures/Wallpapers/${wallpaper##*/}"
+  done
+}
 for cmd in systemd-run kde-inhibit plasmashell plasma-apply-wallpaperimage kwriteconfig6 qdbus6 systemctl plasma-apply-colorscheme plasma-apply-desktoptheme sudo; do
   cat > "$work/bin/$cmd" <<'STUB'
 #!/usr/bin/env bash
@@ -114,20 +122,86 @@ bundled = home / ".local/share/plasma/plasmoids/nabil.ember.controlcenter/conten
 for name in cc_expected:
     assert (bundled / f"{name}.qml").is_file(), name
 PY
+check_wallpapers
 # Deployed configs must not retain the original author's hardcoded home path,
 # and file URLs must be percent-encoded for spaces/non-ASCII HOME paths.
-if grep -Fq '/home/nabil-lunix' "$HOME/.config/kscreenlockerrc" "$HOME/.config/plasmarc" "$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"; then
-  exit 1
-fi
-python3 - "$HOME" <<'PY'
+# Derive all expected values from the source configs instead of personal names.
+python3 - "$HOME" "$PWD/theme/config" <<'PY'
 import pathlib, sys, urllib.parse
+
 home = pathlib.Path(sys.argv[1])
-encoded = urllib.parse.quote(str(home), safe="/")
-for name in ("kscreenlockerrc", "plasma-org.kde.plasma.desktop-appletsrc"):
-    text = (home / ".config" / name).read_text(encoding="utf-8")
-    expected = "Image=file://" + encoded + "/Pictures/Wallpapers/itachi-ember.jpg"
-    assert expected in text, (name, expected, text)
-assert str(home) + "/Pictures/Wallpapers/nabil-ember-wallpaper.jpg" in (home / ".config/plasmarc").read_text(encoding="utf-8")
+source = pathlib.Path(sys.argv[2])
+
+
+def read_values(path):
+    values = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if "=" in line:
+            key, value = line.split("=", 1)
+            values.setdefault(key, []).append(value)
+    return values
+
+
+def rewrite_file_url(url, source_home):
+    assert url.startswith("file://"), url
+    path = urllib.parse.unquote(urllib.parse.urlsplit(url).path)
+    assert path.startswith(source_home + "/"), (url, source_home)
+    target = str(home) + path[len(source_home):]
+    return "file://" + urllib.parse.quote(target, safe="/:@")
+
+
+def assert_line(path, key, value):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    expected = f"{key}={value}"
+    assert expected in lines, (path.name, expected, lines)
+
+
+ks_src = read_values(source / "kscreenlockerrc")
+pl_src = read_values(source / "plasma-org.kde.plasma.desktop-appletsrc")
+pm_src = read_values(source / "plasmarc")
+
+image_url = next(v for v in ks_src.get("Image", []) if v.startswith("file://"))
+image_path = urllib.parse.unquote(urllib.parse.urlsplit(image_url).path)
+assert "/Pictures/" in image_path, image_path
+source_home = image_path.split("/Pictures/", 1)[0]
+assert source_home and source_home != str(home), source_home
+
+encoded_home = urllib.parse.quote(str(home), safe="/:@")
+assert encoded_home != str(home), "test HOME must exercise URL encoding"
+ks_dst = home / ".config/kscreenlockerrc"
+pl_dst = home / ".config/plasma-org.kde.plasma.desktop-appletsrc"
+pm_dst = home / ".config/plasmarc"
+for deployed in (ks_dst, pl_dst, pm_dst):
+    assert source_home not in deployed.read_text(encoding="utf-8"), deployed.name
+
+# Lock screen: Image, PreviewImage and SlidePaths must be rewritten strictly.
+for key in ("Image", "PreviewImage"):
+    assert ks_src.get(key), f"missing source {key}"
+    expected_url = rewrite_file_url(ks_src[key][0], source_home)
+    assert expected_url.startswith("file://" + encoded_home + "/"), expected_url
+    assert " " not in expected_url and "ü" not in expected_url
+    assert_line(ks_dst, key, expected_url)
+assert ks_src.get("SlidePaths"), "missing source SlidePaths"
+ks_slide = ks_src["SlidePaths"][0]
+assert source_home in ks_slide, ks_slide
+assert_line(ks_dst, "SlidePaths", ks_slide.replace(source_home, str(home)))
+
+# Plasma layout: Image and SlidePaths must be rewritten strictly.
+for key in ("Image", "SlidePaths"):
+    assert pl_src.get(key), f"missing source plasma {key}"
+    value = pl_src[key][0]
+    if key == "Image":
+        assert_line(pl_dst, key, rewrite_file_url(value, source_home))
+    else:
+        assert source_home in value, value
+        assert_line(pl_dst, key, value.replace(source_home, str(home)))
+
+# plasmarc: every usersWallpapers path must be rewritten for this HOME.
+assert pm_src.get("usersWallpapers"), "missing source usersWallpapers"
+users = pm_src["usersWallpapers"][0].split(",")
+assert users and all(p.startswith(source_home + "/") for p in users), users
+expected_users = ",".join(str(home) + p[len(source_home):] for p in users)
+assert_line(pm_dst, "usersWallpapers", expected_users)
 PY
 # Managed KWin rules merge with unrelated user rules and stay stable on reinstall.
 grep -Fq '# personal KWin rules' "$HOME/.config/kwinrulesrc"
@@ -161,11 +235,11 @@ mv "$HOME/.config/kscreenlockerrc" "$work/kscreenlockerrc.bak"
 "$cli" ui-state >/dev/null
 mv "$work/kscreenlockerrc.bak" "$HOME/.config/kscreenlockerrc"
 # Wallpaper paths with spaces and non-ASCII characters are written as encoded file URLs
-cp theme/wallpapers/P3.png "$HOME/Pictures/Wallpapers/my wall.png"
+printf 'wallpaper fixture\n' > "$HOME/Pictures/Wallpapers/my wall.png"
 "$cli" wallpaper "my wall.png"
 grep -q 'my%20wall.png' "$HOME/events"
 rm -f "$HOME/Pictures/Wallpapers/my wall.png"
-cp theme/wallpapers/P3.png "$HOME/Pictures/Wallpapers/winter ü.png"
+printf 'wallpaper fixture\n' > "$HOME/Pictures/Wallpapers/winter ü.png"
 "$cli" wallpaper "winter ü.png"
 grep -q 'winter%20%C3%BC.png' "$HOME/events"
 rm -f "$HOME/Pictures/Wallpapers/winter ü.png"
@@ -195,7 +269,7 @@ rm -rf "$XDG_STATE_HOME/nabil-ember/snapshots/incomplete"
 "$cli" theme minimal
 "$cli" restore demo
 cmp theme/gtk-3.0/gtk.css "$HOME/.config/gtk-3.0/gtk.css"
-cmp theme/wallpapers/P3.png "$HOME/Pictures/Wallpapers/P3.png"
+check_wallpapers
 # Corrupt state values fall back to safe defaults.
 printf 'CURRENT_THEME="bogus"\nCURRENT_PERF="bogus"\n' > "$XDG_STATE_HOME/nabil-ember/state.env"
 "$cli" ui-state > "$work/ui"
@@ -206,7 +280,9 @@ cmp "$work/original" "$HOME/.config/Code/User/settings.json"
 cmp "$work/kwinrules.original" "$HOME/.config/kwinrulesrc"
 test ! -e "$HOME/.config/kdeglobals"
 test ! -e "$cli"
-test ! -e "$HOME/Pictures/Wallpapers/P3.png"
+for wallpaper in "${wallpapers[@]}"; do
+  test ! -e "$HOME/Pictures/Wallpapers/${wallpaper##*/}"
+done
 test ! -e "$XDG_STATE_HOME/nabil-ember/state.env"
 diff -u <(echo '# local') "$HOME/.bashrc"
 
