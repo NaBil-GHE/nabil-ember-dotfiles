@@ -63,7 +63,7 @@ Want your previous KDE desktop back? One command:
   - `nabil.sweetneon.clock` — Minimalist desktop clock (minute-aligned timer)
   - `nabil.crimson.media` — Event-driven `Mpris2Model` media pill
   - `nabil.ember.controlcenter` — Ember Control Center v2: compact, keyboard-accessible quick settings (Wi-Fi, Bluetooth, Focus Mode, Gaming Mode), audio and brightness with unavailable/failure states, event-driven media card, Ember/Nordic/Minimal/Ice theme cards, Balanced/Low-Resource controls, and battery/system status footer. Presentation lives in the shared `theme/qml/NabilControlCenter/` module while the Plasmoid owns hardware state and commands; no new polling.
-  - `nabil.ember.launcher` — Fast Kicker/KRunner launcher with keyboard navigation & recent apps
+  - `nabil.ember.launcher` — Ember Smart Launcher v2 (`2.0.0`): compact, keyboard-first smart search over installed apps, native KDE file search (Baloo via KRunner) and System Settings providers, pinned and recent/frequent apps with local bounded persistence, and allowlisted Ember quick actions (settings, theme, performance, Focus and Gaming modes). Presentation lives in the shared `theme/qml/NabilLauncher/` module plus a pure `launcherSearch.js` ranking/state library while the Plasmoid owns live models, persistence and launch execution; no custom indexer, polling or telemetry.
 
 ---
 
@@ -102,7 +102,11 @@ command failures, preserves previous state when a theme/performance command
 cannot be confirmed, keeps media actions capability-checked, and suspends work
 while closed. The compact Media pill controls are keyboard accessible (Tab,
 Enter, Return, Space) with visible focus rings, and the installer merges project
-KWin rules without overwriting unrelated rules.
+KWin rules without overwriting unrelated rules. Ember Smart Launcher v2 caches
+the native KDE app model, runs KRunner file/settings queries only while open
+with a short debounce, hides unavailable providers, executes only fixed
+allowlisted Ember actions, and keeps pinned/recent state local with bounded
+sanitized storage.
 
 ---
 
@@ -149,6 +153,50 @@ The preview never loads the live Plasmoid or touches audio, brightness, network,
 Bluetooth or session settings. Options include `--scenario=`, `--theme=`,
 `--low-resource`, `--no-controls`, `--panel-width=`, `--panel-height=`, `--width=`,
 `--height=`, `--smoke` and `--screenshot=`; panel width is minimum `240 px`.
+
+The gallery also embeds an isolated **Ember Smart Launcher v2 preview** with
+mock fixtures for pinned/recent apps, ranked search results, actions, files,
+settings, loading/error/empty states and a large list. Preview actions never
+launch apps or run shell commands. For a standalone preview, keyboard smoke
+check or offscreen screenshot:
+
+```bash
+qml6 -I /usr/lib/x86_64-linux-gnu/qt6/qml -I theme/qml \
+  theme/gallery/LauncherPreviewWindow.qml -- --scenario=normal --theme=ember
+
+QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME=kde \
+  qml6 -I /usr/lib/x86_64-linux-gnu/qt6/qml -I theme/qml \
+  theme/gallery/LauncherPreviewWindow.qml -- --smoke --scenario=actions
+
+QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME=kde \
+  qml6 -I /usr/lib/x86_64-linux-gnu/qt6/qml -I theme/qml \
+  theme/gallery/LauncherPreviewWindow.qml -- --keyboard-smoke
+
+QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME=kde \
+  qml6 -I /usr/lib/x86_64-linux-gnu/qt6/qml -I theme/qml \
+  theme/gallery/LauncherPreviewWindow.qml -- \
+  --scenario=search --theme=nordic --no-controls \
+  --screenshot=/tmp/launcher-preview.png
+```
+
+Scenarios: `normal`, `search`, `actions`, `no-results`, `no-files`, `loading`,
+`error`, `history-off`, `large`. Options include `--scenario=`, `--theme=`,
+`--low-resource`, `--no-controls`, `--panel-width=`, `--panel-height=`, `--width=`,
+`--height=`, `--smoke`, `--keyboard-smoke` and `--screenshot=`.
+
+Launcher search and state logic are tested directly in Node (no QML needed):
+
+```bash
+node tests/launcher_search_test.js
+```
+
+It validates matching, ranking, deduplication, highlighting, bounded/malformed
+pinned/history state and benchmarks search latency on synthetic 100, 500 and
+1,000 app datasets (local average ~0.7 / 2.1 / 3.0 ms). Launcher keyboard
+controls are Up/Down, Enter/Return, Escape, Tab/Shift+Tab and Ctrl+P; pinned
+apps and optional launch history are stored locally in
+`~/.config/nabil-ember-launcherrc` and can be cleared or disabled from the
+panel.
 
 ## Backups and recovery
 

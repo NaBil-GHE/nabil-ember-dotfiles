@@ -114,7 +114,7 @@ check_plasma_version
 if [ "$DRY_RUN" = true ]; then
   log "[DRY-RUN] Would back up existing KDE configs to $BACKUP_DIR (if not present)"
   log "[DRY-RUN] Would deploy Nabil Ember configs, icons, Konsole, GTK3/4, Splash, Lock Screen, and 5 QML Plasmoids"
-  log "[DRY-RUN] Would sync shared NabilEmber QML module into each Plasmoid and NabilControlCenter into the Control Center"
+  log "[DRY-RUN] Would sync shared NabilEmber QML module into each Plasmoid, NabilControlCenter into the Control Center and NabilLauncher into the Launcher"
   log "[DRY-RUN] Would apply initial theme: $THEME_CHOICE and sync KWin workspace rules"
   [ "$WITH_DEPS" = true ] && log "[DRY-RUN] Would run scripts/install-deps-${DISTRO}.sh"
   [ "$WITH_VSCODE" = true ] && log "[DRY-RUN] Would merge Nabil Ember settings into VS Code"
@@ -170,6 +170,15 @@ for pdir in "$THEME_DIR/plasmoids/"*; do
     cp -a "$THEME_DIR/qml/NabilControlCenter" "$HOME/.local/share/plasma/plasmoids/$pname/contents/ui/NabilControlCenter"
     if [ ! -f "$HOME/.local/share/plasma/plasmoids/$pname/contents/ui/NabilControlCenter/qmldir" ]; then
       echo "Error: Control Center presentation QML module missing for $pname" >&2
+      exit 1
+    fi
+  fi
+  if [ "$pname" = "nabil.ember.launcher" ]; then
+    rm -rf "$HOME/.local/share/plasma/plasmoids/$pname/contents/ui/NabilLauncher"
+    cp -a "$THEME_DIR/qml/NabilLauncher" "$HOME/.local/share/plasma/plasmoids/$pname/contents/ui/NabilLauncher"
+    if [ ! -f "$HOME/.local/share/plasma/plasmoids/$pname/contents/ui/NabilLauncher/qmldir" ] \
+       || [ ! -f "$HOME/.local/share/plasma/plasmoids/$pname/contents/ui/NabilLauncher/launcherSearch.js" ]; then
+      echo "Error: Launcher presentation QML module missing for $pname" >&2
       exit 1
     fi
   fi

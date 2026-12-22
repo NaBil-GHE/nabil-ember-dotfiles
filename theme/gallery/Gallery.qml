@@ -19,6 +19,8 @@ ApplicationWindow {
     readonly property bool smokeTest: Qt.application.arguments.indexOf("--smoke") !== -1
     property string previewScenario: "normal"
     property int previewPanelWidth: 392
+    property string launcherScenario: "normal"
+    property int launcherPanelWidth: 432
     readonly property var themeOptions: [
         { id: "ember", label: "Ember" },
         { id: "ice", label: "Obsidian Ice" },
@@ -338,6 +340,24 @@ ApplicationWindow {
                 onLowResourceRequested: (low) => EmberTokens.resourceMode = low ? "low" : "balanced"
                 onScenarioRequested: (id) => gallery.previewScenario = id
                 onPanelWidthRequested: (width) => gallery.previewPanelWidth = width
+            }
+
+            GlassSectionHeader {
+                Layout.fillWidth: true
+                text: "Ember Smart Launcher v2"
+                caption: "Isolated preview · mock fixtures"
+            }
+
+            LauncherPreview {
+                Layout.fillWidth: true
+                previewTheme: EmberTokens.themeOverride !== "" ? EmberTokens.themeOverride : "ember"
+                lowResourceMode: EmberTokens.resourceMode === "low"
+                scenario: gallery.launcherScenario
+                panelWidth: gallery.launcherPanelWidth
+                onThemeRequested: (id) => EmberTokens.themeOverride = id
+                onLowResourceRequested: (low) => EmberTokens.resourceMode = low ? "low" : "balanced"
+                onScenarioRequested: (id) => gallery.launcherScenario = id
+                onPanelWidthRequested: (width) => gallery.launcherPanelWidth = width
             }
         }
     }

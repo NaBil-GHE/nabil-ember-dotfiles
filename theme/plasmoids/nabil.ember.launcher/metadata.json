@@ -7,12 +7,12 @@
             }
         ],
         "Category": "Application Launchers",
-        "Description": "Lightweight Liquid Glass application launcher with KRunner search, recent apps, and keyboard navigation",
+        "Description": "Ember Smart Launcher v2: fast keyboard-first app search with pinned/recent apps, native KDE file and settings providers, and allowlisted Ember quick actions",
         "Icon": "start-here-kde-symbolic",
         "Id": "nabil.ember.launcher",
         "License": "GPL-3.0",
         "Name": "Ember Launcher",
-        "Version": "1.0"
+        "Version": "2.0.0"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

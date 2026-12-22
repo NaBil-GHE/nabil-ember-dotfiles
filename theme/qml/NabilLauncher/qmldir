@@ -1,0 +1,6 @@
+module NabilLauncher
+LauncherPanel 1.0 LauncherPanel.qml
+LauncherSearchBar 1.0 LauncherSearchBar.qml
+LauncherResultItem 1.0 LauncherResultItem.qml
+LauncherCategoryBar 1.0 LauncherCategoryBar.qml
+LauncherPinnedGrid 1.0 LauncherPinnedGrid.qml

@@ -77,23 +77,37 @@ test -f "$HOME/.local/share/nabil-ember/settings/Settings.qml"
 grep -Fq 'import "../qml/NabilEmber"' "$HOME/.local/share/nabil-ember/settings/Settings.qml"
 test -f "$HOME/.local/share/nabil-ember/gallery/Gallery.qml"
 grep -Fq 'import "../qml/NabilEmber"' "$HOME/.local/share/nabil-ember/gallery/Gallery.qml"
-for asset in ControlCenterPreview.qml ControlCenterPreviewWindow.qml preview-art.svg; do
+for asset in ControlCenterPreview.qml ControlCenterPreviewWindow.qml LauncherPreview.qml LauncherPreviewWindow.qml preview-art.svg; do
   test -f "$HOME/.local/share/nabil-ember/gallery/$asset"
 done
 grep -Fq 'import "../qml/NabilControlCenter"' "$HOME/.local/share/nabil-ember/gallery/ControlCenterPreview.qml"
+grep -Fq 'import "../qml/NabilLauncher"' "$HOME/.local/share/nabil-ember/gallery/LauncherPreview.qml"
+grep -Fq 'launcherSearch.js' "$HOME/.local/share/nabil-ember/gallery/LauncherPreview.qml"
+grep -Fq 'LauncherPreview' "$HOME/.local/share/nabil-ember/gallery/Gallery.qml"
 for pname in "$HOME"/.local/share/plasma/plasmoids/nabil.*; do
   test -f "$pname/contents/ui/NabilEmber/qmldir"
 done
 test -f "$HOME/.local/share/plasma/plasmoids/nabil.ember.controlcenter/contents/ui/NabilControlCenter/qmldir"
 grep -Fq 'import "NabilControlCenter"' "$HOME/.local/share/plasma/plasmoids/nabil.ember.controlcenter/contents/ui/main.qml"
+test -f "$HOME/.local/share/plasma/plasmoids/nabil.ember.launcher/contents/ui/NabilLauncher/qmldir"
+test -f "$HOME/.local/share/plasma/plasmoids/nabil.ember.launcher/contents/ui/NabilLauncher/launcherSearch.js"
+grep -Fq 'import "NabilLauncher"' "$HOME/.local/share/plasma/plasmoids/nabil.ember.launcher/contents/ui/main.qml"
+grep -Fq 'NabilLauncher/launcherSearch.js' "$HOME/.local/share/plasma/plasmoids/nabil.ember.launcher/contents/ui/main.qml"
 if grep -Eq 'org\.kde\.plasma|BluezQt|Plasma5Support|Mpris' \
     "$HOME/.local/share/nabil-ember/gallery/ControlCenterPreview.qml" \
     "$HOME/.local/share/nabil-ember/gallery/ControlCenterPreviewWindow.qml" \
     "$HOME/.local/share/nabil-ember/qml/NabilControlCenter/"*.qml; then
   exit 1
 fi
+if grep -Eq 'org\.kde\.plasma|org\.kde\.runner|Kicker|PlasmoidItem|Plasma5Support|BluezQt|Mpris|DataSource' \
+    "$HOME/.local/share/nabil-ember/gallery/LauncherPreview.qml" \
+    "$HOME/.local/share/nabil-ember/gallery/LauncherPreviewWindow.qml" \
+    "$HOME/.local/share/nabil-ember/qml/NabilLauncher/"*.qml \
+    "$HOME/.local/share/nabil-ember/qml/NabilLauncher/launcherSearch.js"; then
+  exit 1
+fi
 python3 - "$HOME" <<'PY'
-import pathlib, sys
+import json, pathlib, sys
 home = pathlib.Path(sys.argv[1])
 expected = [
     "EmberTokens", "GlassSurface", "GlassCard", "GlassPill", "GlassButton",
@@ -121,6 +135,25 @@ for name in cc_expected:
 bundled = home / ".local/share/plasma/plasmoids/nabil.ember.controlcenter/contents/ui/NabilControlCenter"
 for name in cc_expected:
     assert (bundled / f"{name}.qml").is_file(), name
+launcher_expected = [
+    "LauncherPanel", "LauncherSearchBar", "LauncherResultItem",
+    "LauncherCategoryBar", "LauncherPinnedGrid",
+]
+l_mod = home / ".local/share/nabil-ember/qml/NabilLauncher"
+l_qmldir = (l_mod / "qmldir").read_text(encoding="utf-8")
+for name in launcher_expected:
+    assert name in l_qmldir, name
+    assert (l_mod / f"{name}.qml").is_file(), name
+assert (l_mod / "launcherSearch.js").is_file()
+l_bundled = home / ".local/share/plasma/plasmoids/nabil.ember.launcher/contents/ui/NabilLauncher"
+for name in launcher_expected:
+    assert (l_bundled / f"{name}.qml").is_file(), name
+assert (l_bundled / "launcherSearch.js").is_file()
+launcher_meta = json.loads(
+    (home / ".local/share/plasma/plasmoids/nabil.ember.launcher/metadata.json").read_text(encoding="utf-8")
+)
+assert launcher_meta["KPlugin"]["Id"] == "nabil.ember.launcher"
+assert launcher_meta["KPlugin"]["Version"] == "2.0.0", launcher_meta["KPlugin"]["Version"]
 PY
 check_wallpapers
 # Deployed configs must not retain the original author's hardcoded home path,

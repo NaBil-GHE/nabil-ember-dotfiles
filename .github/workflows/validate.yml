@@ -19,6 +19,9 @@ jobs:
             bash -n "$script"
           done
 
+      - name: Test launcher search library and latency benchmarks
+        run: node tests/launcher_search_test.js
+
       - name: Validate JSON files
         run: |
           python3 -c '

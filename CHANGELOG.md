@@ -2,6 +2,21 @@
 
 All notable changes to **Nabil Ember** are documented in this file.
 
+## [v2.3.0] - 2026-12-22
+
+### Added
+- **Ember Smart Launcher v2 (`nabil.ember.launcher`, version `2.0.0`):**
+  - Added the pure presentation module `theme/qml/NabilLauncher/` (`LauncherPanel`, `LauncherSearchBar`, `LauncherResultItem`, `LauncherCategoryBar`, `LauncherPinnedGrid`) built on `NabilEmber` tokens/components, with an Ember header, prominent search, category filters, bounded pinned grid, recent/frequent chips (clear + enable/disable), ranked lazy results with icons/descriptions/highlighting/badges/shortcut hints, loading/error/empty states, optional confirmation bar and responsive narrow/wide layout.
+  - Added `theme/qml/NabilLauncher/launcherSearch.js`: pure `.pragma library` search library with case/diacritic-insensitive token matching, tiered exact/prefix/word/substring/fuzzy ranking, field weights, deterministic tie-breaking, cross-provider deduplication, escaped highlighting and bounded/sanitized pinned/history state.
+  - Reworked the launcher Plasmoid `main.qml` into a controller that caches the native `Kicker.RootModel` all-apps model (rebuilt only on Kicker refresh), adds debounced KRunner providers for native Baloo file search and System Settings with local availability probes (unavailable categories stay hidden, locale-independent result classification), allowlisted Ember quick actions (settings, themes, performance, Focus/Gaming, KDE System Settings), optional local launch history tracking only Ember Launcher app launches, and safely persisted pinned apps.
+  - Local state is stored as sanitized bounded JSON in `~/.config/nabil-ember-launcherrc` (`[Launcher] state=...` via `kreadconfig6`/`kwriteconfig6` with fallback), with debounced non-overlapping writes, request tokens, malformed-config recovery, removed-app “Unavailable” entries with unpin, and no telemetry/network/external collection.
+  - Added isolated mock-only preview `theme/gallery/LauncherPreview.qml` (scenarios: normal, search, actions, no-results, no-files, loading, error, history-off, large; four themes; low-resource mode) embedded in `Gallery.qml`, plus standalone `LauncherPreviewWindow.qml` supporting CLI options, `--smoke`, `--keyboard-smoke` and offscreen screenshots.
+- **Launcher tests and benchmarks:** added `tests/launcher_search_test.js` covering normalization, match tiers, ranking, dedupe, highlight escaping, malformed/bounded pinned/history state and latency on synthetic 100/500/1,000-app datasets (local averages about 0.7 / 2.1 / 3.0 ms, p95 under 5 ms); wired into `.github/workflows/validate.yml`.
+
+### Changed
+- **Launcher keyboard/accessibility/responsiveness:** autofocus search, Up/Down navigation with selection clamp and scroll-into-view, Enter/Return activation, Escape clear/close/cancel-confirm, Tab/Shift+Tab category cycling, Ctrl+P pin toggle, hover/right-click pinning, duplicate-launch guard, accessible names/roles/focus rings and low-resource motion gating. Browse view stays anchored to the pinned/recent header until navigation moves down.
+- **Installer & docs:** `install.sh` bundles `NabilLauncher` (including `launcherSearch.js`) into the Launcher Plasmoid and updates dry-run output; `tests/installer.sh` verifies the deployed/bundled module, launcher metadata version and preview isolation (no live Plasma/Kicker/KRunner/Plasma5Support imports in preview/presentation files). Updated `docs/DESIGN_SYSTEM.md` and `README.md` with launcher v2 architecture, providers, actions, persistence, keyboard controls, performance, benchmark results and preview CLI usage.
+
 ## [v2.2.0] - 2026-12-21
 
 ### Added
