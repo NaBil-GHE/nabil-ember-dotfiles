@@ -62,7 +62,7 @@ jobs:
       QT_QPA_PLATFORM: offscreen
     steps:
       - name: Install Qt 6, Kirigami and PySide6
-        run: pacman -Syu --noconfirm --needed python pyside6 qt6-declarative kirigami kconfig util-linux
+        run: pacman -Syu --noconfirm --needed python pyside6 qt6-declarative kirigami plasma5support kconfig util-linux
 
       - name: Checkout repository
         uses: actions/checkout@v4
