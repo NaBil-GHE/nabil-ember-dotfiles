@@ -21,6 +21,7 @@ ApplicationWindow {
     property int previewPanelWidth: 392
     property string launcherScenario: "normal"
     property int launcherPanelWidth: 432
+    property string settingsScenario: "normal"
     readonly property var themeOptions: [
         { id: "ember", label: "Ember" },
         { id: "ice", label: "Obsidian Ice" },
@@ -358,6 +359,23 @@ ApplicationWindow {
                 onLowResourceRequested: (low) => EmberTokens.resourceMode = low ? "low" : "balanced"
                 onScenarioRequested: (id) => gallery.launcherScenario = id
                 onPanelWidthRequested: (width) => gallery.launcherPanelWidth = width
+            }
+
+            GlassSectionHeader {
+                Layout.fillWidth: true
+                text: "Ember Settings v2"
+                caption: "Isolated preview · mock state"
+            }
+
+            SettingsPreview {
+                Layout.fillWidth: true
+                previewTheme: EmberTokens.themeOverride !== "" ? EmberTokens.themeOverride : "ember"
+                lowResourceMode: EmberTokens.resourceMode === "low"
+                scenario: gallery.settingsScenario
+                panelHeight: 720
+                onThemeRequested: (id) => EmberTokens.themeOverride = id
+                onLowResourceRequested: (low) => EmberTokens.resourceMode = low ? "low" : "balanced"
+                onScenarioRequested: (id) => gallery.settingsScenario = id
             }
         }
     }

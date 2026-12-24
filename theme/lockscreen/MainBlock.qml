@@ -84,11 +84,11 @@ SessionManagementScreen {
                     anchors.fill: parent
                     anchors.margins: 1
                     radius: 22
-                    border.color: "#32E2F1FF"
+                    border.color: "#26FFFFFF"
                     border.width: 1
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: "#28E2F1FF" }
-                        GradientStop { position: 0.45; color: "#06E2F1FF" }
+                        GradientStop { position: 0.0; color: "#22FFFFFF" }
+                        GradientStop { position: 0.45; color: "#05FFFFFF" }
                         GradientStop { position: 1.0; color: "#00FFFFFF" }
                     }
                 }
@@ -150,7 +150,7 @@ SessionManagementScreen {
             background: Rectangle {
                 radius: 23
                 color: loginButton.down ? "#8D080D" : (loginButton.hovered ? "#FF713D" : "#FF3547")
-                border.color: "#55E2F1FF"
+                border.color: "#44FFFFFF"
                 border.width: 1
                 clip: true
                 Behavior on color { ColorAnimation { duration: 120 } }

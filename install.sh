@@ -114,7 +114,7 @@ check_plasma_version
 if [ "$DRY_RUN" = true ]; then
   log "[DRY-RUN] Would back up existing KDE configs to $BACKUP_DIR (if not present)"
   log "[DRY-RUN] Would deploy Nabil Ember configs, icons, Konsole, GTK3/4, Splash, Lock Screen, and 5 QML Plasmoids"
-  log "[DRY-RUN] Would sync shared NabilEmber QML module into each Plasmoid, NabilControlCenter into the Control Center and NabilLauncher into the Launcher"
+  log "[DRY-RUN] Would sync shared NabilEmber QML module into each Plasmoid, NabilControlCenter into the Control Center, NabilLauncher into the Launcher, and deploy NabilSettings for Ember Settings"
   log "[DRY-RUN] Would apply initial theme: $THEME_CHOICE and sync KWin workspace rules"
   [ "$WITH_DEPS" = true ] && log "[DRY-RUN] Would run scripts/install-deps-${DISTRO}.sh"
   [ "$WITH_VSCODE" = true ] && log "[DRY-RUN] Would merge Nabil Ember settings into VS Code"
