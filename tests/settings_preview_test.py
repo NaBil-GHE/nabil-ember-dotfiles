@@ -100,6 +100,10 @@ def base_env(tmp, import_path, path_value):
         "LANG": "C.UTF-8",
         "LC_ALL": "C.UTF-8",
         "PYTHONDONTWRITEBYTECODE": "1",
+        # The assertions read console.log from stderr. Some distro Qt builds send
+        # it to journald or filter it out when stderr is not a terminal.
+        "QT_FORCE_STDERR_LOGGING": "1",
+        "QT_LOGGING_RULES": "qml.debug=true;js.debug=true",
     }
     return env
 
