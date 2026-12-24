@@ -23,11 +23,11 @@ if [[ $- == *i* ]]; then
 fi
 
 neonfetch() {
-    local cyan='\e[1;38;2;56;189;248m'
-    local sky='\e[1;38;2;96;165;250m'
-    local ice='\e[1;38;2;226;241;255m'
-    local deep='\e[38;2;30;58;95m'
-    local dim='\e[38;2;148;163;184m'
+    local deep='\e[38;2;141;8;13m'
+    local crim='\e[1;38;2;239;41;41m'
+    local orng='\e[1;38;2;255;101;28m'
+    local charc='\e[38;2;70;66;82m'
+    local dim='\e[38;2;156;149;158m'
     local rst='\e[0m'
 
     local os_name plasma_ver kernel uptime_str ram_str
@@ -38,16 +38,16 @@ neonfetch() {
     ram_str=$(free -h | awk '/^Mem:/ {print $3 " / " $2}')
 
     echo -e ""
-    echo -e "  ${cyan}╭───────────────────────────────╮${rst}"
-    echo -e "  ${cyan}│${rst}  ${ice}${USER}${dim}@${sky}$(hostname)${rst}"
+    echo -e "  ${crim}╭───────────────────────────────╮${rst}"
+    echo -e "  ${crim}│${rst}  ${orng}${USER}${dim}@${crim}$(hostname)${rst}"
     echo -e "  ${deep}├───────────────────────────────┤${rst}"
-    echo -e "  ${deep}│${rst}  ${sky}OS     ${dim}»${rst} ${os_name:-Ubuntu}"
-    echo -e "  ${deep}│${rst}  ${sky}DE     ${dim}»${rst} KDE Plasma ${plasma_ver:-6}"
-    echo -e "  ${deep}│${rst}  ${sky}Theme  ${dim}»${rst} Obsidian Ice (Liquid Glass)"
-    echo -e "  ${deep}│${rst}  ${sky}Kernel ${dim}»${rst} ${kernel}"
-    echo -e "  ${deep}│${rst}  ${sky}Uptime ${dim}»${rst} ${uptime_str}"
-    echo -e "  ${deep}│${rst}  ${sky}Memory ${dim}»${rst} ${ram_str}"
-    echo -e "  ${deep}│${rst}  ${sky}Colors ${dim}»${rst} ${ice}● ${cyan}● ${sky}● ${deep}●${rst}"
-    echo -e "  ${cyan}╰───────────────────────────────╯${rst}"
+    echo -e "  ${deep}│${rst}  ${orng}OS     ${dim}»${rst} ${os_name:-Ubuntu}"
+    echo -e "  ${deep}│${rst}  ${orng}DE     ${dim}»${rst} KDE Plasma ${plasma_ver:-6}"
+    echo -e "  ${deep}│${rst}  ${orng}Theme  ${dim}»${rst} Nabil Ember (Liquid Glass)"
+    echo -e "  ${deep}│${rst}  ${orng}Kernel ${dim}»${rst} ${kernel}"
+    echo -e "  ${deep}│${rst}  ${orng}Uptime ${dim}»${rst} ${uptime_str}"
+    echo -e "  ${deep}│${rst}  ${orng}Memory ${dim}»${rst} ${ram_str}"
+    echo -e "  ${deep}│${rst}  ${orng}Colors ${dim}»${rst} ${crim}● ${deep}● ${orng}● ${charc}●${rst}"
+    echo -e "  ${crim}╰───────────────────────────────╯${rst}"
     echo -e ""
 }

@@ -77,6 +77,7 @@ PlasmoidItem {
             if (sourceName.indexOf("ui-state") !== -1 && data["exit code"] === 0 && data["stdout"]) {
                 const state = data["stdout"].trim().split("\n")
                 if (state[0]) root.activeMode = state[0]
+                if (state[1]) EmberTokens.resourceMode = state[1] === "low" ? "low" : "balanced"
             }
         }
         function run(cmd) { connectSource(cmd) }

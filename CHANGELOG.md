@@ -2,6 +2,33 @@
 
 All notable changes to **Nabil Ember** are documented in this file.
 
+## [v2.4.0] - 2026-12-24
+
+### Added
+- **Ember Settings v2:** rebuilt as a controller (`theme/settings/Settings.qml`) plus a pure presentation module (`theme/qml/NabilSettings/`) with Overview, Appearance, Desktop, Widgets, Launcher, Performance, Backup & Restore and About pages.
+  - Theme and performance changes stay pending until Apply and are confirmed from `nabil-os ui-state`; failed commands keep the last confirmed value.
+  - Launcher page manages launch history and pinned apps and actions, using the installed-application catalog from `theme/settings/launcher_apps.py`.
+  - Backup & Restore page creates and restores `nabil-os` snapshots, with an explicit confirmation before restoring.
+  - The installed version is read from `theme/settings/VERSION`.
+- **Settings preview:** isolated mock-only `SettingsPreview.qml` and `SettingsPreviewWindow.qml`, also embedded in the gallery.
+- **Settings tests:** parsing and selection logic, helper scripts and static contracts, controller state machine (needs PySide6) and offscreen smoke tests (need `qml6`), all wired into CI.
+- **CI UI job:** Settings controller and offscreen smoke tests run in an Arch container, where a skipped test fails the job.
+
+### Changed
+- **Default look:** the shipped KDE colors, icon theme, Konsole profile, GTK icon theme and `neonfetch` palette move from Obsidian Ice to Crimson Ember.
+- **GTK and VS Code styling:** shorter GTK 3/4 overrides (no more popover, selection or hover rules) and a retuned VS Code palette.
+- **Lock screen:** neutral white highlights replace the ice-blue ones.
+- **Default wallpaper:** the abstract `nabil-ember-wallpaper.jpg` is used for the desktop and lock screen.
+- **Dock:** the shipped layout pins only the file manager, browser, Konsole and System Settings.
+
+### Fixed
+- **Launcher preferences:** reads and writes are locked, and concurrent changes are merged and retried instead of overwritten.
+- **HUD:** follows the Low Resource profile reported by `nabil-os ui-state`.
+
+### Removed
+- Personal desktop file names and icon positions from the shipped Plasma layout.
+- The `P3.png` character wallpaper.
+
 ## [v2.3.0] - 2026-12-22
 
 ### Added

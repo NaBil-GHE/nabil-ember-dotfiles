@@ -4,7 +4,7 @@
 ![KDE Plasma 6](https://img.shields.io/badge/KDE_Plasma-6.6-EF2929?style=flat-square&logo=kde&logoColor=white)
 ![Ubuntu](https://img.shields.io/badge/Ubuntu-Wayland-FF651C?style=flat-square&logo=ubuntu&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-8D080D?style=flat-square)
-![Release](https://img.shields.io/badge/Release-v2.2.0-151419?style=flat-square)
+![Release](https://img.shields.io/badge/Release-v2.4.0-151419?style=flat-square)
 
 A lightweight, dark-ember **KDE Plasma 6** rice for Ubuntu/Linux with unified **Ember Glass** theming, custom QML widgets, animated splash screen, performance optimizations, and a personal CLI (`nabil-os`).
 
@@ -64,6 +64,31 @@ Want your previous KDE desktop back? One command:
   - `nabil.crimson.media` — Event-driven `Mpris2Model` media pill
   - `nabil.ember.controlcenter` — Ember Control Center v2: compact, keyboard-accessible quick settings (Wi-Fi, Bluetooth, Focus Mode, Gaming Mode), audio and brightness with unavailable/failure states, event-driven media card, Ember/Nordic/Minimal/Ice theme cards, Balanced/Low-Resource controls, and battery/system status footer. Presentation lives in the shared `theme/qml/NabilControlCenter/` module while the Plasmoid owns hardware state and commands; no new polling.
   - `nabil.ember.launcher` — Ember Smart Launcher v2 (`2.0.0`): compact, keyboard-first smart search over installed apps, native KDE file search (Baloo via KRunner) and System Settings providers, pinned and recent/frequent apps with local bounded persistence, and allowlisted Ember quick actions (settings, theme, performance, Focus and Gaming modes). Presentation lives in the shared `theme/qml/NabilLauncher/` module plus a pure `launcherSearch.js` ranking/state library while the Plasmoid owns live models, persistence and launch execution; no custom indexer, polling or telemetry.
+
+---
+
+## ⚙️ Ember Settings
+
+Open it with `nabil-os settings`. Pages: Overview, Appearance, Desktop, Widgets,
+Launcher, Performance, Backup & Restore and About. Theme and performance changes
+apply only when you press Apply, and the app shows what `nabil-os ui-state`
+confirms. Restoring a snapshot always asks first.
+
+Preview it with mock data, without touching your session:
+
+```bash
+qml6 -I /usr/lib/x86_64-linux-gnu/qt6/qml -I theme/qml \
+  theme/gallery/SettingsPreviewWindow.qml -- --scenario=normal --theme=ember
+```
+
+Tests (the last two skip without PySide6 or `qml6`):
+
+```bash
+node tests/settings_logic_test.js
+python3 tests/settings_helpers_test.py
+python3 tests/settings_controller_test.py
+python3 tests/settings_preview_test.py
+```
 
 ---
 

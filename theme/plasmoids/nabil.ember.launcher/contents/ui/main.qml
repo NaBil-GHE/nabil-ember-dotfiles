@@ -61,6 +61,10 @@ PlasmoidItem {
     property bool stateReadStarted: false
     property bool stateSaving: false
     property bool stateSavePending: false
+    property string stateRaw: ""
+    property string lastStatePayload: ""
+    property var pendingStateOps: []
+    property int stateWriteRetries: 0
 
     // Request sequencing and duplicate-launch guard
     property int requestCounter: 0
@@ -302,7 +306,7 @@ PlasmoidItem {
             if (sourceName.indexOf("nabil-state-read") !== -1) {
                 root.handleStateRead(code, out, token)
             } else if (sourceName.indexOf("nabil-state-write") !== -1) {
-                root.handleStateWrite(code, token)
+                root.handleStateWrite(code, out, err, token)
             } else if (sourceName.indexOf("nabil-probe") !== -1) {
                 root.handleProbe(code, out, token)
             } else if (sourceName.indexOf("nabil-action") !== -1) {
@@ -425,15 +429,62 @@ PlasmoidItem {
         if (token !== root.stateReadToken) return
         const parsed = code === 0 ? Search.parseState(out) : Search.defaultState()
         if (!root.stateDirty) root.state = parsed
+        if (code === 0) root.stateRaw = String(out || "").trim()
         root.stateLoaded = true
         root.refreshView()
     }
 
-    function handleStateWrite(code, token) {
+    function applyStateOp(base, op) {
+        if (!op || typeof op !== "object") return base
+        if (op.type === "pin")
+            return Search.setPinned(base, op.id, op.pinned === true)
+        if (op.type === "launch")
+            return Search.recordLaunch(base, op.id, op.at)
+        if (op.type === "clear")
+            return Search.clearHistory(base)
+        if (op.type === "history")
+            return Search.setHistoryEnabled(base, op.enabled === true)
+        return base
+    }
+
+    function applyPendingStateOps(base) {
+        let merged = base
+        for (let i = 0; i < root.pendingStateOps.length; ++i)
+            merged = root.applyStateOp(merged, root.pendingStateOps[i])
+        return Search.sanitizeState(merged)
+    }
+
+    function handleStateWrite(code, out, err, token) {
         if (token !== root.persistToken) return
         root.stateSaving = false
-        if (code !== 0) {
-            console.warn("Ember Launcher: could not persist launcher state")
+        if (code === 0) {
+            root.stateRaw = root.lastStatePayload
+            root.pendingStateOps = []
+            root.stateWriteRetries = 0
+        } else if (code === 3 && String(out).indexOf("NABIL_LAUNCHER_CONFLICT") === 0) {
+            const newline = String(out).indexOf("\n")
+            const currentRaw = newline === -1 ? "" : String(out).slice(newline + 1)
+            const current = Search.parseState(currentRaw)
+            if (root.stateWriteRetries < 2) {
+                root.stateWriteRetries += 1
+                root.stateRaw = currentRaw.trim()
+                root.state = root.applyPendingStateOps(current)
+                root.refreshView()
+                root.writeState()
+                return
+            }
+            root.stateRaw = currentRaw.trim()
+            root.state = current
+            root.pendingStateOps = []
+            root.stateWriteRetries = 0
+            console.warn("Ember Launcher: launcher preferences changed concurrently")
+            root.noticeText = "Launcher preferences changed concurrently and could not be saved safely."
+            root.noticeIsError = true
+            root.refreshView()
+        } else {
+            root.pendingStateOps = []
+            root.stateWriteRetries = 0
+            console.warn("Ember Launcher: could not persist launcher state: " + (err || out || code))
             root.noticeText = "Could not save launcher preferences."
             root.noticeIsError = true
         }
@@ -498,12 +549,12 @@ PlasmoidItem {
         root.stateReadStarted = true
         const token = root.nextToken()
         root.stateReadToken = token
+        const readScript = 'cur=""; if command -v kreadconfig6 >/dev/null 2>&1; then cur=$(kreadconfig6 --file "$1" --group Launcher --key state 2>/dev/null || true); elif [ -f "$1" ]; then if grep -q "^state=" "$1"; then cur=$(sed -n "s/^state=//p" "$1" | head -n 1); else cur=$(cat "$1"); fi; fi; printf "%s" "$cur"'
         const cmd = 'cfg="${XDG_CONFIG_HOME:-$HOME/.config}/nabil-ember-launcherrc"; '
-            + 'if command -v kreadconfig6 >/dev/null 2>&1; then '
-            + 'kreadconfig6 --file "$cfg" --group Launcher --key state; '
-            + 'elif [ -f "$cfg" ]; then '
-            + 'if grep -q "^state=" "$cfg"; then sed -n "s/^state=//p" "$cfg"; else cat "$cfg"; fi; '
-            + 'fi'
+            + 'lock="${cfg}.nabil.lock"; mkdir -p "${cfg%/*}"; '
+            + 'if command -v flock >/dev/null 2>&1; then '
+            + 'flock -w 3 "$lock" sh -c ' + root.shellQuote(readScript) + ' sh "$cfg"; '
+            + 'else sh -c ' + root.shellQuote(readScript) + ' sh "$cfg"; fi'
         cmdRunner.run(root.withToken(cmd, token, "nabil-state-read"))
     }
 
@@ -513,16 +564,26 @@ PlasmoidItem {
     }
 
     function writeState() {
+        if (root.pendingStateOps.length === 0)
+            return
         const json = Search.serializeState(root.state)
-        const quoted = root.shellQuote(json)
+        if (json === root.stateRaw) {
+            root.pendingStateOps = []
+            root.stateWriteRetries = 0
+            return
+        }
         const token = root.nextToken()
         root.persistToken = token
         root.stateSaving = true
+        root.lastStatePayload = json
+        const writeScript = 'cfg="$1"; expected="$2"; payload="$3"; cur=""; if command -v kreadconfig6 >/dev/null 2>&1; then cur=$(kreadconfig6 --file "$cfg" --group Launcher --key state 2>/dev/null || true); elif [ -f "$cfg" ]; then if grep -q "^state=" "$cfg"; then cur=$(sed -n "s/^state=//p" "$cfg" | head -n 1); else cur=$(cat "$cfg"); fi; fi; if [ "$cur" != "$expected" ]; then printf "NABIL_LAUNCHER_CONFLICT\\n%s" "$cur"; exit 3; fi; if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file "$cfg" --group Launcher --key state --type string "$payload" || exit 1; else mkdir -p "${cfg%/*}" && tmp="$cfg.tmp.$$" && (umask 077; printf "%s\\n" "$payload" > "$tmp") && mv "$tmp" "$cfg" || exit 1; fi'
         const cmd = 'cfg="${XDG_CONFIG_HOME:-$HOME/.config}/nabil-ember-launcherrc"; '
-            + 'if command -v kwriteconfig6 >/dev/null 2>&1; then '
-            + 'kwriteconfig6 --file "$cfg" --group Launcher --key state --type string ' + quoted + '; '
-            + 'else mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}" && tmp="$cfg.tmp.$$" '
-            + '&& (umask 077; printf "%s\\n" ' + quoted + ' > "$tmp") && mv "$tmp" "$cfg"; fi'
+            + 'lock="${cfg}.nabil.lock"; mkdir -p "${cfg%/*}"; '
+            + 'if command -v flock >/dev/null 2>&1; then '
+            + 'flock -w 3 "$lock" sh -c ' + root.shellQuote(writeScript) + ' sh "$cfg" '
+            + root.shellQuote(root.stateRaw) + ' ' + root.shellQuote(json) + '; '
+            + 'else sh -c ' + root.shellQuote(writeScript) + ' sh "$cfg" '
+            + root.shellQuote(root.stateRaw) + ' ' + root.shellQuote(json) + '; fi'
         cmdRunner.run(root.withToken(cmd, token, "nabil-state-write"))
     }
 
@@ -834,35 +895,41 @@ PlasmoidItem {
     // ---------------------------------------------------------------------
     // State mutations
     // ---------------------------------------------------------------------
+    function queueStateOp(op) {
+        root.pendingStateOps.push(op)
+        root.stateDirty = true
+        root.saveState()
+    }
+
     function togglePin(item) {
         if (!item || !item.id) return
         if (item.category !== "apps" && item.category !== "actions") return
         if (item.unavailable === true && !root.isPinnedId(item.id)) return
-        root.state = Search.togglePinned(root.state, item.id)
-        root.stateDirty = true
-        root.saveState()
+        const pinned = !root.isPinnedId(item.id)
+        const next = Search.setPinned(root.state, item.id, pinned)
+        if (Search.serializeState(next) === Search.serializeState(root.state)) return
+        root.state = next
+        root.queueStateOp({ type: "pin", id: item.id, pinned: pinned })
         root.refreshView()
     }
 
     function recordAppLaunch(item) {
         if (!item || item.category !== "apps") return
         if (!root.state.historyEnabled) return
-        root.state = Search.recordLaunch(root.state, item.id, Date.now())
-        root.stateDirty = true
-        root.saveState()
+        const at = Date.now()
+        root.state = Search.recordLaunch(root.state, item.id, at)
+        root.queueStateOp({ type: "launch", id: item.id, at: at })
     }
 
     function clearHistory() {
         root.state = Search.clearHistory(root.state)
-        root.stateDirty = true
-        root.saveState()
+        root.queueStateOp({ type: "clear" })
         root.refreshView()
     }
 
     function setHistoryEnabled(enabled) {
         root.state = Search.setHistoryEnabled(root.state, enabled)
-        root.stateDirty = true
-        root.saveState()
+        root.queueStateOp({ type: "history", enabled: enabled === true })
         root.refreshView()
     }
 

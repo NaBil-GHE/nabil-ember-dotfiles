@@ -22,6 +22,12 @@ jobs:
       - name: Test launcher search library and latency benchmarks
         run: node tests/launcher_search_test.js
 
+      - name: Test Settings parsing and selection logic
+        run: node tests/settings_logic_test.js
+
+      - name: Test Settings helper scripts and static contracts
+        run: python3 tests/settings_helpers_test.py
+
       - name: Validate JSON files
         run: |
           python3 -c '
@@ -45,3 +51,24 @@ jobs:
 
       - name: Exercise isolated installation, failure recovery, snapshots and rollback
         run: bash tests/installer.sh
+
+  ui:
+    runs-on: ubuntu-latest
+    # Ubuntu runners lack the Qt 6 Kirigami modules these tests import.
+    container: archlinux:latest
+    env:
+      # A skipped UI test must fail the job instead of passing silently.
+      NABIL_REQUIRE_UI_TESTS: "1"
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - name: Install Qt 6, Kirigami and PySide6
+        run: pacman -Syu --noconfirm --needed python pyside6 qt6-declarative kirigami kconfig util-linux
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Test Settings controller state machine
+        run: python3 tests/settings_controller_test.py
+
+      - name: Run offscreen Settings and Gallery smoke tests
+        run: python3 tests/settings_preview_test.py

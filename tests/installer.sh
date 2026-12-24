@@ -75,15 +75,23 @@ for widget in sweetneon.clock crimson.media; do
 done
 test -f "$HOME/.local/share/nabil-ember/settings/Settings.qml"
 grep -Fq 'import "../qml/NabilEmber"' "$HOME/.local/share/nabil-ember/settings/Settings.qml"
+grep -Fq 'import "../qml/NabilSettings"' "$HOME/.local/share/nabil-ember/settings/Settings.qml"
+grep -Fq 'import "../qml/NabilLauncher/launcherSearch.js"' "$HOME/.local/share/nabil-ember/settings/Settings.qml"
+grep -Fxq '2.4.0' "$HOME/.local/share/nabil-ember/settings/VERSION"
+test -f "$HOME/.local/share/nabil-ember/settings/launcher_apps.py"
+test -f "$HOME/.local/share/nabil-ember/settings/accent.py"
 test -f "$HOME/.local/share/nabil-ember/gallery/Gallery.qml"
 grep -Fq 'import "../qml/NabilEmber"' "$HOME/.local/share/nabil-ember/gallery/Gallery.qml"
-for asset in ControlCenterPreview.qml ControlCenterPreviewWindow.qml LauncherPreview.qml LauncherPreviewWindow.qml preview-art.svg; do
+for asset in ControlCenterPreview.qml ControlCenterPreviewWindow.qml LauncherPreview.qml LauncherPreviewWindow.qml SettingsPreview.qml SettingsPreviewWindow.qml preview-art.svg; do
   test -f "$HOME/.local/share/nabil-ember/gallery/$asset"
 done
 grep -Fq 'import "../qml/NabilControlCenter"' "$HOME/.local/share/nabil-ember/gallery/ControlCenterPreview.qml"
 grep -Fq 'import "../qml/NabilLauncher"' "$HOME/.local/share/nabil-ember/gallery/LauncherPreview.qml"
 grep -Fq 'launcherSearch.js' "$HOME/.local/share/nabil-ember/gallery/LauncherPreview.qml"
+grep -Fq 'import "../qml/NabilSettings"' "$HOME/.local/share/nabil-ember/gallery/SettingsPreview.qml"
+grep -Fq 'SettingsPanel' "$HOME/.local/share/nabil-ember/gallery/SettingsPreview.qml"
 grep -Fq 'LauncherPreview' "$HOME/.local/share/nabil-ember/gallery/Gallery.qml"
+grep -Fq 'SettingsPreview' "$HOME/.local/share/nabil-ember/gallery/Gallery.qml"
 for pname in "$HOME"/.local/share/plasma/plasmoids/nabil.*; do
   test -f "$pname/contents/ui/NabilEmber/qmldir"
 done
@@ -104,6 +112,13 @@ if grep -Eq 'org\.kde\.plasma|org\.kde\.runner|Kicker|PlasmoidItem|Plasma5Suppor
     "$HOME/.local/share/nabil-ember/gallery/LauncherPreviewWindow.qml" \
     "$HOME/.local/share/nabil-ember/qml/NabilLauncher/"*.qml \
     "$HOME/.local/share/nabil-ember/qml/NabilLauncher/launcherSearch.js"; then
+  exit 1
+fi
+if grep -Eq 'org\.kde\.plasma|org\.kde\.runner|Kicker|PlasmoidItem|Plasma5Support|BluezQt|Mpris|DataSource' \
+    "$HOME/.local/share/nabil-ember/gallery/SettingsPreview.qml" \
+    "$HOME/.local/share/nabil-ember/gallery/SettingsPreviewWindow.qml" \
+    "$HOME/.local/share/nabil-ember/qml/NabilSettings/"*.qml \
+    "$HOME/.local/share/nabil-ember/qml/NabilSettings/settingsLogic.js"; then
   exit 1
 fi
 python3 - "$HOME" <<'PY'
@@ -154,6 +169,25 @@ launcher_meta = json.loads(
 )
 assert launcher_meta["KPlugin"]["Id"] == "nabil.ember.launcher"
 assert launcher_meta["KPlugin"]["Version"] == "2.0.0", launcher_meta["KPlugin"]["Version"]
+settings_expected = [
+    "SettingsPanel", "SettingsNav", "SettingsNavItem", "SettingsPageHeader",
+    "SettingsStatusBanner", "SettingsThemeCard", "SettingsPerformanceCard",
+    "SettingsTextInput", "SettingsOverviewPage", "SettingsAppearancePage",
+    "SettingsDesktopPage", "SettingsWidgetsPage", "SettingsLauncherPage",
+    "SettingsPerformancePage", "SettingsBackupPage", "SettingsAboutPage",
+]
+s_mod = home / ".local/share/nabil-ember/qml/NabilSettings"
+s_qmldir = (s_mod / "qmldir").read_text(encoding="utf-8")
+for name in settings_expected:
+    assert name in s_qmldir, name
+    assert (s_mod / f"{name}.qml").is_file(), name
+assert (s_mod / "settingsLogic.js").is_file()
+settings_dir = home / ".local/share/nabil-ember/settings"
+assert (settings_dir / "VERSION").read_text(encoding="utf-8").strip() == "2.4.0"
+assert (settings_dir / "launcher_apps.py").is_file()
+assert (settings_dir / "accent.py").is_file()
+assert (home / ".local/share/nabil-ember/gallery/SettingsPreview.qml").is_file()
+assert (home / ".local/share/nabil-ember/gallery/SettingsPreviewWindow.qml").is_file()
 PY
 check_wallpapers
 # Deployed configs must not retain the original author's hardcoded home path,

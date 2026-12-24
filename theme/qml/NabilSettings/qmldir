@@ -1,0 +1,17 @@
+module NabilSettings
+SettingsPanel 1.0 SettingsPanel.qml
+SettingsNav 1.0 SettingsNav.qml
+SettingsNavItem 1.0 SettingsNavItem.qml
+SettingsPageHeader 1.0 SettingsPageHeader.qml
+SettingsStatusBanner 1.0 SettingsStatusBanner.qml
+SettingsThemeCard 1.0 SettingsThemeCard.qml
+SettingsPerformanceCard 1.0 SettingsPerformanceCard.qml
+SettingsTextInput 1.0 SettingsTextInput.qml
+SettingsOverviewPage 1.0 SettingsOverviewPage.qml
+SettingsAppearancePage 1.0 SettingsAppearancePage.qml
+SettingsDesktopPage 1.0 SettingsDesktopPage.qml
+SettingsWidgetsPage 1.0 SettingsWidgetsPage.qml
+SettingsLauncherPage 1.0 SettingsLauncherPage.qml
+SettingsPerformancePage 1.0 SettingsPerformancePage.qml
+SettingsBackupPage 1.0 SettingsBackupPage.qml
+SettingsAboutPage 1.0 SettingsAboutPage.qml
