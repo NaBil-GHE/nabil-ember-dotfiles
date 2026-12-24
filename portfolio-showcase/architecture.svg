@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860" role="img" aria-labelledby="title desc">
+<title id="title">Nabil Ember architecture</title>
+<desc id="desc">Plasma hosts five widgets. Control Center and Launcher controllers connect presentation modules to KDE providers, approved commands and local state. The installer bundles shared QML. CI exercises search and deployment.</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8" fill="#d98582"/></marker></defs>
+<style>text{font-family:Ubuntu,system-ui,sans-serif;fill:#f3efee}.tag{font-size:15px;letter-spacing:1.5px;fill:#ff8c88}.head{font-size:23px;font-weight:600}.body{font-size:17px;fill:#d3cbce}.line{fill:none;stroke:#d98582;stroke-width:2;marker-end:url(#arrow)}</style>
+<rect width="1200" height="860" rx="18" fill="#131318"/>
+<text x="40" y="46" class="tag">NABIL EMBER   /   IMPLEMENTATION MAP</text>
+<text x="40" y="92" class="head">How a Plasma widget reaches the desktop</text>
+<rect x="40" y="125" width="1120" height="82" rx="12" fill="#242329" stroke="#4e4549"/>
+<text x="58" y="157" class="head">KDE Plasma 6</text>
+<text x="58" y="186" class="body">Hosts the Control Center, Launcher, HUD, Clock and Media Plasmoids. Ember Settings runs in a separate Qt Quick window.</text>
+<path class="line" d="M215 207 v38"/>
+<path class="line" d="M600 207 v38"/>
+<path class="line" d="M985 207 v38"/>
+<rect x="40" y="251" width="350" height="116" rx="12" fill="#242329" stroke="#4e4549"/>
+<text x="58" y="283" class="head">Control Center controller</text>
+<text x="58" y="312" class="body">Quick tiles, sliders and playback</text>
+<text x="58" y="336" class="body">PlasmaNM · BluezQt · MPRIS2 · wpctl</text>
+<rect x="425" y="251" width="350" height="116" rx="12" fill="#242329" stroke="#4e4549"/>
+<text x="443" y="283" class="head">Launcher controller</text>
+<text x="443" y="312" class="body">Kicker app model and KRunner queries</text>
+<text x="443" y="336" class="body">Baloo files · settings · local KConfig</text>
+<rect x="810" y="251" width="350" height="116" rx="12" fill="#242329" stroke="#4e4549"/>
+<text x="828" y="283" class="head">HUD, Clock and Media</text>
+<text x="828" y="312" class="body">KSysGuard sensors · minute timer</text>
+<text x="828" y="336" class="body">MPRIS2 · notification inhibition</text>
+<path class="line" d="M215 367 v33"/>
+<path class="line" d="M600 367 v33"/>
+<rect x="40" y="406" width="350" height="94" rx="12" fill="#242329" stroke="#4e4549"/>
+<text x="58" y="438" class="head">NabilControlCenter</text>
+<text x="58" y="467" class="body">Panel, quick tiles and theme cards</text>
+<rect x="425" y="406" width="350" height="94" rx="12" fill="#242329" stroke="#4e4549"/>
+<text x="443" y="438" class="head">NabilLauncher</text>
+<text x="443" y="467" class="body">Panel, rows and pure JS search logic</text>
+<path class="line" d="M215 500 v30"/>
+<path class="line" d="M600 500 v30"/>
+<path class="line" d="M985 367 V530"/>
+<rect x="40" y="537" width="1120" height="77" rx="12" fill="#242329" stroke="#4e4549"/>
+<text x="58" y="569" class="head">NabilEmber · shared QML</text>
+<text x="58" y="598" class="body">EmberTokens and twelve reusable controls define palette, type, spacing, surfaces, focus and motion.</text>
+<text x="40" y="664" class="tag">COMMANDS, STORAGE AND DELIVERY</text>
+<rect x="40" y="687" width="350" height="138" rx="12" fill="#242329" stroke="#4e4549"/>
+<text x="58" y="719" class="head">nabil-os CLI</text>
+<text x="58" y="748" class="body">Settings and widget actions call the CLI.</text>
+<text x="58" y="772" class="body">It applies KDE settings and records</text>
+<text x="58" y="796" class="body">theme and mode in local state.env.</text>
+<rect x="425" y="687" width="350" height="138" rx="12" fill="#242329" stroke="#4e4549"/>
+<text x="443" y="719" class="head">Installer and deployment</text>
+<text x="443" y="748" class="body">install.sh bundles QML per Plasmoid.</text>
+<text x="443" y="772" class="body">deploy.py adapts paths and tracks</text>
+<text x="443" y="796" class="body">original files in a rollback manifest.</text>
+<rect x="810" y="687" width="350" height="138" rx="12" fill="#242329" stroke="#4e4549"/>
+<text x="828" y="719" class="head">Regression tests and CI</text>
+<text x="828" y="748" class="body">GitHub Actions runs Node search tests</text>
+<text x="828" y="772" class="body">and isolated install/restore checks.</text>
+<text x="828" y="796" class="body">Bash and theme JSON checks run too.</text>
+</svg>

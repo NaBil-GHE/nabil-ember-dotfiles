@@ -1,0 +1,127 @@
+{
+  "sourceRevision": "b4cf07cb726cff890fbda87fa0d4217ffef41f7d",
+  "assets": [
+    {
+      "path": "architecture.svg",
+      "width": 1200,
+      "height": 860,
+      "bytes": 4585,
+      "sha256": "dc389cf368bf02d9813ba028e44e40f53588040c98d24a59133c47247f0ea71c"
+    },
+    {
+      "path": "assets/cover.webp",
+      "width": 960,
+      "height": 640,
+      "bytes": 33234,
+      "sha256": "ef2cb67465e1679d0c73ee3fbed00ecbb292ddcffa9f309781b8dd79cfefea75",
+      "sources": [
+        "screenshots/launcher.webp"
+      ]
+    },
+    {
+      "path": "assets/hero.webp",
+      "width": 1600,
+      "height": 900,
+      "bytes": 64082,
+      "sha256": "7e7ac7f2882473701aace1b4381ea53699dfbb663eddb03db79d86827cb9216d",
+      "sources": [
+        "screenshots/control-ember.webp",
+        "screenshots/launcher.webp"
+      ]
+    },
+    {
+      "path": "assets/social-preview.png",
+      "width": 1200,
+      "height": 630,
+      "bytes": 98798,
+      "sha256": "3bbbd47c9a73dc240e2ce456b9f99576e226bab069b346711474af59aa9ec291",
+      "sources": [
+        "screenshots/control-ember.webp"
+      ]
+    },
+    {
+      "path": "screenshots/clock.webp",
+      "width": 300,
+      "height": 144,
+      "bytes": 4664,
+      "sha256": "d447d272f0cab2eea9669a3f15fe7ea3de71642d0a24199a07a6fd0bd4117454"
+    },
+    {
+      "path": "screenshots/control-ember.webp",
+      "width": 432,
+      "height": 584,
+      "bytes": 31042,
+      "sha256": "4677c7c3b0a6cd0a3324df92cf361a2655c5b640aa7d443e07b29704d8d83cd0"
+    },
+    {
+      "path": "screenshots/control-ice.webp",
+      "width": 432,
+      "height": 584,
+      "bytes": 31008,
+      "sha256": "6759f5a267a620f7a748dcc5ba2355102f2fafe5925c734ff68897eca79a4b45"
+    },
+    {
+      "path": "screenshots/control-low.webp",
+      "width": 432,
+      "height": 584,
+      "bytes": 30336,
+      "sha256": "3e12cc2d0bfedc71fa13a30679c89c4a0eec76aa859021d3d9a33c66566d8bf6"
+    },
+    {
+      "path": "screenshots/control-minimal.webp",
+      "width": 432,
+      "height": 584,
+      "bytes": 31394,
+      "sha256": "0ba5e926f7720f5ec62e136487f12e969702c2dfa1093627cb51599294430f70"
+    },
+    {
+      "path": "screenshots/control-nordic.webp",
+      "width": 432,
+      "height": 584,
+      "bytes": 30754,
+      "sha256": "36fb319753e001c80fc76b4afce1c038898359feed30c0f12373160a726e5ad1"
+    },
+    {
+      "path": "screenshots/gallery.webp",
+      "width": 1180,
+      "height": 860,
+      "bytes": 31424,
+      "sha256": "4c82b6d2f4699ff873e08f13179b0a129ead3574e2ecc3668480f371fa0a5bd2"
+    },
+    {
+      "path": "screenshots/hud.webp",
+      "width": 295,
+      "height": 334,
+      "bytes": 6256,
+      "sha256": "384aa6174e382d07c9ec09fae057ccc665c1d784a6f7da2e13f3efe581b232a1"
+    },
+    {
+      "path": "screenshots/launcher-search.webp",
+      "width": 432,
+      "height": 600,
+      "bytes": 13526,
+      "sha256": "01f8b37bb90c87e0ffd163bed3ee207d340631bbade114eb9a218f606e4f0607"
+    },
+    {
+      "path": "screenshots/launcher.webp",
+      "width": 432,
+      "height": 600,
+      "bytes": 33466,
+      "sha256": "70908e6a9b390ae8eed7665de4fef62c31339112da75b4fb90e0b678d0f52783"
+    },
+    {
+      "path": "screenshots/media.webp",
+      "width": 280,
+      "height": 160,
+      "bytes": 8040,
+      "sha256": "285cce5000f24a43c33fc4588c2f128b369283fcb5961779eda43267e2b72de7"
+    },
+    {
+      "path": "screenshots/settings.webp",
+      "width": 680,
+      "height": 640,
+      "bytes": 12758,
+      "sha256": "251b347187ac2201b93ab316dcc40a1cd5ebbc11d8430d1e41cf78a5a8239bc5"
+    }
+  ]
+}
